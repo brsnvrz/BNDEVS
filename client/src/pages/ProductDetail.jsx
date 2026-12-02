@@ -85,7 +85,7 @@ export default function ProductDetail() {
       </Link>
 
       {/* Header */}
-      <div className="mt-6 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-8 sm:p-10">
+      <div className="mt-6 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 sm:p-8 md:p-10">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
             {product.category}
@@ -142,7 +142,7 @@ export default function ProductDetail() {
       {/* Single Download Section */}
       {product.has_licensing && (
         <section id="indir" className="mt-14">
-          <div className="overflow-hidden rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/30 p-8 sm:p-10">
+          <div className="overflow-hidden rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/30 p-5 sm:p-8 md:p-10">
             <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-xl">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300">

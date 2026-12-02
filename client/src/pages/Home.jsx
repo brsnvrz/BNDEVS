@@ -94,10 +94,10 @@ export default function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.08 }}
-                  className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[54px] md:leading-[1.12]"
+                  className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[54px] md:leading-[1.12]"
                 >
                   Saha ve İş Süreçleriniz İçin{' '}
-                  <span className="block bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                  <span className="mt-1 block min-h-[2.3em] bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent sm:min-h-[1.25em]">
                     <TypewriterCycle
                       words={[
                         'Masaüstü Yazılımlar',
@@ -113,7 +113,7 @@ export default function Home() {
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.16 }}
-                  className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
+                  className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:mt-6 sm:text-lg"
                 >
                   BNDEVS, mühendislik ve kurumsal operasyonlar için yüksek performanslı, güvenli
                   lisans altyapısına sahip ve sahada test edilmiş yazılım ürünleri geliştirir.
@@ -123,21 +123,21 @@ export default function Home() {
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.24 }}
-                  className="mt-8 flex flex-wrap items-center gap-4"
+                  className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
                 >
-                  <MagneticWrap>
+                  <MagneticWrap className="w-full sm:w-auto">
                     <Link
                       to="/urunler"
-                      className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:bg-cyan-400"
+                      className="shimmer-btn relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:bg-cyan-400 sm:w-auto"
                     >
                       Tüm Ürünleri Keşfet
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </MagneticWrap>
-                  <MagneticWrap>
+                  <MagneticWrap className="w-full sm:w-auto">
                     <Link
                       to="/urunler/santiye-uygulamasi"
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-cyan-500/50 hover:bg-slate-800"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-cyan-500/50 hover:bg-slate-800 sm:w-auto"
                     >
                       Şantiye Uygulaması
                     </Link>

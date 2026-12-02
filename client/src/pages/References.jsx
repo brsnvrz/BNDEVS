@@ -139,26 +139,26 @@ export default function References() {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Left: Realistic Interactive Smartphone Mockup */}
-            <Reveal className="flex flex-col items-center lg:col-span-6">
+            <Reveal className="flex w-full flex-col items-center lg:col-span-6">
               <motion.div
-                initial={{ y: 20 }}
-                animate={{ y: [0, -8, 0] }}
+                initial={{ y: 16 }}
+                animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative"
+                className="relative w-full max-w-[330px] sm:max-w-[356px]"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-6 rounded-[64px] bg-gradient-to-tr from-cyan-500/25 via-blue-500/15 to-indigo-500/25 blur-2xl"
+                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-cyan-500/25 via-blue-500/15 to-indigo-500/25 blur-2xl sm:-inset-6 sm:rounded-[64px]"
                 />
 
                 {/* Metallic Phone Chassis */}
-                <div className="relative h-[680px] w-[332px] rounded-[52px] border-[6px] border-slate-700 bg-slate-950 p-2.5 shadow-[0_30px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:w-[356px]">
-                  <span className="absolute -left-[9px] top-28 h-10 w-[3px] rounded-l bg-slate-600" />
-                  <span className="absolute -left-[9px] top-44 h-12 w-[3px] rounded-l bg-slate-600" />
-                  <span className="absolute -right-[9px] top-36 h-16 w-[3px] rounded-r bg-slate-600" />
+                <div className="relative h-[560px] w-full rounded-[44px] border-[5px] border-slate-700 bg-slate-950 p-2 shadow-[0_30px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:h-[660px] sm:rounded-[52px] sm:border-[6px] sm:p-2.5">
+                  <span className="hidden sm:block absolute -left-[9px] top-28 h-10 w-[3px] rounded-l bg-slate-600" />
+                  <span className="hidden sm:block absolute -left-[9px] top-44 h-12 w-[3px] rounded-l bg-slate-600" />
+                  <span className="hidden sm:block absolute -right-[9px] top-36 h-16 w-[3px] rounded-r bg-slate-600" />
 
                   {/* Inner Screen */}
-                  <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[40px] bg-slate-950">
+                  <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[34px] bg-slate-950 sm:rounded-[40px]">
                     {/* Status Bar + Dynamic Island */}
                     <div className="relative z-20 flex h-10 shrink-0 items-center justify-between bg-slate-950 px-6 text-[11px] font-semibold text-slate-200">
                       <span>22:06</span>
