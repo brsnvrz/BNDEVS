@@ -17,6 +17,7 @@ import LicensesTab from './LicensesTab.jsx';
 import InstallersTab from './InstallersTab.jsx';
 import ProductsTab from './ProductsTab.jsx';
 import ReferencesTab from './ReferencesTab.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 
 export default function AdminPage() {
   const [authState, setAuthState] = useState('checking'); // checking | unauthenticated | authenticated
@@ -98,9 +99,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950">
-              <Terminal className="h-5 w-5 stroke-[2.5]" />
-            </div>
+            <BrandLogo className="h-9 w-9" />
             <div>
               <span className="text-sm font-extrabold tracking-tight text-white">
                 BN<span className="text-cyan-400">DEVS</span> Admin Paneli

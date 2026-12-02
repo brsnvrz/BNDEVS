@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShieldCheck, Terminal, LogIn, UserPlus, LogOut, User } from 'lucide-react';
+import { Menu, X, ShieldCheck, LogIn, UserPlus, LogOut, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import BrandLogo from './BrandLogo.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Ana Sayfa', end: true },
@@ -22,11 +23,11 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="group flex items-center gap-2.5">
           <motion.div
-            whileHover={{ rotate: -6, scale: 1.08 }}
+            whileHover={{ rotate: -4, scale: 1.07 }}
             transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/25"
+            className="shadow-lg shadow-cyan-500/15 rounded-xl"
           >
-            <Terminal className="h-5 w-5 stroke-[2.5]" />
+            <BrandLogo className="h-9 w-9" />
           </motion.div>
           <div className="leading-tight">
             <span className="block text-base font-extrabold tracking-tight text-white">
