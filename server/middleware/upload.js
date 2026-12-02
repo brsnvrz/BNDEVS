@@ -3,7 +3,9 @@ import path from 'path';
 import multer from 'multer';
 
 export function getUploadDir() {
-  const configured = process.env.UPLOAD_DIR || 'uploads/installers';
+  const configured =
+    process.env.UPLOAD_DIR ||
+    (process.env.VERCEL ? '/tmp/bndevs-installers' : 'uploads/installers');
   const absoluteDir = path.isAbsolute(configured)
     ? configured
     : path.resolve(process.cwd(), configured);
