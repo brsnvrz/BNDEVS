@@ -1,0 +1,9 @@
+node_modules/
+client/node_modules/
+client/dist/
+.env
+uploads/installers/*.exe
+uploads/installers/*.tmp
+*.log
+.DS_Store
+Thumbs.db

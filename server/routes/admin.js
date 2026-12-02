@@ -1,0 +1,1067 @@
+import fs from 'fs';
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import { query } from '../config/db.js';
+import {
+  clearAdminCookie,
+  requireAdmin,
+  setAdminCookie,
+  signAdminToken,
+  verifyAdminPassword,
+} from '../middleware/adminAuth.js';
+import { installerUpload } from '../middleware/upload.js';
+import {
+  PLAN_CONFIG,
+  generateLicenseKey,
+  hashPassword,
+  isValidEmail,
+  normalizeEmail,
+} from '../utils/license.js';
+
+const router = express.Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.' },
+});
+
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function safeUnlink(filePath) {
+  if (!filePath) return;
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch (err) {
+    console.warn('[UPLOAD] Eski dosya silinemedi:', err.message);
+  }
+}
+
+// ---------- AUTH ----------
+
+router.post('/login', loginLimiter, (req, res) => {
+  const password = String(req.body?.password || '');
+  if (!process.env.ADMIN_PASSWORD) {
+    return res.status(500).json({ error: 'Sunucuda ADMIN_PASSWORD tanımlanmamış.' });
+  }
+
+  if (!verifyAdminPassword(password)) {
+    return res.status(401).json({ error: 'Yönetici şifresi hatalı.' });
+  }
+
+  const token = signAdminToken();
+  setAdminCookie(res, token);
+  res.json({ ok: true });
+});
+
+router.post('/logout', (_req, res) => {
+  clearAdminCookie(res);
+  res.json({ ok: true });
+});
+
+router.get('/me', requireAdmin, (_req, res) => {
+  res.json({ authenticated: true });
+});
+
+// Bundan sonraki tüm admin uçları oturum gerektirir
+router.use(requireAdmin);
+
+// ---------- ÜRÜN YÖNETİMİ ----------
+
+router.get('/products', async (_req, res, next) => {
+  try {
+    const productsRes = await query(`
+      SELECT *
+      FROM products
+      ORDER BY sort_order ASC, id ASC
+    `);
+
+    const packagesRes = await query(`
+      SELECT *
+      FROM product_packages
+      ORDER BY
+        CASE plan
+          WHEN 'trial30' THEN 1
+          WHEN 'trial60' THEN 2
+          WHEN 'unlimited' THEN 3
+          ELSE 4
+        END
+    `);
+
+    const byProduct = new Map();
+    for (const pkg of packagesRes.rows) {
+      const enriched = {
+        ...pkg,
+        file_size: pkg.file_size ? Number(pkg.file_size) : null,
+        file_exists: Boolean(pkg.file_path && fs.existsSync(pkg.file_path)),
+      };
+      if (!byProduct.has(pkg.product_id)) {
+        byProduct.set(pkg.product_id, []);
+      }
+      byProduct.get(pkg.product_id).push(enriched);
+    }
+
+    const products = productsRes.rows.map((p) => ({
+      ...p,
+      installer_size: p.installer_size ? Number(p.installer_size) : null,
+      installer_exists: Boolean(p.installer_path && fs.existsSync(p.installer_path)),
+      packages: byProduct.get(p.id) || [],
+    }));
+
+    res.json({ products });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/products', async (req, res, next) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    if (!name) {
+      return res.status(400).json({ error: 'Ürün adı zorunludur.' });
+    }
+
+    const slug = slugify(req.body?.slug || name);
+    if (!slug) {
+      return res.status(400).json({ error: 'Geçerli bir URL kısa adı (slug) girin.' });
+    }
+
+    const tagline = String(req.body?.tagline || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const features = Array.isArray(req.body?.features)
+      ? req.body.features.map((f) => String(f).trim()).filter(Boolean)
+      : [];
+    const version = String(req.body?.version || '1.0.0').trim();
+    const category = String(req.body?.category || 'Masaüstü Yazılım').trim();
+    const platform = String(req.body?.platform || 'Windows 10 / 11 (64-bit)').trim();
+    const badge = String(req.body?.badge || '').trim();
+    const is_featured = Boolean(req.body?.is_featured);
+    const is_active = req.body?.is_active !== false;
+    const has_licensing = req.body?.has_licensing !== false;
+    const sort_order = Number.isFinite(Number(req.body?.sort_order))
+      ? Number(req.body.sort_order)
+      : 10;
+
+    const inserted = await query(
+      `
+      INSERT INTO products (
+        slug, name, tagline, description, features, version,
+        category, platform, badge, is_featured, is_active, has_licensing, sort_order
+      )
+      VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13)
+      RETURNING *
+      `,
+      [
+        slug,
+        name,
+        tagline,
+        description,
+        JSON.stringify(features),
+        version,
+        category,
+        platform,
+        badge,
+        is_featured,
+        is_active,
+        has_licensing,
+        sort_order,
+      ]
+    );
+
+    const product = inserted.rows[0];
+
+    // Lisanslı ürünlerde 3 paket slotunu otomatik oluştur
+    if (has_licensing) {
+      const defaults = [
+        ['trial30', '30 Gün Deneme', 30, '30 günlük tam özellikli deneme sürümü.'],
+        ['trial60', '60 Gün Deneme', 60, '60 günlük genişletilmiş deneme sürümü.'],
+        ['unlimited', 'Sınırsız Lisans', 0, 'Süre sınırı olmayan tam lisans paketi.'],
+      ];
+      for (const [plan, label, days, desc] of defaults) {
+        await query(
+          `
+          INSERT INTO product_packages (product_id, plan, label, duration_days, description, version, is_active)
+          VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+          ON CONFLICT (product_id, plan) DO NOTHING
+          `,
+          [product.id, plan, label, days, desc, version]
+        );
+      }
+    }
+
+    res.status(201).json({ product });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Bu slug ile kayıtlı başka bir ürün zaten var.' });
+    }
+    next(err);
+  }
+});
+
+router.put('/products/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+    }
+
+    const name = String(req.body?.name || '').trim();
+    if (!name) {
+      return res.status(400).json({ error: 'Ürün adı zorunludur.' });
+    }
+
+    const slug = slugify(req.body?.slug || name);
+    const tagline = String(req.body?.tagline || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const features = Array.isArray(req.body?.features)
+      ? req.body.features.map((f) => String(f).trim()).filter(Boolean)
+      : [];
+    const version = String(req.body?.version || '1.0.0').trim();
+    const category = String(req.body?.category || 'Masaüstü Yazılım').trim();
+    const platform = String(req.body?.platform || 'Windows 10 / 11 (64-bit)').trim();
+    const badge = String(req.body?.badge || '').trim();
+    const is_featured = Boolean(req.body?.is_featured);
+    const is_active = Boolean(req.body?.is_active);
+    const has_licensing = req.body?.has_licensing !== false;
+    const sort_order = Number.isFinite(Number(req.body?.sort_order))
+      ? Number(req.body.sort_order)
+      : 0;
+
+    const updated = await query(
+      `
+      UPDATE products
+      SET
+        slug = $1,
+        name = $2,
+        tagline = $3,
+        description = $4,
+        features = $5::jsonb,
+        version = $6,
+        category = $7,
+        platform = $8,
+        badge = $9,
+        is_featured = $10,
+        is_active = $11,
+        has_licensing = $12,
+        sort_order = $13,
+        updated_at = NOW()
+      WHERE id = $14
+      RETURNING *
+      `,
+      [
+        slug,
+        name,
+        tagline,
+        description,
+        JSON.stringify(features),
+        version,
+        category,
+        platform,
+        badge,
+        is_featured,
+        is_active,
+        has_licensing,
+        sort_order,
+        id,
+      ]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    res.json({ product: updated.rows[0] });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Bu slug başka bir üründe kullanılıyor.' });
+    }
+    next(err);
+  }
+});
+
+router.delete('/products/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+    }
+
+    const pkgs = await query(
+      `SELECT file_path FROM product_packages WHERE product_id = $1`,
+      [id]
+    );
+
+    const deleted = await query(`DELETE FROM products WHERE id = $1 RETURNING id`, [id]);
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    for (const row of pkgs.rows) {
+      safeUnlink(row.file_path);
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- TEKİL SETUP (.EXE) YÜKLEME & ÜRÜN PLANI ----------
+
+router.post(
+  '/products/:productId/installer',
+  (req, res, next) => {
+    installerUpload.single('file')(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ error: err.message || 'Dosya yükleme hatası.' });
+      }
+      next();
+    });
+  },
+  async (req, res, next) => {
+    try {
+      const productId = Number(req.params.productId);
+      if (!Number.isInteger(productId)) {
+        if (req.file) safeUnlink(req.file.path);
+        return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+      }
+      if (!req.file) {
+        return res.status(400).json({ error: 'Lütfen bir .exe kurulum dosyası seçin.' });
+      }
+
+      const existing = await query(
+        `SELECT id, installer_path, default_plan, version FROM products WHERE id = $1 LIMIT 1`,
+        [productId]
+      );
+      if (existing.rows.length === 0) {
+        safeUnlink(req.file.path);
+        return res.status(404).json({ error: 'Ürün bulunamadı.' });
+      }
+
+      const oldPath = existing.rows[0].installer_path;
+      const version = String(req.body?.version || '').trim() || existing.rows[0].version;
+      const requestedPlan = String(req.body?.default_plan || '').trim();
+      const defaultPlan = PLAN_CONFIG[requestedPlan]
+        ? requestedPlan
+        : existing.rows[0].default_plan || 'trial30';
+
+      const updated = await query(
+        `
+        UPDATE products
+        SET
+          installer_path = $1,
+          installer_filename = $2,
+          installer_size = $3,
+          installer_updated_at = NOW(),
+          version = $4,
+          default_plan = $5,
+          updated_at = NOW()
+        WHERE id = $6
+        RETURNING *
+        `,
+        [
+          req.file.path,
+          req.file.originalname,
+          req.file.size,
+          version,
+          defaultPlan,
+          productId,
+        ]
+      );
+
+      if (oldPath && oldPath !== req.file.path) {
+        safeUnlink(oldPath);
+      }
+
+      const p = updated.rows[0];
+      res.json({
+        product: {
+          ...p,
+          installer_size: p.installer_size ? Number(p.installer_size) : null,
+          installer_exists: true,
+        },
+      });
+    } catch (err) {
+      if (req.file) safeUnlink(req.file.path);
+      next(err);
+    }
+  }
+);
+
+router.patch('/products/:productId/plan', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    const plan = String(req.body?.default_plan || '').trim();
+
+    if (!Number.isInteger(productId) || !PLAN_CONFIG[plan]) {
+      return res.status(400).json({
+        error: 'Geçersiz ürün veya plan. (trial30, trial60 veya unlimited)',
+      });
+    }
+
+    const updated = await query(
+      `
+      UPDATE products
+      SET default_plan = $1, updated_at = NOW()
+      WHERE id = $2
+      RETURNING *
+      `,
+      [plan, productId]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    const p = updated.rows[0];
+    res.json({
+      product: {
+        ...p,
+        installer_size: p.installer_size ? Number(p.installer_size) : null,
+        installer_exists: Boolean(p.installer_path && fs.existsSync(p.installer_path)),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/products/:productId/installer', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    if (!Number.isInteger(productId)) {
+      return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+    }
+
+    const existing = await query(
+      `SELECT installer_path FROM products WHERE id = $1 LIMIT 1`,
+      [productId]
+    );
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    safeUnlink(existing.rows[0].installer_path);
+
+    const updated = await query(
+      `
+      UPDATE products
+      SET installer_path = NULL, installer_filename = NULL, installer_size = NULL, installer_updated_at = NULL, updated_at = NOW()
+      WHERE id = $1
+      RETURNING *
+      `,
+      [productId]
+    );
+
+    res.json({
+      product: {
+        ...updated.rows[0],
+        installer_exists: false,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- SETUP .EXE YÜKLEME & PAKET YÖNETİMİ ----------
+
+router.post(
+  '/products/:productId/packages/:plan/upload',
+  (req, res, next) => {
+    const plan = String(req.params.plan || '');
+    if (!PLAN_CONFIG[plan]) {
+      return res.status(400).json({ error: 'Geçersiz plan. (trial30, trial60 veya unlimited)' });
+    }
+    installerUpload.single('file')(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ error: err.message || 'Dosya yükleme hatası.' });
+      }
+      next();
+    });
+  },
+  async (req, res, next) => {
+    try {
+      const productId = Number(req.params.productId);
+      const plan = String(req.params.plan);
+      const planCfg = PLAN_CONFIG[plan];
+
+      if (!Number.isInteger(productId)) {
+        if (req.file) safeUnlink(req.file.path);
+        return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: 'Lütfen bir .exe kurulum dosyası seçin.' });
+      }
+
+      const existing = await query(
+        `SELECT id, file_path FROM product_packages WHERE product_id = $1 AND plan = $2 LIMIT 1`,
+        [productId, plan]
+      );
+
+      const version = String(req.body?.version || '1.0.0').trim();
+      const label = String(req.body?.label || planCfg.label).trim();
+      const description = String(req.body?.description || '').trim();
+
+      let result;
+      if (existing.rows.length > 0) {
+        const oldPath = existing.rows[0].file_path;
+        result = await query(
+          `
+          UPDATE product_packages
+          SET
+            file_path = $1,
+            original_filename = $2,
+            file_size = $3,
+            version = COALESCE(NULLIF($4, ''), version),
+            label = COALESCE(NULLIF($5, ''), label),
+            description = CASE WHEN $6 <> '' THEN $6 ELSE description END,
+            is_active = TRUE,
+            updated_at = NOW()
+          WHERE product_id = $7 AND plan = $8
+          RETURNING *
+          `,
+          [
+            req.file.path,
+            req.file.originalname,
+            req.file.size,
+            version,
+            label,
+            description,
+            productId,
+            plan,
+          ]
+        );
+        if (oldPath && oldPath !== req.file.path) {
+          safeUnlink(oldPath);
+        }
+      } else {
+        result = await query(
+          `
+          INSERT INTO product_packages (
+            product_id, plan, label, duration_days, description,
+            file_path, original_filename, file_size, version, is_active
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE)
+          RETURNING *
+          `,
+          [
+            productId,
+            plan,
+            label,
+            planCfg.durationDays,
+            description,
+            req.file.path,
+            req.file.originalname,
+            req.file.size,
+            version,
+          ]
+        );
+      }
+
+      const pkg = result.rows[0];
+      res.json({
+        package: {
+          ...pkg,
+          file_size: pkg.file_size ? Number(pkg.file_size) : null,
+          file_exists: true,
+        },
+      });
+    } catch (err) {
+      if (req.file) safeUnlink(req.file.path);
+      next(err);
+    }
+  }
+);
+
+router.patch('/products/:productId/packages/:plan', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    const plan = String(req.params.plan || '');
+    if (!Number.isInteger(productId) || !PLAN_CONFIG[plan]) {
+      return res.status(400).json({ error: 'Geçersiz ürün veya paket.' });
+    }
+
+    const is_active =
+      typeof req.body?.is_active === 'boolean' ? req.body.is_active : undefined;
+    const label = typeof req.body?.label === 'string' ? req.body.label.trim() : undefined;
+    const description =
+      typeof req.body?.description === 'string' ? req.body.description.trim() : undefined;
+    const version =
+      typeof req.body?.version === 'string' ? req.body.version.trim() : undefined;
+
+    const updated = await query(
+      `
+      UPDATE product_packages
+      SET
+        is_active = COALESCE($1, is_active),
+        label = COALESCE(NULLIF($2, ''), label),
+        description = COALESCE($3, description),
+        version = COALESCE(NULLIF($4, ''), version),
+        updated_at = NOW()
+      WHERE product_id = $5 AND plan = $6
+      RETURNING *
+      `,
+      [is_active, label, description, version, productId, plan]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Paket bulunamadı.' });
+    }
+
+    const pkg = updated.rows[0];
+    res.json({
+      package: {
+        ...pkg,
+        file_size: pkg.file_size ? Number(pkg.file_size) : null,
+        file_exists: Boolean(pkg.file_path && fs.existsSync(pkg.file_path)),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/products/:productId/packages/:plan/file', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    const plan = String(req.params.plan || '');
+    if (!Number.isInteger(productId) || !PLAN_CONFIG[plan]) {
+      return res.status(400).json({ error: 'Geçersiz ürün veya paket.' });
+    }
+
+    const existing = await query(
+      `SELECT file_path FROM product_packages WHERE product_id = $1 AND plan = $2 LIMIT 1`,
+      [productId, plan]
+    );
+
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Paket bulunamadı.' });
+    }
+
+    safeUnlink(existing.rows[0].file_path);
+
+    const updated = await query(
+      `
+      UPDATE product_packages
+      SET file_path = NULL, original_filename = NULL, file_size = NULL, updated_at = NOW()
+      WHERE product_id = $1 AND plan = $2
+      RETURNING *
+      `,
+      [productId, plan]
+    );
+
+    res.json({ package: { ...updated.rows[0], file_exists: false } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- LİSANS YÖNETİMİ & KILL SWITCH ----------
+
+router.get('/licenses', async (req, res, next) => {
+  try {
+    const search = String(req.query?.search || '').trim();
+    const plan = String(req.query?.plan || '').trim();
+    const status = String(req.query?.status || '').trim();
+
+    const statsRes = await query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (
+          WHERE is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())
+        )::int AS active,
+        COUNT(*) FILTER (WHERE is_active = FALSE)::int AS revoked,
+        COUNT(*) FILTER (
+          WHERE is_active = TRUE AND expires_at IS NOT NULL AND expires_at <= NOW()
+        )::int AS expired
+      FROM licenses
+    `);
+
+    const conditions = [];
+    const params = [];
+
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      conditions.push(
+        `(email ILIKE $${idx} OR license_key ILIKE $${idx} OR COALESCE(machine_id, '') ILIKE $${idx} OR COALESCE(revoked_reason, '') ILIKE $${idx})`
+      );
+    }
+
+    if (plan && PLAN_CONFIG[plan]) {
+      params.push(plan);
+      conditions.push(`plan = $${params.length}`);
+    }
+
+    if (status === 'active') {
+      conditions.push(`is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())`);
+    } else if (status === 'revoked') {
+      conditions.push(`is_active = FALSE`);
+    } else if (status === 'expired') {
+      conditions.push(`is_active = TRUE AND expires_at IS NOT NULL AND expires_at <= NOW()`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const listRes = await query(
+      `
+      SELECT
+        id, license_key, email, plan, duration_days, is_active,
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
+      FROM licenses
+      ${whereClause}
+      ORDER BY created_at DESC, id DESC
+      LIMIT 500
+      `,
+      params
+    );
+
+    res.json({
+      stats: statsRes.rows[0],
+      licenses: listRes.rows,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/licenses', async (req, res, next) => {
+  try {
+    const email = normalizeEmail(req.body?.email);
+    const password = String(req.body?.password || '');
+    const plan = String(req.body?.plan || 'trial30').trim();
+    const planCfg = PLAN_CONFIG[plan];
+
+    if (!planCfg) {
+      return res.status(400).json({ error: 'Geçersiz plan seçimi.' });
+    }
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: 'Geçerli bir e-posta adresi girin.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Şifre en az 6 karakter olmalıdır.' });
+    }
+
+    const durationDays =
+      req.body?.duration_days !== undefined && req.body?.duration_days !== ''
+        ? Math.max(0, Number(req.body.duration_days))
+        : planCfg.durationDays;
+
+    const licenseKey = generateLicenseKey(plan);
+    const passwordHash = hashPassword(password);
+
+    const inserted = await query(
+      `
+      INSERT INTO licenses (license_key, email, password_hash, plan, duration_days, is_active)
+      VALUES ($1, $2, $3, $4, $5, TRUE)
+      RETURNING
+        id, license_key, email, plan, duration_days, is_active,
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
+      `,
+      [licenseKey, email, passwordHash, plan, durationDays]
+    );
+
+    res.status(201).json({ license: inserted.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Lisans Planını Değiştir (plan değişince key prefixi, duration_days ve expires_at da otomatik güncellenir)
+router.patch('/licenses/:id/plan', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const newPlan = String(req.body?.plan || '').trim();
+    const planCfg = PLAN_CONFIG[newPlan];
+
+    if (!Number.isInteger(id) || !planCfg) {
+      return res.status(400).json({ error: 'Geçersiz lisans ID veya plan.' });
+    }
+
+    const existingRes = await query(
+      `SELECT id, license_key, plan, activated_at FROM licenses WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    if (existingRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Lisans bulunamadı.' });
+    }
+
+    const current = existingRes.rows[0];
+    let newKey = current.license_key;
+
+    if (current.plan !== newPlan) {
+      const replaced = current.license_key.replace(/^BN-(30D|60D|UNL)-/, `${planCfg.prefix}-`);
+      if (replaced !== current.license_key) {
+        const collision = await query(
+          `SELECT 1 FROM licenses WHERE license_key = $1 AND id <> $2 LIMIT 1`,
+          [replaced, id]
+        );
+        newKey = collision.rows.length === 0 ? replaced : generateLicenseKey(newPlan);
+      } else {
+        newKey = generateLicenseKey(newPlan);
+      }
+    }
+
+    const durationDays = planCfg.durationDays;
+    let newExpiresAt = null;
+    if (durationDays > 0 && current.activated_at) {
+      newExpiresAt = new Date(
+        new Date(current.activated_at).getTime() + durationDays * 24 * 60 * 60 * 1000
+      );
+    }
+
+    const updated = await query(
+      `
+      UPDATE licenses
+      SET
+        license_key = $1,
+        plan = $2,
+        duration_days = $3,
+        expires_at = $4
+      WHERE id = $5
+      RETURNING
+        id, license_key, email, plan, duration_days, is_active,
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
+      `,
+      [newKey, newPlan, durationDays, newExpiresAt, id]
+    );
+
+    res.json({ license: updated.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Tek Tıkla Kill Switch (Kapat / Aç)
+router.patch('/licenses/:id/toggle', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz lisans ID.' });
+    }
+
+    const isActive = Boolean(req.body?.is_active);
+    const reason = isActive
+      ? null
+      : String(req.body?.revoked_reason || '').trim() || 'Yönetici tarafından kapatıldı';
+
+    const updated = await query(
+      `
+      UPDATE licenses
+      SET is_active = $1, revoked_reason = $2
+      WHERE id = $3
+      RETURNING
+        id, license_key, email, plan, duration_days, is_active,
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
+      `,
+      [isActive, reason, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Lisans bulunamadı.' });
+    }
+
+    res.json({ license: updated.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/licenses/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz lisans ID.' });
+    }
+
+    const deleted = await query(`DELETE FROM licenses WHERE id = $1 RETURNING id`, [id]);
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ error: 'Lisans bulunamadı.' });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- REFERANS WEB SİTELERİ YÖNETİMİ ----------
+
+function normalizeReferenceUrl(raw) {
+  let u = String(raw || '').trim();
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) {
+    u = `https://${u}`;
+  }
+  const parsed = new URL(u);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Geçerli bir http veya https adresi girin.');
+  }
+  return parsed.origin + (parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/+$/, ''));
+}
+
+function deriveNameFromUrl(urlStr) {
+  try {
+    const host = new URL(urlStr).hostname.replace(/^www\./i, '');
+    const base = host.split('.')[0];
+    return base
+      .split(/[-_]+/)
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+  } catch {
+    return 'Referans Site';
+  }
+}
+
+router.get('/references', async (_req, res, next) => {
+  try {
+    const result = await query(`
+      SELECT *
+      FROM site_references
+      ORDER BY sort_order ASC, id ASC
+    `);
+    res.json({ references: result.rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/references', async (req, res, next) => {
+  try {
+    let url;
+    try {
+      url = normalizeReferenceUrl(req.body?.url);
+    } catch {
+      return res.status(400).json({ error: 'Lütfen geçerli bir web sitesi linki girin.' });
+    }
+    if (!url) {
+      return res.status(400).json({ error: 'Site linki zorunludur.' });
+    }
+
+    const name = String(req.body?.name || '').trim() || deriveNameFromUrl(url);
+    const badge = String(req.body?.badge || '').trim() || 'Web Referansı';
+    const description =
+      String(req.body?.description || '').trim() ||
+      `${name} için BNDEVS tarafından geliştirilen modern, mobil uyumlu dijital vitrin ve katalog platformu.`;
+    const rawHighlights = Array.isArray(req.body?.highlights)
+      ? req.body.highlights.map((x) => String(x).trim()).filter(Boolean)
+      : [];
+    const highlights =
+      rawHighlights.length > 0
+        ? rawHighlights
+        : [
+            'Mobil ve masaüstü cihazlara tam uyumlu modern vitrin arayüzü',
+            'Hızlı kategori ve ürün katalog görünümü',
+            'Yüksek performanslı modern bulut dağıtımı',
+            'Marka kimliğine özel sade, premium tasarım dili',
+          ];
+    const isActive = req.body?.is_active !== false;
+    const sortOrder = Number.isFinite(Number(req.body?.sort_order))
+      ? Number(req.body.sort_order)
+      : 10;
+
+    const inserted = await query(
+      `
+      INSERT INTO site_references (name, url, badge, description, highlights, is_active, sort_order)
+      VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
+      RETURNING *
+      `,
+      [name, url, badge, description, JSON.stringify(highlights), isActive, sortOrder]
+    );
+
+    res.status(201).json({ reference: inserted.rows[0] });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Bu site linki zaten referanslarda kayıtlı.' });
+    }
+    next(err);
+  }
+});
+
+router.put('/references/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz referans ID.' });
+    }
+
+    let url;
+    try {
+      url = normalizeReferenceUrl(req.body?.url);
+    } catch {
+      return res.status(400).json({ error: 'Lütfen geçerli bir web sitesi linki girin.' });
+    }
+    if (!url) {
+      return res.status(400).json({ error: 'Site linki zorunludur.' });
+    }
+
+    const name = String(req.body?.name || '').trim() || deriveNameFromUrl(url);
+    const badge = String(req.body?.badge || '').trim() || 'Web Referansı';
+    const description = String(req.body?.description || '').trim();
+    const highlights = Array.isArray(req.body?.highlights)
+      ? req.body.highlights.map((x) => String(x).trim()).filter(Boolean)
+      : [];
+    const isActive = Boolean(req.body?.is_active);
+    const sortOrder = Number.isFinite(Number(req.body?.sort_order))
+      ? Number(req.body.sort_order)
+      : 0;
+
+    const updated = await query(
+      `
+      UPDATE site_references
+      SET name = $1, url = $2, badge = $3, description = $4, highlights = $5::jsonb, is_active = $6, sort_order = $7
+      WHERE id = $8
+      RETURNING *
+      `,
+      [name, url, badge, description, JSON.stringify(highlights), isActive, sortOrder, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Referans bulunamadı.' });
+    }
+
+    res.json({ reference: updated.rows[0] });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Bu site linki başka bir referansta kullanılıyor.' });
+    }
+    next(err);
+  }
+});
+
+router.delete('/references/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz referans ID.' });
+    }
+
+    const deleted = await query(`DELETE FROM site_references WHERE id = $1 RETURNING id`, [id]);
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ error: 'Referans bulunamadı.' });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;
