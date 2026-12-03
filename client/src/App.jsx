@@ -2,11 +2,13 @@ import React, { useEffect } from 'react';
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ParticleBackground from './components/fx/ParticleBackground.jsx';
 import CursorSpotlight from './components/fx/CursorSpotlight.jsx';
+import CursorTrail from './components/fx/CursorTrail.jsx';
 import ScrollProgress from './components/fx/ScrollProgress.jsx';
 import IntroSplash from './components/fx/IntroSplash.jsx';
 import ClickBurst from './components/fx/ClickBurst.jsx';
@@ -34,6 +36,7 @@ function PublicLayout() {
       <ScrollProgress />
       <ParticleBackground />
       <CursorSpotlight />
+      <CursorTrail />
       <ClickBurst />
       <div className="relative z-20 flex min-h-screen flex-col">
         <Navbar />
@@ -52,21 +55,23 @@ export default function App() {
   const location = useLocation();
 
   return (
-    <AuthProvider>
-      <ScrollToTop />
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/urunler" element={<Products />} />
-            <Route path="/urunler/:slug" element={<ProductDetail />} />
-            <Route path="/hakkimizda" element={<About />} />
-            <Route path="/referanslar" element={<References />} />
-            <Route path="/iletisim" element={<Contact />} />
-          </Route>
-          <Route path="/admin/*" element={<AdminPage />} />
-        </Routes>
-      </AnimatePresence>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <ScrollToTop />
+        <AnimatePresence mode="wait">
+          <Routes location={location} key={location.pathname}>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/urunler" element={<Products />} />
+              <Route path="/urunler/:slug" element={<ProductDetail />} />
+              <Route path="/hakkimizda" element={<About />} />
+              <Route path="/referanslar" element={<References />} />
+              <Route path="/iletisim" element={<Contact />} />
+            </Route>
+            <Route path="/admin/*" element={<AdminPage />} />
+          </Routes>
+        </AnimatePresence>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

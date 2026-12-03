@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const SPARK_ANGLES = [0, 60, 120, 180, 240, 300];
+const SPARK_ANGLES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
 
 export default function ClickBurst() {
   const [bursts, setBursts] = useState([]);
@@ -11,10 +11,10 @@ export default function ClickBurst() {
       const id = `${Date.now()}-${Math.random()}`;
       const x = e.clientX;
       const y = e.clientY;
-      setBursts((prev) => [...prev.slice(-4), { id, x, y }]);
+      setBursts((prev) => [...prev.slice(-5), { id, x, y }]);
       setTimeout(() => {
         setBursts((prev) => prev.filter((b) => b.id !== id));
-      }, 650);
+      }, 750);
     }
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
@@ -26,30 +26,47 @@ export default function ClickBurst() {
       <AnimatePresence>
         {bursts.map((b) => (
           <div key={b.id} style={{ position: 'fixed', left: b.x, top: b.y }}>
-            {/* Expanding Neon Ring */}
+            {/* Shockwave Ring 1 */}
             <motion.span
-              initial={{ scale: 0.15, opacity: 0.85 }}
-              animate={{ scale: 2.3, opacity: 0 }}
+              initial={{ scale: 0.1, opacity: 0.9 }}
+              animate={{ scale: 2.8, opacity: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.52, ease: 'easeOut' }}
-              className="absolute -left-5 -top-5 h-10 w-10 rounded-full border border-fuchsia-400/70 shadow-[0_0_16px_rgba(192,132,252,0.65)]"
+              transition={{ duration: 0.56, ease: 'easeOut' }}
+              style={{
+                borderColor: 'rgba(var(--a2), 0.85)',
+                boxShadow: '0 0 18px rgba(var(--a2), 0.65)',
+              }}
+              className="absolute -left-5 -top-5 h-10 w-10 rounded-full border-2"
             />
-            {/* Micro Sparkles */}
-            {SPARK_ANGLES.map((deg) => {
+            {/* Shockwave Ring 2 (delayed) */}
+            <motion.span
+              initial={{ scale: 0.1, opacity: 0.7 }}
+              animate={{ scale: 3.6, opacity: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.68, delay: 0.06, ease: 'easeOut' }}
+              style={{ borderColor: 'rgba(var(--a3), 0.65)' }}
+              className="absolute -left-5 -top-5 h-10 w-10 rounded-full border"
+            />
+            {/* 10 Radial Sparks */}
+            {SPARK_ANGLES.map((deg, idx) => {
               const rad = (deg * Math.PI) / 180;
-              const dist = 28;
+              const dist = idx % 2 === 0 ? 40 : 26;
               return (
                 <motion.span
                   key={deg}
-                  initial={{ x: 0, y: 0, scale: 1, opacity: 0.95 }}
+                  initial={{ x: 0, y: 0, scale: 1.2, opacity: 1 }}
                   animate={{
                     x: Math.cos(rad) * dist,
                     y: Math.sin(rad) * dist,
                     scale: 0,
                     opacity: 0,
                   }}
-                  transition={{ duration: 0.48, ease: 'easeOut' }}
-                  className="absolute -left-1 -top-1 h-1.5 w-1.5 rounded-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-sky-300"
+                  transition={{ duration: 0.55, ease: 'easeOut' }}
+                  style={{
+                    background: `rgb(var(--a${(idx % 4) + 1}))`,
+                    boxShadow: `0 0 8px rgba(var(--a${(idx % 4) + 1}), 0.9)`,
+                  }}
+                  className="absolute -left-1 -top-1 h-1.5 w-1.5 rounded-full"
                 />
               );
             })}
