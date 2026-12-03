@@ -19,28 +19,28 @@ export default function Navbar() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-violet-500/15 bg-[#070512]/75 backdrop-blur-2xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="group flex items-center gap-2.5">
           <motion.div
-            whileHover={{ rotate: -4, scale: 1.07 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-            className="shadow-lg shadow-cyan-500/15 rounded-xl"
+            whileHover={{ rotate: -5, scale: 1.09 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 16 }}
+            className="rounded-xl shadow-lg shadow-violet-500/20"
           >
             <BrandLogo className="h-9 w-9" />
           </motion.div>
           <div className="leading-tight">
             <span className="block text-base font-extrabold tracking-tight text-white">
-              BN<span className="text-cyan-400">DEVS</span>
+              BN<span className="animate-gradient-text">DEVS</span>
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-widest text-slate-400">
+            <span className="block text-[10px] font-medium uppercase tracking-widest text-violet-300/60">
               Software Studio
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav with Animated Active Pill */}
-        <nav className="hidden items-center gap-1 rounded-full border border-slate-800/80 bg-slate-900/60 p-1 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full border border-violet-500/20 bg-violet-950/35 p-1 backdrop-blur-md md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = item.end
               ? location.pathname === item.to
@@ -52,14 +52,14 @@ export default function Navbar() {
                 to={item.to}
                 end={item.end}
                 className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                  isActive ? 'text-cyan-300' : 'text-slate-300 hover:text-white'
+                  isActive ? 'text-white' : 'text-violet-200/70 hover:text-white'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="navbar-active-pill"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full border border-cyan-500/30 bg-cyan-500/15"
+                    className="absolute inset-0 rounded-full border border-fuchsia-400/40 bg-gradient-to-r from-violet-600/40 via-fuchsia-500/30 to-sky-500/30 shadow-[0_0_16px_rgba(192,132,252,0.35)]"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -72,7 +72,7 @@ export default function Navbar() {
           {user?.isAdmin && (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500 hover:text-slate-950"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 py-2 text-xs font-semibold text-fuchsia-200 transition hover:bg-fuchsia-500 hover:text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Admin Paneli
@@ -81,14 +81,14 @@ export default function Navbar() {
 
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-cyan-300">
-                <User className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/25 bg-violet-950/50 px-3 py-2 text-xs font-medium text-violet-200">
+                <User className="h-3.5 w-3.5 text-fuchsia-400" />
                 <span className="max-w-[150px] truncate">{user.email}</span>
               </span>
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-violet-500/20 bg-violet-950/40 px-3 py-2 text-xs font-medium text-violet-200/80 transition hover:border-rose-500/40 hover:text-rose-300"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Çıkış
@@ -99,7 +99,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => openAuthModal('login')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/25 bg-violet-950/40 px-3.5 py-2 text-xs font-semibold text-violet-100 transition hover:border-fuchsia-400/50 hover:bg-violet-900/50"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Giriş Yap
@@ -107,7 +107,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => openAuthModal('register')}
-                className="shimmer-btn relative inline-flex items-center gap-1.5 overflow-hidden rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400"
+                className="shimmer-btn relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-sky-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-fuchsia-500/25 transition hover:brightness-110"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 Kayıt Ol

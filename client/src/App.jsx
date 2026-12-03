@@ -8,6 +8,9 @@ import Footer from './components/Footer.jsx';
 import ParticleBackground from './components/fx/ParticleBackground.jsx';
 import CursorSpotlight from './components/fx/CursorSpotlight.jsx';
 import ScrollProgress from './components/fx/ScrollProgress.jsx';
+import IntroSplash from './components/fx/IntroSplash.jsx';
+import ClickBurst from './components/fx/ClickBurst.jsx';
+import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -26,10 +29,12 @@ function ScrollToTop() {
 
 function PublicLayout() {
   return (
-    <div className="relative flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <div className="relative flex min-h-screen flex-col text-violet-50">
+      <IntroSplash />
       <ScrollProgress />
       <ParticleBackground />
       <CursorSpotlight />
+      <ClickBurst />
       <div className="relative z-20 flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">
@@ -37,6 +42,7 @@ function PublicLayout() {
         </main>
         <Footer />
       </div>
+      <FloatingScrollTop />
       <AuthModal />
     </div>
   );

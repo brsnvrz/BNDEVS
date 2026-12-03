@@ -4,14 +4,14 @@ import BrandLogo from './BrandLogo.jsx';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <footer className="border-t border-violet-500/15 bg-[#070512]/85 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>
             <Link to="/" className="flex items-center gap-2.5">
               <BrandLogo className="h-8 w-8" />
               <span className="text-base font-extrabold tracking-tight text-white">
-                BN<span className="text-cyan-400">DEVS</span>
+                BN<span className="animate-gradient-text">DEVS</span>
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm text-slate-400">

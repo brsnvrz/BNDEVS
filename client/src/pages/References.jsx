@@ -106,21 +106,21 @@ export default function References() {
       <div className="relative overflow-hidden">
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
-          <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl animate-aurora-delayed" />
+          <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
+          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-600/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1.5 text-xs font-semibold text-cyan-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3.5 py-1.5 text-xs font-semibold text-fuchsia-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Referanslarımız • Canlı Mobil Önizleme
               </span>
             </Reveal>
 
             <Reveal delay={0.08}>
-              <h1 className="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
                 Geliştirdiğimiz Projeleri{' '}
-                <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                <span className="animate-gradient-text">
                   Canlı Olarak İnceleyin
                 </span>
               </h1>
@@ -148,7 +148,7 @@ export default function References() {
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-cyan-500/25 via-blue-500/15 to-indigo-500/25 blur-2xl sm:-inset-6 sm:rounded-[64px]"
+                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-violet-500/35 via-fuchsia-500/25 to-sky-500/30 blur-2xl sm:-inset-6 sm:rounded-[64px]"
                 />
 
                 {/* Metallic Phone Chassis */}

@@ -4,23 +4,23 @@ import { motion, useInView, useMotionValue, useSpring } from 'framer-motion';
 export function PageTransition({ children }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 22, scale: 0.99, filter: 'blur(8px)' }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, y: -14, scale: 0.99, filter: 'blur(6px)' }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
   );
 }
 
-export function Reveal({ children, delay = 0, y = 28, x = 0, className = '' }) {
+export function Reveal({ children, delay = 0, y = 32, x = 0, scale = 0.97, className = '' }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, x }}
-      whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y, x, scale }}
+      whileInView={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.58, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -29,9 +29,14 @@ export function Reveal({ children, delay = 0, y = 28, x = 0, className = '' }) {
 }
 
 /**
- * 3D Perspective Tilt + Fareyi takip eden dinamik neon ışık kartı
+ * 3D Perspective Tilt + Fareyi takip eden Aurora Spotlight + Dönen Neon Kenar Işığı
  */
-export function TiltSpotlightCard({ children, className = '', glowColor = 'rgba(34, 211, 238, 0.18)' }) {
+export function TiltSpotlightCard({
+  children,
+  className = '',
+  glowColor = 'rgba(192, 132, 252, 0.22)',
+  auroraBorder = true,
+}) {
   const ref = useRef(null);
   const [spot, setSpot] = useState({ x: 0, y: 0, active: false });
 
@@ -49,8 +54,8 @@ export function TiltSpotlightCard({ children, className = '', glowColor = 'rgba(
     const cx = rect.width / 2;
     const cy = rect.height / 2;
 
-    rotY.set(((px - cx) / cx) * 6);
-    rotX.set(-((py - cy) / cy) * 6);
+    rotY.set(((px - cx) / cx) * 7.5);
+    rotX.set(-((py - cy) / cy) * 7.5);
     setSpot({ x: px, y: py, active: true });
   }
 
@@ -65,19 +70,20 @@ export function TiltSpotlightCard({ children, className = '', glowColor = 'rgba(
       ref={ref}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
+      whileHover={{ y: -4 }}
       style={{
         rotateX: springX,
         rotateY: springY,
-        transformPerspective: 900,
+        transformPerspective: 950,
       }}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative overflow-hidden ${auroraBorder ? 'aurora-border-card' : ''} ${className}`}
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, ${glowColor}, transparent 65%)`,
+          background: `radial-gradient(380px circle at ${spot.x}px ${spot.y}px, ${glowColor}, transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
@@ -88,12 +94,12 @@ export function TiltSpotlightCard({ children, className = '', glowColor = 'rgba(
 /**
  * İmlece manyetik olarak yaklaşan interaktif sarmalayıcı
  */
-export function MagneticWrap({ children, strength = 0.22, className = '' }) {
+export function MagneticWrap({ children, strength = 0.25, className = '' }) {
   const ref = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18 });
+  const sx = useSpring(x, { stiffness: 260, damping: 16 });
+  const sy = useSpring(y, { stiffness: 260, damping: 16 });
 
   function handleMove(e) {
     const el = ref.current;
@@ -113,6 +119,7 @@ export function MagneticWrap({ children, strength = 0.22, className = '' }) {
       ref={ref}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
+      whileTap={{ scale: 0.96 }}
       style={{ x: sx, y: sy }}
       className={`inline-block ${className}`}
     >
@@ -168,13 +175,13 @@ export function TypewriterCycle({ words = [], className = '' }) {
     if (!words.length) return;
     const current = words[wordIdx % words.length];
 
-    const speed = deleting ? 42 : 78;
+    const speed = deleting ? 40 : 72;
     const timer = setTimeout(() => {
       if (!deleting) {
         const next = current.slice(0, text.length + 1);
         setText(next);
         if (next === current) {
-          setTimeout(() => setDeleting(true), 1700);
+          setTimeout(() => setDeleting(true), 1650);
         }
       } else {
         const next = current.slice(0, text.length - 1);
@@ -192,7 +199,7 @@ export function TypewriterCycle({ words = [], className = '' }) {
   return (
     <span className={className}>
       {text}
-      <span className="ml-0.5 inline-block h-[0.95em] w-[3px] animate-pulse bg-cyan-400 align-middle" />
+      <span className="ml-0.5 inline-block h-[0.95em] w-[3px] animate-pulse bg-fuchsia-400 align-middle shadow-[0_0_10px_rgba(244,114,182,0.9)]" />
     </span>
   );
 }

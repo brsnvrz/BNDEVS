@@ -93,7 +93,8 @@ export default function Contact() {
       <div className="relative overflow-hidden">
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
-          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl animate-aurora" />
+          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-fuchsia-600/18 blur-3xl animate-aurora" />
+          <div className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-violet-600/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
@@ -107,9 +108,9 @@ export default function Contact() {
             </Reveal>
 
             <Reveal delay={0.08}>
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
                 Bizimle{' '}
-                <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                <span className="animate-gradient-text">
                   İletişime Geçin
                 </span>
               </h1>

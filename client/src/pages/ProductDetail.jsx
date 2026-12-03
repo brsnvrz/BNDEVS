@@ -85,7 +85,7 @@ export default function ProductDetail() {
       </Link>
 
       {/* Header */}
-      <div className="mt-6 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 sm:p-8 md:p-10">
+      <TiltSpotlightCard className="mt-6 rounded-3xl p-5 sm:p-8 md:p-10">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
             {product.category}
@@ -116,10 +116,10 @@ export default function ProductDetail() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Otomatik Gömülü Lisans & Bulut Doğrulama
+            Otomatik Lisans & Bulut Doğrulama
           </span>
         </div>
-      </div>
+      </TiltSpotlightCard>
 
       {/* Features */}
       {features.length > 0 && (
