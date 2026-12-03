@@ -17,7 +17,7 @@ import ClickBurst from './components/fx/ClickBurst.jsx';
 import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
 import CommandPalette from './components/fx/CommandPalette.jsx';
 import FloatingFxHud from './components/fx/FloatingFxHud.jsx';
-import CyberHumanoid from './components/fx/CyberHumanoid.jsx';
+import HumanoidBackdrop from './components/fx/HumanoidBackdrop.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -42,6 +42,7 @@ function PublicLayout() {
       <ParticleBackground />
       <MatrixRain />
       <FloatingShapes />
+      <HumanoidBackdrop />
       <CursorSpotlight />
       <CursorTrail />
       <ClickBurst />
@@ -52,7 +53,6 @@ function PublicLayout() {
         </main>
         <Footer />
       </div>
-      <CyberHumanoid />
       <FloatingFxHud />
       <FloatingScrollTop />
       <CommandPalette />
