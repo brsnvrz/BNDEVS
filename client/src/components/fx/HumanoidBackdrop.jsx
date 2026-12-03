@@ -4,7 +4,7 @@ import * as THREE from 'three';
 function createStudioEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x090812);
+  envScene.background = new THREE.Color(0x07060e);
 
   const topPanel = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 8),
@@ -35,6 +35,25 @@ function createStudioEnvironment(renderer) {
   return rt.texture;
 }
 
+function makeBeveledPlate(points2D, depth = 0.14, bevelSize = 0.03) {
+  const shape = new THREE.Shape();
+  shape.moveTo(points2D[0][0], points2D[0][1]);
+  for (let i = 1; i < points2D.length; i++) {
+    shape.lineTo(points2D[i][0], points2D[i][1]);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevelSize,
+    bevelSize,
+    bevelSegments: 1, // Razor-sharp chamfered edge!
+  });
+  geo.center();
+  return geo;
+}
+
 export default function HumanoidBackdrop() {
   const mountRef = useRef(null);
 
@@ -56,7 +75,7 @@ export default function HumanoidBackdrop() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -68,60 +87,63 @@ export default function HumanoidBackdrop() {
       0.1,
       100
     );
-    camera.position.set(0, 0.4, 7.2);
+    camera.position.set(0, 0.42, 7.2);
 
-    // Studio Lighting (Sculpts pearl-white ceramic + dark carbon crevices)
-    const ambient = new THREE.AmbientLight(0xcbd5e1, 0.45);
+    // High-contrast Studio Lighting to accentuate razor-sharp facets
+    const ambient = new THREE.AmbientLight(0xcbd5e1, 0.42);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
-    keyLight.position.set(-2.5, 5.5, 5.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(-2.8, 6, 5.5);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.65);
-    fillLight.position.set(3.5, 2, 3);
+    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.7);
+    fillLight.position.set(4, 2, 3);
     scene.add(fillLight);
 
-    const rimLeft = new THREE.PointLight(0xc084fc, 14, 18);
+    const rimLeft = new THREE.PointLight(0xc084fc, 16, 18);
     rimLeft.position.set(-4.2, 2.2, 1.8);
     scene.add(rimLeft);
 
-    const rimRight = new THREE.PointLight(0x38bdf8, 13, 18);
+    const rimRight = new THREE.PointLight(0x38bdf8, 15, 18);
     rimRight.position.set(4.2, 2.0, 1.8);
     scene.add(rimRight);
 
-    // Materials: Pearl-White Ceramic Armor + Exposed Dark Carbon Mechanical Skeleton
+    // Sharp Faceted Pearl-White Ceramic + Dark Carbon Mechanical Skeleton
     const ceramicMat = new THREE.MeshPhysicalMaterial({
-      color: 0xeef2f7,
-      metalness: 0.16,
-      roughness: 0.18,
+      color: 0xf1f5f9,
+      metalness: 0.22,
+      roughness: 0.14,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.09,
-      reflectivity: 0.95,
+      clearcoatRoughness: 0.06,
+      flatShading: true,
     });
 
     const ceramicSubMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdbe2ec,
-      metalness: 0.22,
-      roughness: 0.24,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.14,
+      color: 0xdbe4f0,
+      metalness: 0.28,
+      roughness: 0.22,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.1,
+      flatShading: true,
     });
 
     const carbonMat = new THREE.MeshStandardMaterial({
-      color: 0x0e1017,
-      metalness: 0.84,
-      roughness: 0.36,
+      color: 0x0b0d14,
+      metalness: 0.86,
+      roughness: 0.34,
+      flatShading: true,
     });
 
     const titaniumMat = new THREE.MeshStandardMaterial({
       color: 0x64748b,
-      metalness: 0.94,
-      roughness: 0.22,
+      metalness: 0.95,
+      roughness: 0.2,
+      flatShading: true,
     });
 
     const visorSlitMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: 0xf472b6,
     });
 
     // Root Humanoid
@@ -133,223 +155,331 @@ export default function HumanoidBackdrop() {
     robot.add(upperBody);
 
     // =========================================================
-    // 1. INNER EXPOSED CARBON MECHANICAL CORE (Torso & Waist)
+    // 1. ANGULAR EXPOSED CARBON INNER CORE
     // =========================================================
     const innerCorePoints = [
-      new THREE.Vector2(0.01, -1.5),
-      new THREE.Vector2(0.46, -1.42),
-      new THREE.Vector2(0.41, -0.75),
-      new THREE.Vector2(0.56, 0.05),
-      new THREE.Vector2(0.76, 0.72),
-      new THREE.Vector2(0.32, 1.04),
+      new THREE.Vector2(0.01, -1.52),
+      new THREE.Vector2(0.42, -1.42),
+      new THREE.Vector2(0.36, -0.78),
+      new THREE.Vector2(0.55, 0.08),
+      new THREE.Vector2(0.76, 0.78),
+      new THREE.Vector2(0.28, 1.06),
     ];
-    const innerCoreGeo = new THREE.LatheGeometry(innerCorePoints, 36);
-    innerCoreGeo.scale(1.06, 1.0, 0.62);
+    const innerCoreGeo = new THREE.LatheGeometry(innerCorePoints, 8);
+    innerCoreGeo.scale(1.06, 1.0, 0.6);
     const innerCore = new THREE.Mesh(innerCoreGeo, carbonMat);
     upperBody.add(innerCore);
 
-    // Exposed mechanical waist cables / ribs
+    // Exposed angular titanium pistons along waist
     for (const side of [-1, 1]) {
-      const cable1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 1.05, 12), titaniumMat);
-      cable1.position.set(side * 0.42, -0.32, 0.16);
-      cable1.rotation.z = side * -0.14;
-      upperBody.add(cable1);
-
-      const cable2 = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.95, 12), carbonMat);
-      cable2.position.set(side * 0.5, -0.25, 0.05);
-      cable2.rotation.z = side * -0.18;
-      upperBody.add(cable2);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.024, 1.08, 6), titaniumMat);
+      strut.position.set(side * 0.42, -0.32, 0.16);
+      strut.rotation.z = side * -0.15;
+      upperBody.add(strut);
     }
 
     // =========================================================
-    // 2. SEGMENTED PEARL-WHITE CERAMIC CHEST & ABDOMEN PLATES
+    // 2. RAZOR-SHARP CHISELED CERAMIC CHEST & CHEVRON AB PLATES
     // =========================================================
-    // Upper Collar / Clavicle Armor
-    const clavicle = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.95, 16, 28), ceramicMat);
-    clavicle.rotation.z = Math.PI / 2;
-    clavicle.scale.set(1, 0.85, 0.82);
-    clavicle.position.set(0, 0.86, 0.24);
-    upperBody.add(clavicle);
+    // Sharp V-Collar Armor
+    const collarGeo = makeBeveledPlate(
+      [
+        [-0.78, 0.12],
+        [-0.22, 0.22],
+        [0, 0.02],
+        [0.22, 0.22],
+        [0.78, 0.12],
+        [0.52, -0.14],
+        [0, -0.22],
+        [-0.52, -0.14],
+      ],
+      0.14,
+      0.025
+    );
+    const collar = new THREE.Mesh(collarGeo, ceramicSubMat);
+    collar.position.set(0, 0.88, 0.28);
+    collar.rotation.x = 0.18;
+    upperBody.add(collar);
 
-    // Sculpted Left & Right Chest Armor Plates
+    // Sharp Angular Left & Right Chest Armor Plates
+    const chestPlateGeo = makeBeveledPlate(
+      [
+        [-0.36, 0.26],
+        [0.24, 0.34],
+        [0.42, -0.02],
+        [0.16, -0.34],
+        [-0.32, -0.22],
+      ],
+      0.2,
+      0.035
+    );
     for (const side of [-1, 1]) {
-      const chestPlate = new THREE.Mesh(new THREE.SphereGeometry(0.46, 36, 36), ceramicMat);
-      chestPlate.scale.set(1.05, 0.96, 0.78);
-      chestPlate.position.set(side * 0.34, 0.48, 0.25);
-      chestPlate.rotation.y = side * -0.24;
-      chestPlate.rotation.z = side * 0.08;
-      upperBody.add(chestPlate);
+      const chest = new THREE.Mesh(chestPlateGeo, ceramicMat);
+      chest.scale.x = side;
+      chest.position.set(side * 0.42, 0.48, 0.32);
+      chest.rotation.y = side * -0.32;
+      chest.rotation.z = side * 0.1;
+      upperBody.add(chest);
 
-      // Side Rib Ceramic Plates
-      const ribPlate = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.42, 12, 24), ceramicSubMat);
-      ribPlate.position.set(side * 0.52, -0.02, 0.18);
-      ribPlate.rotation.z = side * -0.22;
-      ribPlate.rotation.y = side * -0.35;
-      upperBody.add(ribPlate);
+      // Sharp angled rib fins
+      const ribGeo = makeBeveledPlate(
+        [
+          [-0.14, 0.3],
+          [0.14, 0.18],
+          [0.08, -0.32],
+          [-0.16, -0.18],
+        ],
+        0.12,
+        0.02
+      );
+      const rib = new THREE.Mesh(ribGeo, ceramicSubMat);
+      rib.scale.x = side;
+      rib.position.set(side * 0.52, -0.06, 0.18);
+      rib.rotation.y = side * -0.48;
+      rib.rotation.z = side * -0.18;
+      upperBody.add(rib);
     }
 
-    // Center Sternum Plate
-    const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.18), ceramicSubMat);
-    sternum.position.set(0, 0.42, 0.44);
-    sternum.rotation.x = 0.08;
+    // Center Sharp Diamond Sternum Core
+    const sternumGeo = makeBeveledPlate(
+      [
+        [0, 0.34],
+        [0.17, 0.08],
+        [0, -0.32],
+        [-0.17, 0.08],
+      ],
+      0.16,
+      0.025
+    );
+    const sternum = new THREE.Mesh(sternumGeo, ceramicMat);
+    sternum.position.set(0, 0.42, 0.46);
     upperBody.add(sternum);
 
-    // Segmented White Ceramic Abdominal Plates (3 stacked sculpted plates)
-    const abSpecs = [
-      { y: -0.06, w: 0.46, h: 0.24, z: 0.34 },
-      { y: -0.38, w: 0.4, h: 0.25, z: 0.31 },
-      { y: -0.72, w: 0.34, h: 0.26, z: 0.28 },
+    // Sharp V-Chevron Segmented Abdominal Plates
+    const abChevrons = [
+      { y: -0.06, s: 1.0, z: 0.36 },
+      { y: -0.38, s: 0.86, z: 0.33 },
+      { y: -0.7, s: 0.72, z: 0.3 },
     ];
-    for (const ab of abSpecs) {
-      const plate = new THREE.Mesh(new THREE.SphereGeometry(0.28, 28, 28), ceramicMat);
-      plate.scale.set(ab.w / 0.28, ab.h / 0.28, 0.45);
+    const chevronGeo = makeBeveledPlate(
+      [
+        [-0.36, 0.12],
+        [0, 0.02],
+        [0.36, 0.12],
+        [0.28, -0.08],
+        [0, -0.2],
+        [-0.28, -0.08],
+      ],
+      0.13,
+      0.02
+    );
+    for (const ab of abChevrons) {
+      const plate = new THREE.Mesh(chevronGeo, ceramicMat);
+      plate.scale.set(ab.s, ab.s, 1);
       plate.position.set(0, ab.y, ab.z);
       upperBody.add(plate);
     }
 
-    // White Ceramic Pelvis / Hip Armor Plates
-    const pelvisFront = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.18, 0.44, 24), ceramicMat);
-    pelvisFront.scale.set(1.15, 1, 0.65);
-    pelvisFront.position.set(0, -1.16, 0.16);
-    upperBody.add(pelvisFront);
+    // Sharp V-Pointed Pelvis Armor
+    const pelvisGeo = makeBeveledPlate(
+      [
+        [-0.38, 0.24],
+        [0.38, 0.24],
+        [0.24, -0.1],
+        [0, -0.34],
+        [-0.24, -0.1],
+      ],
+      0.2,
+      0.03
+    );
+    const pelvis = new THREE.Mesh(pelvisGeo, ceramicMat);
+    pelvis.position.set(0, -1.16, 0.22);
+    upperBody.add(pelvis);
 
     for (const side of [-1, 1]) {
-      const hipPlate = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.55, 14, 24), ceramicMat);
-      hipPlate.position.set(side * 0.46, -1.38, 0.08);
-      hipPlate.rotation.z = side * 0.12;
-      robot.add(hipPlate);
+      const thighArmor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.78, 6), ceramicMat);
+      thighArmor.position.set(side * 0.46, -1.48, 0.08);
+      thighArmor.rotation.z = side * 0.1;
+      robot.add(thighArmor);
     }
 
     // =========================================================
-    // 3. EXPOSED MECHANICAL CARBON NECK WITH CABLES
+    // 3. EXPOSED ANGULAR CARBON NECK + HYDRAULICS
     // =========================================================
-    const neckCore = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.54, 24), carbonMat);
+    const neckCore = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.56, 8), carbonMat);
     neckCore.position.set(0, 1.24, 0.02);
     upperBody.add(neckCore);
 
     for (const side of [-1, 1]) {
-      const tendon1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.52, 12), titaniumMat);
-      tendon1.position.set(side * 0.12, 1.22, 0.11);
-      tendon1.rotation.z = side * 0.16;
-      upperBody.add(tendon1);
-
-      const tendon2 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.48, 12), carbonMat);
-      tendon2.position.set(side * 0.16, 1.2, -0.02);
-      tendon2.rotation.z = side * 0.1;
-      upperBody.add(tendon2);
+      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.024, 0.54, 6), titaniumMat);
+      piston.position.set(side * 0.13, 1.22, 0.12);
+      piston.rotation.z = side * 0.18;
+      upperBody.add(piston);
     }
 
     // =========================================================
-    // 4. SLEEK PEARL-WHITE FACELESS HEAD (Tracks Mouse!)
+    // 4. RAZOR-SHARP V-CHIN STEALTH ANDROID HEAD (Tracks Mouse!)
     // =========================================================
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.82, 0.04);
+    headGroup.position.set(0, 1.84, 0.05);
     upperBody.add(headGroup);
 
-    // Sculpted Tapered Android Skull (Lathe profile for exact sleek jawline!)
+    // Sharp Faceted Aerodynamic Cranium (8-sided sharp Lathe profile + pointed chin!)
     const headProfile = [
-      new THREE.Vector2(0.01, -0.48),
-      new THREE.Vector2(0.16, -0.45),
-      new THREE.Vector2(0.31, -0.26),
-      new THREE.Vector2(0.41, 0.0),
-      new THREE.Vector2(0.45, 0.22),
-      new THREE.Vector2(0.4, 0.42),
-      new THREE.Vector2(0.24, 0.54),
-      new THREE.Vector2(0.01, 0.58),
+      new THREE.Vector2(0.01, -0.54), // razor-pointed chin tip!
+      new THREE.Vector2(0.11, -0.44),
+      new THREE.Vector2(0.29, -0.2),
+      new THREE.Vector2(0.41, 0.06),
+      new THREE.Vector2(0.45, 0.26),
+      new THREE.Vector2(0.36, 0.48),
+      new THREE.Vector2(0.18, 0.59),
+      new THREE.Vector2(0.01, 0.62),
     ];
-    const skullGeo = new THREE.LatheGeometry(headProfile, 48);
-    skullGeo.scale(0.92, 1.04, 1.06);
+    const skullGeo = new THREE.LatheGeometry(headProfile, 10);
+    skullGeo.scale(0.88, 1.05, 1.12);
     const skull = new THREE.Mesh(skullGeo, ceramicMat);
     headGroup.add(skull);
 
-    // Razor-Thin Curved Horizontal Visor Slit (iconic sleek android look!)
-    const slitGeo = new THREE.TorusGeometry(0.425, 0.014, 12, 40, Math.PI * 0.52);
-    const slit = new THREE.Mesh(slitGeo, carbonMat);
-    slit.rotation.x = Math.PI / 2;
-    slit.rotation.z = Math.PI * 0.24;
-    slit.position.set(0, 0.06, 0.04);
-    headGroup.add(slit);
+    // Sharp Chiseled Brow Crest (V-shaped angular brow ridge over the visor)
+    const browGeo = makeBeveledPlate(
+      [
+        [-0.36, 0.12],
+        [0, 0.04],
+        [0.36, 0.12],
+        [0.32, 0.01],
+        [0, -0.09],
+        [-0.32, 0.01],
+      ],
+      0.08,
+      0.018
+    );
+    const brow = new THREE.Mesh(browGeo, ceramicMat);
+    brow.position.set(0, 0.16, 0.42);
+    brow.rotation.x = 0.22;
+    headGroup.add(brow);
 
-    // Subtle Inner Glowing Scanner Line inside Visor Slit
-    const glowSlitGeo = new THREE.TorusGeometry(0.43, 0.006, 10, 40, Math.PI * 0.46);
-    const glowSlit = new THREE.Mesh(glowSlitGeo, visorSlitMat);
-    glowSlit.rotation.x = Math.PI / 2;
-    glowSlit.rotation.z = Math.PI * 0.27;
-    glowSlit.position.set(0, 0.06, 0.045);
-    headGroup.add(glowSlit);
+    // Sharp V-Angled Glowing Visor Slit
+    const vSlitLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.022, 0.03), visorSlitMat);
+    vSlitLeft.position.set(-0.14, 0.04, 0.44);
+    vSlitLeft.rotation.z = -0.14;
+    vSlitLeft.rotation.y = -0.34;
+    headGroup.add(vSlitLeft);
 
-    // Subtle Cheek Seam Lines (dark mechanical vents on lower jaw)
+    const vSlitRight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.022, 0.03), visorSlitMat);
+    vSlitRight.position.set(0.14, 0.04, 0.44);
+    vSlitRight.rotation.z = 0.14;
+    vSlitRight.rotation.y = 0.34;
+    headGroup.add(vSlitRight);
+
+    // Sharp Dark Recessed Visor Backing
+    const slitBack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.055, 0.05), carbonMat);
+    slitBack.position.set(0, 0.05, 0.41);
+    headGroup.add(slitBack);
+
+    // Sharp Pointed Chin Guard Plate
+    const chinGuardGeo = makeBeveledPlate(
+      [
+        [-0.18, 0.14],
+        [0.18, 0.14],
+        [0.1, -0.12],
+        [0, -0.24],
+        [-0.1, -0.12],
+      ],
+      0.08,
+      0.015
+    );
+    const chinGuard = new THREE.Mesh(chinGuardGeo, ceramicSubMat);
+    chinGuard.position.set(0, -0.26, 0.36);
+    chinGuard.rotation.x = -0.3;
+    headGroup.add(chinGuard);
+
+    // Sharp Swept-Back Cyber Ear Fins & Hexagonal Ear Pods
     for (const side of [-1, 1]) {
-      const cheekSeam = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.03), carbonMat);
-      cheekSeam.position.set(side * 0.24, -0.2, 0.34);
-      cheekSeam.rotation.z = side * -0.45;
-      cheekSeam.rotation.y = side * 0.5;
-      headGroup.add(cheekSeam);
+      const earHex = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 6), ceramicSubMat);
+      earHex.rotation.z = Math.PI / 2;
+      earHex.position.set(side * 0.4, 0.04, -0.02);
+      headGroup.add(earHex);
 
-      // Circular Cyber Ear Audio Discs (like the reference image!)
-      const earOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 28), ceramicSubMat);
-      earOuter.rotation.z = Math.PI / 2;
-      earOuter.position.set(side * 0.42, 0.04, -0.02);
-      headGroup.add(earOuter);
+      const earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.095, 6), carbonMat);
+      earCore.rotation.z = Math.PI / 2;
+      earCore.position.set(side * 0.41, 0.04, -0.02);
+      headGroup.add(earCore);
 
-      const earInner = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.095, 24), carbonMat);
-      earInner.rotation.z = Math.PI / 2;
-      earInner.position.set(side * 0.43, 0.04, -0.02);
-      headGroup.add(earInner);
-
-      const earRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.012, 12, 28), titaniumMat);
-      earRing.rotation.y = Math.PI / 2;
-      earRing.position.set(side * 0.475, 0.04, -0.02);
-      headGroup.add(earRing);
+      // Swept-back sharp cyber fin on each side of helmet
+      const finGeo = makeBeveledPlate(
+        [
+          [0, 0],
+          [0.05, 0.32],
+          [-0.08, 0.14],
+          [-0.04, -0.06],
+        ],
+        0.03,
+        0.008
+      );
+      const fin = new THREE.Mesh(finGeo, ceramicMat);
+      fin.position.set(side * 0.44, 0.22, -0.08);
+      fin.rotation.y = side * 0.35;
+      fin.rotation.z = side * -0.18;
+      headGroup.add(fin);
     }
 
     // =========================================================
-    // 5. SLEEK DOWNWARD-RESTING ARTICULATED CERAMIC ARMS
+    // 5. SHARP WINGED SHOULDER PAULDRONS & FACETED ARMS
     // =========================================================
     const armGroups = [];
+    const pauldronGeo = makeBeveledPlate(
+      [
+        [-0.28, 0.18],
+        [0.14, 0.28],
+        [0.42, 0.06], // razor-pointed outer shoulder tip!
+        [0.24, -0.22],
+        [-0.22, -0.14],
+      ],
+      0.26,
+      0.03
+    );
+
     for (const side of [-1, 1]) {
       const armRoot = new THREE.Group();
-      armRoot.position.set(side * 0.92, 0.72, 0.02);
+      armRoot.position.set(side * 0.94, 0.74, 0.02);
       upperBody.add(armRoot);
 
-      // Exposed Dark Mechanical Shoulder Joint
-      const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), carbonMat);
+      // Exposed Angular Shoulder Joint
+      const shoulderJoint = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 1), carbonMat);
       armRoot.add(shoulderJoint);
 
-      // Sculpted Pearl-White Shoulder Pauldron Cap
-      const pauldron = new THREE.Mesh(
-        new THREE.SphereGeometry(0.29, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.62),
-        ceramicMat
-      );
-      pauldron.scale.set(1.05, 1.15, 1.0);
-      pauldron.position.set(side * 0.08, 0.04, 0.02);
-      pauldron.rotation.z = side * -0.45;
+      // Razor-Sharp Winged Ceramic Pauldron
+      const pauldron = new THREE.Mesh(pauldronGeo, ceramicMat);
+      pauldron.scale.x = side;
+      pauldron.position.set(side * 0.14, 0.1, 0.04);
+      pauldron.rotation.z = side * -0.25;
+      pauldron.rotation.y = side * -0.18;
       armRoot.add(pauldron);
 
-      // Upper Arm Inner Carbon Shaft + Ceramic Bicep Armor
-      const upperInner = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.9, 18), carbonMat);
-      upperInner.position.set(side * 0.24, -0.45, 0.02);
+      // Faceted Hexagonal Bicep Armor over dark inner core
+      const upperInner = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.92, 6), carbonMat);
+      upperInner.position.set(side * 0.25, -0.45, 0.02);
       upperInner.rotation.z = side * 0.18;
       armRoot.add(upperInner);
 
-      const bicepArmor = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.52, 14, 28), ceramicMat);
-      bicepArmor.position.set(side * 0.25, -0.44, 0.04);
+      const bicepArmor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.68, 6), ceramicMat);
+      bicepArmor.position.set(side * 0.26, -0.44, 0.04);
       bicepArmor.rotation.z = side * 0.18;
       armRoot.add(bicepArmor);
 
-      // Exposed Mechanical Elbow Joint
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), carbonMat);
-      elbow.position.set(side * 0.34, -0.95, 0.04);
+      // Mechanical Elbow Joint
+      const elbow = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), carbonMat);
+      elbow.position.set(side * 0.35, -0.95, 0.04);
       armRoot.add(elbow);
 
-      const elbowPin = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 16), titaniumMat);
+      const elbowPin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.26, 6), titaniumMat);
       elbowPin.rotation.z = Math.PI / 2;
-      elbowPin.position.set(side * 0.34, -0.95, 0.04);
+      elbowPin.position.set(side * 0.35, -0.95, 0.04);
       armRoot.add(elbowPin);
 
-      // Tapered White Ceramic Forearm
-      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.68, 14, 24), ceramicMat);
-      forearm.position.set(side * 0.44, -1.48, 0.08);
+      // Sharp Tapered Faceted Forearm Blade-Armor
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.085, 0.86, 6), ceramicMat);
+      forearm.position.set(side * 0.45, -1.48, 0.08);
       forearm.rotation.z = side * 0.16;
       forearm.rotation.x = -0.08;
       armRoot.add(forearm);
@@ -375,7 +505,7 @@ export default function HumanoidBackdrop() {
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('resize', onResize);
 
-    // Sync rim lights & visor glow with active site theme
+    // Sync rim lights & V-visor glow with active site theme
     function syncThemeLights() {
       const styles = getComputedStyle(document.documentElement);
       const parseRgb = (v, fallback) => {
@@ -441,7 +571,7 @@ export default function HumanoidBackdrop() {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[3] opacity-65 [mask-image:radial-gradient(ellipse_75%_85%_at_50%_48%,black_45%,transparent_100%)]"
+      className="pointer-events-none fixed inset-0 z-[3] opacity-68 [mask-image:radial-gradient(ellipse_75%_85%_at_50%_48%,black_45%,transparent_100%)]"
     />
   );
 }
