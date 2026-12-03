@@ -5,7 +5,6 @@ import { useTheme } from '../../context/ThemeContext.jsx';
 
 const MESSAGES = [
   'Merhaba! Ben BN-01, fareni takip ediyorum 👀',
-  'Sol alttan Hiper Hız (Warp) modunu denedin mi? ⚡',
   'Ctrl + K ile Komut Merkezini açabilirsin 🚀',
   'Kartları sürükleyip fırlatmayı dene! 🎯',
   'Temayı üstteki paletten anında değiştirebilirsin 🎨',
@@ -115,7 +114,7 @@ export default function CyberHumanoid() {
             transition={{ type: 'spring', stiffness: 320, damping: 22 }}
             className="mb-2 max-w-[210px] rounded-2xl border border-white/15 bg-[#100a24]/92 px-3.5 py-2 text-[11px] font-medium text-slate-100 shadow-2xl backdrop-blur-xl"
           >
-            {warpMode ? 'HİPER HIZ AKTİF! Sıkı tutun! ⚡🚀' : MESSAGES[msgIndex]}
+            {MESSAGES[msgIndex]}
           </motion.div>
         )}
       </AnimatePresence>
@@ -133,8 +132,8 @@ export default function CyberHumanoid() {
 
         <motion.div
           onClick={handleClick}
-          animate={{ y: warpMode ? [-7, 7, -7] : [-4, 4, -4] }}
-          transition={{ duration: warpMode ? 1.2 : 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          animate={{ y: [-5, 5, -5] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           whileHover={{ scale: 1.07 }}
           whileTap={{ scale: 0.95 }}
           title="BN-01 — Tıkla!"

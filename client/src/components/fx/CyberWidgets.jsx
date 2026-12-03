@@ -49,11 +49,9 @@ const DNA_DOTS = Array.from({ length: 12 }, (_, i) => i);
 const SPECTRUM_BARS = Array.from({ length: 16 }, (_, i) => i);
 
 export default function CyberWidgets() {
-  const { warpMode, toggleWarp, matrixMode, toggleMatrix, cycleTheme, themeInfo } = useTheme();
+  const { cycleTheme, themeInfo } = useTheme();
   const [flipped, setFlipped] = useState({});
   const [hoverBar, setHoverBar] = useState(8);
-  const [radarActive, setRadarActive] = useState(true);
-  const [dnaSpeed, setDnaSpeed] = useState(1);
 
   function toggleFlip(id) {
     setFlipped((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -73,13 +71,13 @@ export default function CyberWidgets() {
           </h2>
         </div>
         <p className="text-xs text-slate-400">
-          Kartlara tıklayıp 3D çevirin, spektrumu fareyle tarayın veya canlı modları açıp kapatın.
+          Kartlara tıklayıp 3D çevirin, spektrumu fareyle tarayın veya temayı değiştirin.
         </p>
       </Reveal>
 
-      {/* Row 1: Radar Scanner + Interactive Spectrum Wave + DNA Helix + Booster Switches */}
+      {/* Row 1: Radar Scanner + Interactive Spectrum Wave + DNA Helix + Always-On System Status */}
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {/* Widget 1: Animated Radar Sweep Scanner */}
+        {/* Widget 1: Always-On Animated Radar Sweep Scanner */}
         <Reveal>
           <TiltSpotlightCard className="flex h-full flex-col justify-between rounded-3xl p-5">
             <div className="flex items-center justify-between">
@@ -87,9 +85,7 @@ export default function CyberWidgets() {
                 <Radar className="h-4 w-4 text-fuchsia-400" />
                 Radar Tarama
               </span>
-              <span className="font-mono text-[10px] text-emerald-400">
-                {radarActive ? 'AKTİF' : 'DURDU'}
-              </span>
+              <span className="font-mono text-[10px] text-emerald-400">AKTİF</span>
             </div>
 
             <div className="relative mx-auto my-5 flex h-32 w-32 items-center justify-center rounded-full border border-white/15 bg-black/40">
@@ -98,19 +94,16 @@ export default function CyberWidgets() {
               <div className="absolute inset-x-0 top-1/2 h-[1px] bg-white/10" />
               <div className="absolute inset-y-0 left-1/2 w-[1px] bg-white/10" />
 
-              {radarActive && (
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
-                  style={{
-                    background:
-                      'conic-gradient(from 0deg, rgba(var(--a2), 0.55) 0deg 65deg, transparent 70deg 360deg)',
-                  }}
-                  className="absolute inset-0 rounded-full"
-                />
-              )}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                style={{
+                  background:
+                    'conic-gradient(from 0deg, rgba(var(--a2), 0.55) 0deg 65deg, transparent 70deg 360deg)',
+                }}
+                className="absolute inset-0 rounded-full"
+              />
 
-              {/* Pulsing target blips */}
               <motion.span
                 animate={{ scale: [0.6, 1.4, 0.6], opacity: [0.3, 1, 0.3] }}
                 transition={{ duration: 1.8, repeat: Infinity }}
@@ -126,13 +119,9 @@ export default function CyberWidgets() {
               <span className="h-2 w-2 rounded-full bg-white" />
             </div>
 
-            <button
-              type="button"
-              onClick={() => setRadarActive((v) => !v)}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10"
-            >
-              {radarActive ? 'Taramayı Duraklat' : 'Taramayı Başlat'}
-            </button>
+            <p className="text-center font-mono text-[10px] text-emerald-300/90">
+              360° Sürekli Canlı Tarama
+            </p>
           </TiltSpotlightCard>
         </Reveal>
 
@@ -180,7 +169,7 @@ export default function CyberWidgets() {
                 <Dna className="h-4 w-4 text-amber-300" />
                 Enerji Sarmalı
               </span>
-              <span className="font-mono text-[10px] text-amber-300">{dnaSpeed}x HIZ</span>
+              <span className="font-mono text-[10px] text-amber-300">TURBO</span>
             </div>
 
             <div className="relative my-5 flex h-32 items-center justify-between px-1">
@@ -189,8 +178,8 @@ export default function CyberWidgets() {
                   <motion.span
                     animate={{ y: [-34, 34, -34], scale: [0.75, 1.25, 0.75] }}
                     transition={{
-                      duration: 2.2 / dnaSpeed,
-                      delay: i * 0.14,
+                      duration: 1.5,
+                      delay: i * 0.12,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
@@ -203,8 +192,8 @@ export default function CyberWidgets() {
                   <motion.span
                     animate={{ y: [34, -34, 34], scale: [1.25, 0.75, 1.25] }}
                     transition={{
-                      duration: 2.2 / dnaSpeed,
-                      delay: i * 0.14,
+                      duration: 1.5,
+                      delay: i * 0.12,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
@@ -218,62 +207,42 @@ export default function CyberWidgets() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setDnaSpeed((s) => (s === 1 ? 2.4 : 1))}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10"
-            >
-              {dnaSpeed === 1 ? 'Turbo Hıza Geç (2.4x)' : 'Normal Hıza Dön'}
-            </button>
+            <p className="text-center font-mono text-[10px] text-amber-300/90">
+              Sürekli Yüksek Frekans Akışı
+            </p>
           </TiltSpotlightCard>
         </Reveal>
 
-        {/* Widget 4: Interactive Cyber Booster Switches */}
+        {/* Widget 4: Always-On System Status + Live Theme Switcher */}
         <Reveal delay={0.2}>
           <TiltSpotlightCard className="flex h-full flex-col justify-between rounded-3xl p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
                 <Sliders className="h-4 w-4 text-emerald-400" />
-                Efekt Anahtarları
+                Sistem Motoru
               </span>
-              <span className="font-mono text-[10px] text-slate-400">CANLI</span>
+              <span className="font-mono text-[10px] text-emerald-400">TAM GÜÇ</span>
             </div>
 
             <div className="my-4 space-y-2.5">
-              <button
-                type="button"
-                onClick={toggleWarp}
-                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                  warpMode
-                    ? 'border-fuchsia-400/60 bg-fuchsia-500/20 text-white'
-                    : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
-                }`}
-              >
+              <div className="flex w-full items-center justify-between rounded-xl border border-fuchsia-400/50 bg-fuchsia-500/15 px-3 py-2 text-xs font-semibold text-white">
                 <span className="inline-flex items-center gap-2">
                   <Zap className="h-3.5 w-3.5 text-amber-300" /> Hiper Hız
                 </span>
-                <span className="font-mono text-[10px]">{warpMode ? 'AÇIK' : 'KAPALI'}</span>
-              </button>
+                <span className="font-mono text-[10px] text-emerald-300">AKTİF</span>
+              </div>
 
-              <button
-                type="button"
-                onClick={toggleMatrix}
-                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                  matrixMode
-                    ? 'border-emerald-400/60 bg-emerald-500/20 text-white'
-                    : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
-                }`}
-              >
+              <div className="flex w-full items-center justify-between rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-white">
                 <span className="inline-flex items-center gap-2">
                   <Binary className="h-3.5 w-3.5 text-emerald-300" /> Matrix Yağmuru
                 </span>
-                <span className="font-mono text-[10px]">{matrixMode ? 'AÇIK' : 'KAPALI'}</span>
-              </button>
+                <span className="font-mono text-[10px] text-emerald-300">AKTİF</span>
+              </div>
 
               <button
                 type="button"
                 onClick={cycleTheme}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                className="flex w-full items-center justify-between rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/15"
               >
                 <span className="inline-flex items-center gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${themeInfo.dot}`} />
@@ -284,7 +253,7 @@ export default function CyberWidgets() {
             </div>
 
             <p className="text-center text-[10px] text-slate-400">
-              Anında tüm siteye etki eder
+              Tüm efektler sürekli aktif çalışır
             </p>
           </TiltSpotlightCard>
         </Reveal>

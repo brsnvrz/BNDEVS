@@ -22,7 +22,7 @@ export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const { setTheme, toggleWarp, warpMode } = useTheme();
+  const { setTheme } = useTheme();
   const { user, openAuthModal } = useAuth();
 
   useEffect(() => {
@@ -66,13 +66,6 @@ export default function CommandPalette() {
       { id: 'about', label: 'Hakkımızda', group: 'Sayfalar', icon: Info, run: () => navigate('/hakkimizda') },
       { id: 'contact', label: 'İletişim & Destek', group: 'Sayfalar', icon: Mail, run: () => navigate('/iletisim') },
       {
-        id: 'warp',
-        label: warpMode ? 'Hiper Hız Modunu Kapat' : 'Hiper Hız (Warp Speed) Modunu Aç',
-        group: 'Dinamik Efektler',
-        icon: Zap,
-        run: () => toggleWarp(),
-      },
-      {
         id: 't-nebula',
         label: 'Tema: Royal Nebula (Mor / Pembe / Altın)',
         group: 'Temalar',
@@ -112,7 +105,7 @@ export default function CommandPalette() {
           ]
         : []),
     ],
-    [navigate, setTheme, toggleWarp, warpMode, user, openAuthModal]
+    [navigate, setTheme, user, openAuthModal]
   );
 
   const filtered = commands.filter(

@@ -29,8 +29,8 @@ export function ThemeProvider({ children }) {
       return 'nebula';
     }
   });
-  const [warpMode, setWarpMode] = useState(false);
-  const [matrixMode, setMatrixMode] = useState(true);
+  const [warpMode] = useState(true);
+  const [matrixMode] = useState(true);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -42,20 +42,12 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-warp', warpMode ? 'on' : 'off');
-  }, [warpMode]);
+    document.documentElement.setAttribute('data-warp', 'on');
+  }, []);
 
   function cycleTheme() {
     const order = ['nebula', 'emerald', 'crimson'];
     setTheme((curr) => order[(order.indexOf(curr) + 1) % order.length]);
-  }
-
-  function toggleWarp() {
-    setWarpMode((v) => !v);
-  }
-
-  function toggleMatrix() {
-    setMatrixMode((v) => !v);
   }
 
   return (
@@ -66,11 +58,7 @@ export function ThemeProvider({ children }) {
         cycleTheme,
         themeInfo: THEMES[theme],
         warpMode,
-        setWarpMode,
-        toggleWarp,
         matrixMode,
-        setMatrixMode,
-        toggleMatrix,
       }}
     >
       {children}
