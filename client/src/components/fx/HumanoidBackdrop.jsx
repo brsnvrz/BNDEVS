@@ -89,42 +89,42 @@ export default function HumanoidBackdrop() {
     );
     camera.position.set(0, 0.42, 7.2);
 
-    // High-contrast Studio Lighting to accentuate razor-sharp facets
-    const ambient = new THREE.AmbientLight(0xcbd5e1, 0.42);
+    // Subtle moody rim lighting so the black stealth robot peers from behind the nebulae
+    const ambient = new THREE.AmbientLight(0x475569, 0.28);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(-2.8, 6, 5.5);
+    const keyLight = new THREE.DirectionalLight(0xe2e8f0, 1.05);
+    keyLight.position.set(-2.8, 6, 4.5);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.7);
-    fillLight.position.set(4, 2, 3);
+    const fillLight = new THREE.DirectionalLight(0x64748b, 0.35);
+    fillLight.position.set(4, 2, 2.5);
     scene.add(fillLight);
 
-    const rimLeft = new THREE.PointLight(0xc084fc, 16, 18);
-    rimLeft.position.set(-4.2, 2.2, 1.8);
+    const rimLeft = new THREE.PointLight(0xc084fc, 18, 20);
+    rimLeft.position.set(-4.2, 2.4, 1.4);
     scene.add(rimLeft);
 
-    const rimRight = new THREE.PointLight(0x38bdf8, 15, 18);
-    rimRight.position.set(4.2, 2.0, 1.8);
+    const rimRight = new THREE.PointLight(0x38bdf8, 16, 20);
+    rimRight.position.set(4.2, 2.0, 1.4);
     scene.add(rimRight);
 
-    // Sharp Faceted Pearl-White Ceramic + Dark Carbon Mechanical Skeleton
+    // Deep Stealth Obsidian Black Armor + Carbon Mechanical Skeleton
     const ceramicMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf1f5f9,
-      metalness: 0.22,
-      roughness: 0.14,
+      color: 0x0b0d14,
+      metalness: 0.85,
+      roughness: 0.16,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.07,
       flatShading: true,
     });
 
     const ceramicSubMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdbe4f0,
-      metalness: 0.28,
-      roughness: 0.22,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.1,
+      color: 0x131622,
+      metalness: 0.88,
+      roughness: 0.24,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.12,
       flatShading: true,
     });
 
@@ -571,7 +571,7 @@ export default function HumanoidBackdrop() {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[3] opacity-68 [mask-image:radial-gradient(ellipse_75%_85%_at_50%_48%,black_45%,transparent_100%)]"
+      className="pointer-events-none fixed inset-0 z-[1] opacity-45 [mask-image:radial-gradient(ellipse_68%_78%_at_50%_46%,black_32%,transparent_96%)]"
     />
   );
 }
