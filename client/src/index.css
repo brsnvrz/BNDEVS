@@ -243,3 +243,19 @@
 .animate-aurora-delayed { animation: auroraFloat 16s ease-in-out infinite reverse; }
 .animate-float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
 .animate-float-reverse { animation: floatReverse 5.6s ease-in-out infinite; }
+
+/* 3D Perspective Cyber Horizon Grid */
+@keyframes gridScrollForward {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 46px; }
+}
+
+.cyber-horizon-grid {
+  background-image:
+    linear-gradient(to right, rgba(var(--a1), 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--a2), 0.16) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(480px) rotateX(62deg);
+  transform-origin: center top;
+  animation: gridScrollForward 1.8s linear infinite;
+}

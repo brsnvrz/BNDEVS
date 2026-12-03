@@ -30,6 +30,7 @@ export function ThemeProvider({ children }) {
     }
   });
   const [warpMode, setWarpMode] = useState(false);
+  const [matrixMode, setMatrixMode] = useState(true);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -53,6 +54,10 @@ export function ThemeProvider({ children }) {
     setWarpMode((v) => !v);
   }
 
+  function toggleMatrix() {
+    setMatrixMode((v) => !v);
+  }
+
   return (
     <ThemeContext.Provider
       value={{
@@ -63,6 +68,9 @@ export function ThemeProvider({ children }) {
         warpMode,
         setWarpMode,
         toggleWarp,
+        matrixMode,
+        setMatrixMode,
+        toggleMatrix,
       }}
     >
       {children}

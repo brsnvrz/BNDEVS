@@ -46,8 +46,17 @@ export default function Navbar() {
             <BrandLogo className="h-9 w-9" />
           </motion.div>
           <div className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-white">
-              BN<span className="animate-gradient-text">DEVS</span>
+            <span className="flex text-base font-extrabold tracking-tight text-white">
+              {'BNDEVS'.split('').map((ch, idx) => (
+                <motion.span
+                  key={idx}
+                  whileHover={{ y: -5, scale: 1.25 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 14 }}
+                  className={idx >= 2 ? 'animate-gradient-text inline-block' : 'inline-block'}
+                >
+                  {ch}
+                </motion.span>
+              ))}
             </span>
             <span className="block text-[10px] font-medium uppercase tracking-widest text-slate-400">
               Software Studio

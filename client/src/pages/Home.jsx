@@ -24,6 +24,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import HoloOrbit from '../components/fx/HoloOrbit.jsx';
 import ScrollParallaxRibbon from '../components/fx/ScrollParallaxRibbon.jsx';
 import InteractiveLab from '../components/fx/InteractiveLab.jsx';
+import CyberWidgets from '../components/fx/CyberWidgets.jsx';
 import ScrambleText from '../components/fx/ScrambleText.jsx';
 import {
   PageTransition,
@@ -128,6 +129,13 @@ export default function Home() {
             style={{ background: 'rgba(var(--a3), 0.14)' }}
             className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-80 rounded-full blur-3xl animate-aurora"
           />
+          {/* 3D Perspective Moving Cyber Horizon Floor */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 overflow-hidden opacity-45 [mask-image:linear-gradient(to_top,black_15%,transparent_100%)]"
+          >
+            <div className="cyber-horizon-grid h-full w-full" />
+          </div>
 
           <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
             <div className="grid items-center gap-12 lg:grid-cols-12">
@@ -493,6 +501,9 @@ export default function Home() {
 
         {/* INTERACTIVE DRAGGABLE PHYSICS LAB & SIGNAL SIMULATOR */}
         <InteractiveLab />
+
+        {/* HOLOGRAPHIC WIDGETS: RADAR, SPECTRUM, DNA HELIX, 3D FLIP DECK & BOOSTERS */}
+        <CyberWidgets />
 
         {/* FEATURED PRODUCTS */}
         <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">

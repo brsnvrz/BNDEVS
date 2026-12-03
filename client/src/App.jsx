@@ -7,6 +7,8 @@ import AuthModal from './components/AuthModal.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ParticleBackground from './components/fx/ParticleBackground.jsx';
+import MatrixRain from './components/fx/MatrixRain.jsx';
+import FloatingShapes from './components/fx/FloatingShapes.jsx';
 import CursorSpotlight from './components/fx/CursorSpotlight.jsx';
 import CursorTrail from './components/fx/CursorTrail.jsx';
 import ScrollProgress from './components/fx/ScrollProgress.jsx';
@@ -15,6 +17,7 @@ import ClickBurst from './components/fx/ClickBurst.jsx';
 import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
 import CommandPalette from './components/fx/CommandPalette.jsx';
 import FloatingFxHud from './components/fx/FloatingFxHud.jsx';
+import CyberHumanoid from './components/fx/CyberHumanoid.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -37,6 +40,8 @@ function PublicLayout() {
       <IntroSplash />
       <ScrollProgress />
       <ParticleBackground />
+      <MatrixRain />
+      <FloatingShapes />
       <CursorSpotlight />
       <CursorTrail />
       <ClickBurst />
@@ -47,6 +52,7 @@ function PublicLayout() {
         </main>
         <Footer />
       </div>
+      <CyberHumanoid />
       <FloatingFxHud />
       <FloatingScrollTop />
       <CommandPalette />

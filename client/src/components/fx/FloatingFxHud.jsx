@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Palette, Command } from 'lucide-react';
+import { Zap, Palette, Command, Binary } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 
 export default function FloatingFxHud() {
-  const { warpMode, toggleWarp, cycleTheme, themeInfo } = useTheme();
+  const { warpMode, toggleWarp, matrixMode, toggleMatrix, cycleTheme, themeInfo } = useTheme();
 
   return (
     <motion.div
@@ -27,6 +27,21 @@ export default function FloatingFxHud() {
       >
         <Zap className={`h-3.5 w-3.5 ${warpMode ? 'animate-bounce' : ''}`} />
         <span className="hidden sm:inline">{warpMode ? 'WARP AKTİF' : 'Hiper Hız'}</span>
+      </motion.button>
+
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        onClick={toggleMatrix}
+        title="Matrix Yağmuru Aç / Kapat"
+        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
+          matrixMode
+            ? 'border border-emerald-400/40 bg-emerald-500/20 text-emerald-300'
+            : 'bg-white/[0.06] text-slate-400 hover:bg-white/15 hover:text-white'
+        }`}
+      >
+        <Binary className="h-3.5 w-3.5" />
       </motion.button>
 
       <motion.button
