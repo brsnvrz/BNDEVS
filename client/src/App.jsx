@@ -13,6 +13,8 @@ import ScrollProgress from './components/fx/ScrollProgress.jsx';
 import IntroSplash from './components/fx/IntroSplash.jsx';
 import ClickBurst from './components/fx/ClickBurst.jsx';
 import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
+import CommandPalette from './components/fx/CommandPalette.jsx';
+import FloatingFxHud from './components/fx/FloatingFxHud.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -45,7 +47,9 @@ function PublicLayout() {
         </main>
         <Footer />
       </div>
+      <FloatingFxHud />
       <FloatingScrollTop />
+      <CommandPalette />
       <AuthModal />
     </div>
   );

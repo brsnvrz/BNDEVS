@@ -22,6 +22,9 @@ import {
 import { api } from '../api/client.js';
 import ProductCard from '../components/ProductCard.jsx';
 import HoloOrbit from '../components/fx/HoloOrbit.jsx';
+import ScrollParallaxRibbon from '../components/fx/ScrollParallaxRibbon.jsx';
+import InteractiveLab from '../components/fx/InteractiveLab.jsx';
+import ScrambleText from '../components/fx/ScrambleText.jsx';
 import {
   PageTransition,
   Reveal,
@@ -342,7 +345,7 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-fuchsia-400">
-              BNDEVS Ekosistemi
+              <ScrambleText text="BNDEVS EKOSİSTEMİ" />
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               Hız, Güvenlik ve Estetik{' '}
@@ -484,6 +487,12 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* SCROLL-LINKED KINETIC PARALLAX RIBBON */}
+        <ScrollParallaxRibbon />
+
+        {/* INTERACTIVE DRAGGABLE PHYSICS LAB & SIGNAL SIMULATOR */}
+        <InteractiveLab />
 
         {/* FEATURED PRODUCTS */}
         <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">

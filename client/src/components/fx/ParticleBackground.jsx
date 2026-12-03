@@ -26,28 +26,36 @@ export default function ParticleBackground() {
     let palette = readThemePalette();
     const mouse = { x: -9999, y: -9999 };
     const isMobile = width < 768;
-    const count = isMobile ? 34 : Math.min(82, Math.floor((width * height) / 18000));
+    const count = isMobile ? 36 : Math.min(86, Math.floor((width * height) / 17000));
 
     const particles = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.62,
-      vy: (Math.random() - 0.5) * 0.62,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: (Math.random() - 0.5) * 0.7,
       r: Math.random() * 2.1 + 0.7,
       colorIdx: idx % 4,
       pulse: Math.random() * Math.PI * 2,
     }));
 
+    // 3D Warp Stars
+    const warpStars = Array.from({ length: isMobile ? 45 : 110 }, (_, idx) => ({
+      x: (Math.random() - 0.5) * width,
+      y: (Math.random() - 0.5) * height,
+      z: Math.random() * width,
+      colorIdx: idx % 4,
+    }));
+
     const stars = [];
 
     function spawnShootingStar() {
-      if (stars.length >= 3) return;
+      if (stars.length >= 4) return;
       stars.push({
         x: Math.random() * width * 0.75 + width * 0.05,
         y: Math.random() * height * 0.4,
-        vx: 8 + Math.random() * 4.5,
+        vx: 9 + Math.random() * 5,
         vy: 3.5 + Math.random() * 3,
-        len: 90 + Math.random() * 65,
+        len: 95 + Math.random() * 70,
         alpha: 0.95,
       });
     }
@@ -74,23 +82,53 @@ export default function ParticleBackground() {
     let frame = 0;
 
     function tick() {
+      const warpOn = document.documentElement.getAttribute('data-warp') === 'on';
       ctx.clearRect(0, 0, width, height);
       frame++;
 
-      if (frame % 45 === 0) {
+      if (frame % 35 === 0) {
         palette = readThemePalette();
       }
 
-      if (frame % 95 === 0 && Math.random() > 0.2) {
+      // WARP SPEED 3D STARFIELD MODE
+      if (warpOn) {
+        const cx = width / 2;
+        const cy = height / 2;
+        for (let i = 0; i < warpStars.length; i++) {
+          const ws = warpStars[i];
+          const prevZ = ws.z;
+          ws.z -= 22;
+          if (ws.z <= 2) {
+            ws.x = (Math.random() - 0.5) * width;
+            ws.y = (Math.random() - 0.5) * height;
+            ws.z = width;
+            continue;
+          }
+          const sx = (ws.x / ws.z) * width + cx;
+          const sy = (ws.y / ws.z) * height + cy;
+          const px = (ws.x / prevZ) * width + cx;
+          const py = (ws.y / prevZ) * height + cy;
+
+          const alpha = Math.min(1, 1 - ws.z / width);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = `rgba(${palette[ws.colorIdx]}, ${alpha * 0.9})`;
+          ctx.lineWidth = Math.max(1, (1 - ws.z / width) * 3);
+          ctx.stroke();
+        }
+      }
+
+      if (frame % (warpOn ? 35 : 85) === 0 && Math.random() > 0.2) {
         spawnShootingStar();
       }
 
       // Shooting stars
       for (let s = stars.length - 1; s >= 0; s--) {
         const st = stars[s];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.alpha -= 0.014;
+        st.x += st.vx * (warpOn ? 1.5 : 1);
+        st.y += st.vy * (warpOn ? 1.5 : 1);
+        st.alpha -= 0.015;
 
         const grad = ctx.createLinearGradient(
           st.x,
@@ -106,7 +144,7 @@ export default function ParticleBackground() {
         ctx.moveTo(st.x, st.y);
         ctx.lineTo(st.x - st.vx * (st.len / 10), st.y - st.vy * (st.len / 10));
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.1;
         ctx.lineCap = 'round';
         ctx.stroke();
 
@@ -115,11 +153,13 @@ export default function ParticleBackground() {
         }
       }
 
+      // Interactive Constellation Network
+      const speedMult = warpOn ? 2.4 : 1;
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.pulse += 0.038;
+        p.x += p.vx * speedMult;
+        p.y += p.vy * speedMult;
+        p.pulse += 0.04;
 
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
@@ -128,12 +168,12 @@ export default function ParticleBackground() {
         const mdy = mouse.y - p.y;
         const mdist = Math.hypot(mdx, mdy);
         if (mdist < 220 && mdist > 1) {
-          p.x += (mdx / mdist) * 0.5;
-          p.y += (mdy / mdist) * 0.5;
+          p.x += (mdx / mdist) * 0.55;
+          p.y += (mdy / mdist) * 0.55;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = `rgba(${palette[1]}, ${(1 - mdist / 220) * 0.34})`;
+          ctx.strokeStyle = `rgba(${palette[1]}, ${(1 - mdist / 220) * 0.36})`;
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -141,7 +181,7 @@ export default function ParticleBackground() {
         const glowRadius = p.r + Math.sin(p.pulse) * 0.55;
         ctx.beginPath();
         ctx.arc(p.x, p.y, Math.max(0.5, glowRadius), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${palette[p.colorIdx]}, 0.72)`;
+        ctx.fillStyle = `rgba(${palette[p.colorIdx]}, 0.75)`;
         ctx.fill();
 
         for (let j = i + 1; j < particles.length; j++) {
@@ -151,7 +191,7 @@ export default function ParticleBackground() {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(${palette[0]}, ${(1 - dist / 140) * 0.18})`;
+            ctx.strokeStyle = `rgba(${palette[0]}, ${(1 - dist / 140) * 0.19})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -174,7 +214,7 @@ export default function ParticleBackground() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0 opacity-90"
+      className="pointer-events-none fixed inset-0 z-0 opacity-95"
       aria-hidden="true"
     />
   );

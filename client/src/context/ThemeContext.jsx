@@ -29,6 +29,7 @@ export function ThemeProvider({ children }) {
       return 'nebula';
     }
   });
+  const [warpMode, setWarpMode] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -39,13 +40,31 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-warp', warpMode ? 'on' : 'off');
+  }, [warpMode]);
+
   function cycleTheme() {
     const order = ['nebula', 'emerald', 'crimson'];
     setTheme((curr) => order[(order.indexOf(curr) + 1) % order.length]);
   }
 
+  function toggleWarp() {
+    setWarpMode((v) => !v);
+  }
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, cycleTheme, themeInfo: THEMES[theme] }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        cycleTheme,
+        themeInfo: THEMES[theme],
+        warpMode,
+        setWarpMode,
+        toggleWarp,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
