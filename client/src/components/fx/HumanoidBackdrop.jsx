@@ -4,25 +4,29 @@ import * as THREE from 'three';
 function createStudioEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x05050a);
+  envScene.background = new THREE.Color(0x090812);
 
-  // Studio softbox reflection panels (gives glossy obsidian clearcoat mirror highlights!)
-  const panelGeo = new THREE.PlaneGeometry(14, 6);
-  const topMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  const topPanel = new THREE.Mesh(panelGeo, topMat);
-  topPanel.position.set(0, 9, 4);
+  const topPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+  );
+  topPanel.position.set(0, 10, 5);
   topPanel.rotation.x = Math.PI / 2.2;
   envScene.add(topPanel);
 
-  const leftMat = new THREE.MeshBasicMaterial({ color: 0xd8b4fe, side: THREE.DoubleSide });
-  const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(8, 12), leftMat);
-  leftPanel.position.set(-10, 2, 4);
+  const leftPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 14),
+    new THREE.MeshBasicMaterial({ color: 0xe9d5ff, side: THREE.DoubleSide })
+  );
+  leftPanel.position.set(-11, 2, 4);
   leftPanel.rotation.y = Math.PI / 2.4;
   envScene.add(leftPanel);
 
-  const rightMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, side: THREE.DoubleSide });
-  const rightPanel = new THREE.Mesh(new THREE.PlaneGeometry(8, 12), rightMat);
-  rightPanel.position.set(10, 2, 4);
+  const rightPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 14),
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, side: THREE.DoubleSide })
+  );
+  rightPanel.position.set(11, 2, 4);
   rightPanel.rotation.y = -Math.PI / 2.4;
   envScene.add(rightPanel);
 
@@ -40,7 +44,11 @@ export default function HumanoidBackdrop() {
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
     } catch {
       return;
     }
@@ -48,203 +56,303 @@ export default function HumanoidBackdrop() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.1;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.environment = createStudioEnvironment(renderer);
 
     const camera = new THREE.PerspectiveCamera(
-      36,
+      34,
       window.innerWidth / window.innerHeight,
       0.1,
       100
     );
-    camera.position.set(0, 0.45, 7.6);
+    camera.position.set(0, 0.4, 7.2);
 
-    // Studio Lighting
-    const ambient = new THREE.AmbientLight(0x9ca3af, 0.45);
+    // Studio Lighting (Sculpts pearl-white ceramic + dark carbon crevices)
+    const ambient = new THREE.AmbientLight(0xcbd5e1, 0.45);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
-    keyLight.position.set(1.5, 6, 5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+    keyLight.position.set(-2.5, 5.5, 5.5);
     scene.add(keyLight);
 
-    const rimLeft = new THREE.PointLight(0xc084fc, 16, 18);
-    rimLeft.position.set(-4.5, 2.4, 2.5);
+    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.65);
+    fillLight.position.set(3.5, 2, 3);
+    scene.add(fillLight);
+
+    const rimLeft = new THREE.PointLight(0xc084fc, 14, 18);
+    rimLeft.position.set(-4.2, 2.2, 1.8);
     scene.add(rimLeft);
 
-    const rimRight = new THREE.PointLight(0x38bdf8, 14, 18);
-    rimRight.position.set(4.5, 2.2, 2.5);
+    const rimRight = new THREE.PointLight(0x38bdf8, 13, 18);
+    rimRight.position.set(4.2, 2.0, 1.8);
     scene.add(rimRight);
 
-    const underFill = new THREE.PointLight(0xf472b6, 6, 14);
-    underFill.position.set(0, -2.5, 3);
-    scene.add(underFill);
-
-    // PBR Materials (Glossy Piano-Black Obsidian + Dark Titanium Joints + Glowing Eyes)
-    const obsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0b0c12,
-      metalness: 0.78,
-      roughness: 0.16,
+    // Materials: Pearl-White Ceramic Armor + Exposed Dark Carbon Mechanical Skeleton
+    const ceramicMat = new THREE.MeshPhysicalMaterial({
+      color: 0xeef2f7,
+      metalness: 0.16,
+      roughness: 0.18,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      reflectivity: 1.0,
+      clearcoatRoughness: 0.09,
+      reflectivity: 0.95,
     });
 
-    const visorMat = new THREE.MeshPhysicalMaterial({
-      color: 0x040508,
-      metalness: 0.92,
-      roughness: 0.05,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      reflectivity: 1.0,
+    const ceramicSubMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbe2ec,
+      metalness: 0.22,
+      roughness: 0.24,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
     });
 
-    const jointMat = new THREE.MeshStandardMaterial({
-      color: 0x1d202b,
-      metalness: 0.88,
-      roughness: 0.34,
+    const carbonMat = new THREE.MeshStandardMaterial({
+      color: 0x0e1017,
+      metalness: 0.84,
+      roughness: 0.36,
     });
 
-    const chromeRingMat = new THREE.MeshStandardMaterial({
-      color: 0xa1a1aa,
-      metalness: 0.96,
-      roughness: 0.14,
+    const titaniumMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      metalness: 0.94,
+      roughness: 0.22,
     });
 
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    const visorSlitMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+    });
 
-    // Root Humanoid Group
+    // Root Humanoid
     const robot = new THREE.Group();
-    robot.position.set(0, -0.35, 0);
+    robot.position.set(0, -0.42, 0);
     scene.add(robot);
 
     const upperBody = new THREE.Group();
     robot.add(upperBody);
 
-    // 1. Sculpted Seamless Obsidian Torso (Lathe profile)
-    const torsoPoints = [
-      new THREE.Vector2(0.01, -1.25),
-      new THREE.Vector2(0.42, -1.2),
-      new THREE.Vector2(0.56, -0.82),
-      new THREE.Vector2(0.74, -0.1),
-      new THREE.Vector2(0.95, 0.55),
-      new THREE.Vector2(0.88, 0.9),
-      new THREE.Vector2(0.42, 1.08),
-      new THREE.Vector2(0.24, 1.12),
+    // =========================================================
+    // 1. INNER EXPOSED CARBON MECHANICAL CORE (Torso & Waist)
+    // =========================================================
+    const innerCorePoints = [
+      new THREE.Vector2(0.01, -1.5),
+      new THREE.Vector2(0.46, -1.42),
+      new THREE.Vector2(0.41, -0.75),
+      new THREE.Vector2(0.56, 0.05),
+      new THREE.Vector2(0.76, 0.72),
+      new THREE.Vector2(0.32, 1.04),
     ];
-    const torsoGeo = new THREE.LatheGeometry(torsoPoints, 48);
-    torsoGeo.scale(1.12, 1.0, 0.64);
-    const torso = new THREE.Mesh(torsoGeo, obsidianMat);
-    upperBody.add(torso);
+    const innerCoreGeo = new THREE.LatheGeometry(innerCorePoints, 36);
+    innerCoreGeo.scale(1.06, 1.0, 0.62);
+    const innerCore = new THREE.Mesh(innerCoreGeo, carbonMat);
+    upperBody.add(innerCore);
 
-    // Subtle collarbone ridge
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 16, 36), chromeRingMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 1.11, 0.04);
-    upperBody.add(collar);
-
-    // Pelvis / Hip mechanical base
-    const hipBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 0.4, 24), jointMat);
-    hipBase.position.set(0, -1.42, 0);
-    robot.add(hipBase);
-
+    // Exposed mechanical waist cables / ribs
     for (const side of [-1, 1]) {
-      const hipBall = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), obsidianMat);
-      hipBall.position.set(side * 0.48, -1.62, 0);
-      robot.add(hipBall);
+      const cable1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 1.05, 12), titaniumMat);
+      cable1.position.set(side * 0.42, -0.32, 0.16);
+      cable1.rotation.z = side * -0.14;
+      upperBody.add(cable1);
 
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.8, 12, 24), obsidianMat);
-      thigh.position.set(side * 0.52, -2.15, 0.04);
-      robot.add(thigh);
+      const cable2 = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.95, 12), carbonMat);
+      cable2.position.set(side * 0.5, -0.25, 0.05);
+      cable2.rotation.z = side * -0.18;
+      upperBody.add(cable2);
     }
 
-    // 2. Articulated Neck + Hydraulic Pistons
-    const neckCol = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.42, 24), jointMat);
-    neckCol.position.set(0, 1.3, 0);
-    upperBody.add(neckCol);
+    // =========================================================
+    // 2. SEGMENTED PEARL-WHITE CERAMIC CHEST & ABDOMEN PLATES
+    // =========================================================
+    // Upper Collar / Clavicle Armor
+    const clavicle = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.95, 16, 28), ceramicMat);
+    clavicle.rotation.z = Math.PI / 2;
+    clavicle.scale.set(1, 0.85, 0.82);
+    clavicle.position.set(0, 0.86, 0.24);
+    upperBody.add(clavicle);
 
+    // Sculpted Left & Right Chest Armor Plates
     for (const side of [-1, 1]) {
-      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.38, 12), chromeRingMat);
-      piston.position.set(side * 0.14, 1.28, 0.1);
-      piston.rotation.z = side * 0.15;
-      upperBody.add(piston);
+      const chestPlate = new THREE.Mesh(new THREE.SphereGeometry(0.46, 36, 36), ceramicMat);
+      chestPlate.scale.set(1.05, 0.96, 0.78);
+      chestPlate.position.set(side * 0.34, 0.48, 0.25);
+      chestPlate.rotation.y = side * -0.24;
+      chestPlate.rotation.z = side * 0.08;
+      upperBody.add(chestPlate);
+
+      // Side Rib Ceramic Plates
+      const ribPlate = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.42, 12, 24), ceramicSubMat);
+      ribPlate.position.set(side * 0.52, -0.02, 0.18);
+      ribPlate.rotation.z = side * -0.22;
+      ribPlate.rotation.y = side * -0.35;
+      upperBody.add(ribPlate);
     }
 
-    // 3. Mouse-Tracking 3D Head Group
+    // Center Sternum Plate
+    const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.18), ceramicSubMat);
+    sternum.position.set(0, 0.42, 0.44);
+    sternum.rotation.x = 0.08;
+    upperBody.add(sternum);
+
+    // Segmented White Ceramic Abdominal Plates (3 stacked sculpted plates)
+    const abSpecs = [
+      { y: -0.06, w: 0.46, h: 0.24, z: 0.34 },
+      { y: -0.38, w: 0.4, h: 0.25, z: 0.31 },
+      { y: -0.72, w: 0.34, h: 0.26, z: 0.28 },
+    ];
+    for (const ab of abSpecs) {
+      const plate = new THREE.Mesh(new THREE.SphereGeometry(0.28, 28, 28), ceramicMat);
+      plate.scale.set(ab.w / 0.28, ab.h / 0.28, 0.45);
+      plate.position.set(0, ab.y, ab.z);
+      upperBody.add(plate);
+    }
+
+    // White Ceramic Pelvis / Hip Armor Plates
+    const pelvisFront = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.18, 0.44, 24), ceramicMat);
+    pelvisFront.scale.set(1.15, 1, 0.65);
+    pelvisFront.position.set(0, -1.16, 0.16);
+    upperBody.add(pelvisFront);
+
+    for (const side of [-1, 1]) {
+      const hipPlate = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.55, 14, 24), ceramicMat);
+      hipPlate.position.set(side * 0.46, -1.38, 0.08);
+      hipPlate.rotation.z = side * 0.12;
+      robot.add(hipPlate);
+    }
+
+    // =========================================================
+    // 3. EXPOSED MECHANICAL CARBON NECK WITH CABLES
+    // =========================================================
+    const neckCore = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.54, 24), carbonMat);
+    neckCore.position.set(0, 1.24, 0.02);
+    upperBody.add(neckCore);
+
+    for (const side of [-1, 1]) {
+      const tendon1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.52, 12), titaniumMat);
+      tendon1.position.set(side * 0.12, 1.22, 0.11);
+      tendon1.rotation.z = side * 0.16;
+      upperBody.add(tendon1);
+
+      const tendon2 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.48, 12), carbonMat);
+      tendon2.position.set(side * 0.16, 1.2, -0.02);
+      tendon2.rotation.z = side * 0.1;
+      upperBody.add(tendon2);
+    }
+
+    // =========================================================
+    // 4. SLEEK PEARL-WHITE FACELESS HEAD (Tracks Mouse!)
+    // =========================================================
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 1.82, 0.04);
     upperBody.add(headGroup);
 
-    // Aerodynamic Sculpted Helmet
-    const craniumGeo = new THREE.SphereGeometry(0.52, 48, 48);
-    craniumGeo.scale(0.86, 1.12, 0.94);
-    const cranium = new THREE.Mesh(craniumGeo, obsidianMat);
-    headGroup.add(cranium);
+    // Sculpted Tapered Android Skull (Lathe profile for exact sleek jawline!)
+    const headProfile = [
+      new THREE.Vector2(0.01, -0.48),
+      new THREE.Vector2(0.16, -0.45),
+      new THREE.Vector2(0.31, -0.26),
+      new THREE.Vector2(0.41, 0.0),
+      new THREE.Vector2(0.45, 0.22),
+      new THREE.Vector2(0.4, 0.42),
+      new THREE.Vector2(0.24, 0.54),
+      new THREE.Vector2(0.01, 0.58),
+    ];
+    const skullGeo = new THREE.LatheGeometry(headProfile, 48);
+    skullGeo.scale(0.92, 1.04, 1.06);
+    const skull = new THREE.Mesh(skullGeo, ceramicMat);
+    headGroup.add(skull);
 
-    // Glossy Reflective Faceplate Visor
-    const visorGeo = new THREE.SphereGeometry(0.495, 48, 48, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.22, Math.PI * 0.56);
-    visorGeo.scale(0.85, 1.08, 0.96);
-    const visor = new THREE.Mesh(visorGeo, visorMat);
-    visor.position.set(0, -0.02, 0.04);
-    headGroup.add(visor);
+    // Razor-Thin Curved Horizontal Visor Slit (iconic sleek android look!)
+    const slitGeo = new THREE.TorusGeometry(0.425, 0.014, 12, 40, Math.PI * 0.52);
+    const slit = new THREE.Mesh(slitGeo, carbonMat);
+    slit.rotation.x = Math.PI / 2;
+    slit.rotation.z = Math.PI * 0.24;
+    slit.position.set(0, 0.06, 0.04);
+    headGroup.add(slit);
 
-    // Subtle Chrome Jaw / Chin Trim
-    const chinTrim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.015, 12, 32, Math.PI), chromeRingMat);
-    chinTrim.position.set(0, -0.35, 0.24);
-    chinTrim.rotation.x = Math.PI * 0.62;
-    chinTrim.rotation.z = Math.PI;
-    headGroup.add(chinTrim);
+    // Subtle Inner Glowing Scanner Line inside Visor Slit
+    const glowSlitGeo = new THREE.TorusGeometry(0.43, 0.006, 10, 40, Math.PI * 0.46);
+    const glowSlit = new THREE.Mesh(glowSlitGeo, visorSlitMat);
+    glowSlit.rotation.x = Math.PI / 2;
+    glowSlit.rotation.z = Math.PI * 0.27;
+    glowSlit.position.set(0, 0.06, 0.045);
+    headGroup.add(glowSlit);
 
-    // Dual Subtle Glowing Cyber Eyes inside Visor
-    const eyesGroup = new THREE.Group();
-    headGroup.add(eyesGroup);
-    const leftEye = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.06, 8, 16), eyeMat);
-    leftEye.rotation.z = Math.PI / 2;
-    leftEye.position.set(-0.15, 0.03, 0.45);
-    eyesGroup.add(leftEye);
+    // Subtle Cheek Seam Lines (dark mechanical vents on lower jaw)
+    for (const side of [-1, 1]) {
+      const cheekSeam = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.03), carbonMat);
+      cheekSeam.position.set(side * 0.24, -0.2, 0.34);
+      cheekSeam.rotation.z = side * -0.45;
+      cheekSeam.rotation.y = side * 0.5;
+      headGroup.add(cheekSeam);
 
-    const rightEye = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.06, 8, 16), eyeMat);
-    rightEye.rotation.z = Math.PI / 2;
-    rightEye.position.set(0.15, 0.03, 0.45);
-    eyesGroup.add(rightEye);
+      // Circular Cyber Ear Audio Discs (like the reference image!)
+      const earOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 28), ceramicSubMat);
+      earOuter.rotation.z = Math.PI / 2;
+      earOuter.position.set(side * 0.42, 0.04, -0.02);
+      headGroup.add(earOuter);
 
-    // 4. Sculpted Arms & Forward-Posed Hands (Morph / Optimus silhouette)
+      const earInner = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.095, 24), carbonMat);
+      earInner.rotation.z = Math.PI / 2;
+      earInner.position.set(side * 0.43, 0.04, -0.02);
+      headGroup.add(earInner);
+
+      const earRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.012, 12, 28), titaniumMat);
+      earRing.rotation.y = Math.PI / 2;
+      earRing.position.set(side * 0.475, 0.04, -0.02);
+      headGroup.add(earRing);
+    }
+
+    // =========================================================
+    // 5. SLEEK DOWNWARD-RESTING ARTICULATED CERAMIC ARMS
+    // =========================================================
     const armGroups = [];
     for (const side of [-1, 1]) {
       const armRoot = new THREE.Group();
-      armRoot.position.set(side * 1.12, 0.72, 0.02);
+      armRoot.position.set(side * 0.92, 0.72, 0.02);
       upperBody.add(armRoot);
 
-      // Deltoid Shoulder Dome
-      const shoulder = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.52, 16, 32), obsidianMat);
-      shoulder.rotation.z = side * -0.42;
-      shoulder.position.set(side * 0.18, -0.18, 0.05);
-      armRoot.add(shoulder);
+      // Exposed Dark Mechanical Shoulder Joint
+      const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), carbonMat);
+      armRoot.add(shoulderJoint);
 
-      // Elbow Joint Ring
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), jointMat);
-      elbow.position.set(side * 0.44, -0.68, 0.18);
+      // Sculpted Pearl-White Shoulder Pauldron Cap
+      const pauldron = new THREE.Mesh(
+        new THREE.SphereGeometry(0.29, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        ceramicMat
+      );
+      pauldron.scale.set(1.05, 1.15, 1.0);
+      pauldron.position.set(side * 0.08, 0.04, 0.02);
+      pauldron.rotation.z = side * -0.45;
+      armRoot.add(pauldron);
+
+      // Upper Arm Inner Carbon Shaft + Ceramic Bicep Armor
+      const upperInner = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.9, 18), carbonMat);
+      upperInner.position.set(side * 0.24, -0.45, 0.02);
+      upperInner.rotation.z = side * 0.18;
+      armRoot.add(upperInner);
+
+      const bicepArmor = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.52, 14, 28), ceramicMat);
+      bicepArmor.position.set(side * 0.25, -0.44, 0.04);
+      bicepArmor.rotation.z = side * 0.18;
+      armRoot.add(bicepArmor);
+
+      // Exposed Mechanical Elbow Joint
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), carbonMat);
+      elbow.position.set(side * 0.34, -0.95, 0.04);
       armRoot.add(elbow);
 
-      const elbowRing = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.02, 12, 24), chromeRingMat);
-      elbowRing.position.set(side * 0.44, -0.68, 0.18);
-      elbowRing.rotation.x = Math.PI / 2;
-      armRoot.add(elbowRing);
+      const elbowPin = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 16), titaniumMat);
+      elbowPin.rotation.z = Math.PI / 2;
+      elbowPin.position.set(side * 0.34, -0.95, 0.04);
+      armRoot.add(elbowPin);
 
-      // Forearm reaching forward slightly
-      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.56, 16, 28), obsidianMat);
-      forearm.position.set(side * 0.42, -0.66, 0.62);
-      forearm.rotation.x = Math.PI / 2.25;
+      // Tapered White Ceramic Forearm
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.68, 14, 24), ceramicMat);
+      forearm.position.set(side * 0.44, -1.48, 0.08);
       forearm.rotation.z = side * 0.16;
+      forearm.rotation.x = -0.08;
       armRoot.add(forearm);
-
-      // Stylized Sculpted Hand / Fist
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 24), obsidianMat);
-      hand.scale.set(0.95, 1.05, 1.1);
-      hand.position.set(side * 0.36, -0.58, 1.02);
-      armRoot.add(hand);
 
       armGroups.push({ armRoot, side });
     }
@@ -267,7 +375,7 @@ export default function HumanoidBackdrop() {
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('resize', onResize);
 
-    // Sync rim lights with active theme
+    // Sync rim lights & visor glow with active site theme
     function syncThemeLights() {
       const styles = getComputedStyle(document.documentElement);
       const parseRgb = (v, fallback) => {
@@ -277,9 +385,12 @@ export default function HumanoidBackdrop() {
         }
         return new THREE.Color(fallback);
       };
-      rimLeft.color.copy(parseRgb(styles.getPropertyValue('--a1'), 0xc084fc));
-      rimRight.color.copy(parseRgb(styles.getPropertyValue('--a3'), 0x38bdf8));
-      underFill.color.copy(parseRgb(styles.getPropertyValue('--a2'), 0xf472b6));
+      const c1 = parseRgb(styles.getPropertyValue('--a1'), 0xc084fc);
+      const c2 = parseRgb(styles.getPropertyValue('--a2'), 0xf472b6);
+      const c3 = parseRgb(styles.getPropertyValue('--a3'), 0x38bdf8);
+      rimLeft.color.copy(c1);
+      rimRight.color.copy(c3);
+      visorSlitMat.color.copy(c2);
     }
 
     let animId;
@@ -291,29 +402,23 @@ export default function HumanoidBackdrop() {
       const t = clock.getElapsedTime();
       frame++;
 
-      if (frame % 40 === 0) syncThemeLights();
+      if (frame % 35 === 0) syncThemeLights();
 
-      // Smooth Head Mouse Tracking (yaw left/right, pitch up/down)
-      const desiredYaw = THREE.MathUtils.clamp(target.x * 0.62, -0.62, 0.62);
+      // Smooth 3D Head Tracking toward Mouse Cursor
+      const desiredYaw = THREE.MathUtils.clamp(target.x * 0.65, -0.65, 0.65);
       const desiredPitch = THREE.MathUtils.clamp(-target.y * 0.38, -0.34, 0.34);
 
       headGroup.rotation.y += (desiredYaw - headGroup.rotation.y) * 0.085;
       headGroup.rotation.x += (desiredPitch - headGroup.rotation.x) * 0.085;
-      headGroup.rotation.z += (-target.x * 0.09 - headGroup.rotation.z) * 0.06;
+      headGroup.rotation.z += (-target.x * 0.1 - headGroup.rotation.z) * 0.06;
 
-      // Subtle upper-body follow-through & breathing
-      upperBody.rotation.y += (desiredYaw * 0.24 - upperBody.rotation.y) * 0.045;
-      upperBody.position.y = Math.sin(t * 1.45) * 0.055;
+      // Subtle upper torso & shoulder breathing follow-through
+      upperBody.rotation.y += (desiredYaw * 0.22 - upperBody.rotation.y) * 0.045;
+      upperBody.position.y = Math.sin(t * 1.35) * 0.045;
 
-      // Subtle arm breathing sway
       for (const { armRoot, side } of armGroups) {
-        armRoot.rotation.x = Math.sin(t * 1.45 + side) * 0.04;
+        armRoot.rotation.z = Math.sin(t * 1.35) * side * 0.025;
       }
-
-      // Natural eye blink every ~4s
-      const blinkCycle = t % 4.2;
-      const isBlink = blinkCycle > 4.05;
-      eyesGroup.scale.y = isBlink ? 0.12 : 1;
 
       renderer.render(scene, camera);
     }
@@ -336,7 +441,7 @@ export default function HumanoidBackdrop() {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[3] opacity-75 [mask-image:radial-gradient(ellipse_75%_80%_at_50%_50%,black_45%,transparent_100%)]"
+      className="pointer-events-none fixed inset-0 z-[3] opacity-65 [mask-image:radial-gradient(ellipse_75%_85%_at_50%_48%,black_45%,transparent_100%)]"
     />
   );
 }
