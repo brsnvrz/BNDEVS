@@ -106,6 +106,26 @@ export async function initDatabase() {
   await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_filename TEXT;`);
   await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_size BIGINT;`);
   await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_updated_at TIMESTAMPTZ;`);
+  await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_storage TEXT NOT NULL DEFAULT 'local';`);
+  await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_upload_id TEXT;`);
+  await db.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS installer_chunk_count INTEGER NOT NULL DEFAULT 0;`);
+
+  // Kurulum (.exe) dosyalarının Neon DB'de 2 MB'lık parçalar halinde kalıcı saklanması
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS product_installer_chunks (
+      id SERIAL PRIMARY KEY,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      upload_id TEXT NOT NULL,
+      chunk_index INTEGER NOT NULL,
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(product_id, upload_id, chunk_index)
+    );
+  `);
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_installer_chunks_lookup
+    ON product_installer_chunks (product_id, upload_id, chunk_index);
+  `);
 
   // 3. Site üyelikleri (kayıt olmadan indirme yapılamaz)
   await db.query(`

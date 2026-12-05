@@ -86,7 +86,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  async downloadProductInstaller(slug, { email, password }) {
+  async downloadProductInstaller(slug, { email, password }, onProgress) {
     const res = await fetch(`/api/products/${encodeURIComponent(slug)}/download`, {
       method: 'POST',
       credentials: 'include',
@@ -100,6 +100,75 @@ export const api = {
       err.status = res.status;
       err.code = data.code;
       throw err;
+    }
+
+    const contentType = res.headers.get('Content-Type') || '';
+    if (contentType.includes('application/json')) {
+      const meta = await res.json();
+      if (meta.mode !== 'db_chunks' || !meta.chunk_count) {
+        throw new Error('Geçersiz indirme yanıtı alındı.');
+      }
+
+      const totalChunks = Number(meta.chunk_count);
+      const chunks = new Array(totalChunks);
+      let completed = 0;
+      let nextIndex = 0;
+      const concurrency = Math.min(3, totalChunks);
+
+      async function fetchChunkWithRetry(index) {
+        let lastErr;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const chunkUrl = `/api/products/${encodeURIComponent(slug)}/installer-chunk/${index}?uploadId=${encodeURIComponent(meta.upload_id || '')}`;
+            const chunkRes = await fetch(chunkUrl, { credentials: 'include' });
+            if (!chunkRes.ok) {
+              const errData = await chunkRes.json().catch(() => ({}));
+              throw new Error(errData.error || `İndirme parçası alınamadı (${chunkRes.status})`);
+            }
+            return await chunkRes.arrayBuffer();
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 2) {
+              await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+            }
+          }
+        }
+        throw lastErr;
+      }
+
+      async function worker() {
+        while (nextIndex < totalChunks) {
+          const idx = nextIndex++;
+          chunks[idx] = await fetchChunkWithRetry(idx);
+          completed += 1;
+          if (typeof onProgress === 'function') {
+            onProgress(Math.round((completed / totalChunks) * 100));
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+      const binaryStr = window.atob(meta.license_block_base64 || '');
+      const licenseBytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        licenseBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const filename = meta.filename || `${slug}-setup.exe`;
+      const finalBlob = new Blob([...chunks, licenseBytes], {
+        type: 'application/octet-stream',
+      });
+      const blobUrl = window.URL.createObjectURL(finalBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 15000);
+
+      return { licenseKey: meta.license_key || '', filename };
     }
 
     const licenseKey = res.headers.get('X-License-Key') || '';
@@ -155,35 +224,91 @@ export const api = {
     request(`/api/admin/products/${productId}/installer`, {
       method: 'DELETE',
     }),
-  adminUploadSingleInstaller(productId, formData, onProgress) {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', `/api/admin/products/${productId}/installer`);
-      xhr.withCredentials = true;
+  async adminUploadSingleInstaller(productId, { file, version, default_plan }, onProgress) {
+    const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB (Vercel 4.5 MB limitinin güvenle altında)
+    const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
 
-      xhr.upload.onprogress = (evt) => {
-        if (evt.lengthComputable && typeof onProgress === 'function') {
-          onProgress(Math.round((evt.loaded / evt.total) * 100));
-        }
-      };
-
-      xhr.onload = () => {
-        let data = {};
-        try {
-          data = JSON.parse(xhr.responseText || '{}');
-        } catch {
-          data = {};
-        }
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve(data);
-        } else {
-          reject(new Error(data.error || `Yükleme başarısız (${xhr.status})`));
-        }
-      };
-
-      xhr.onerror = () => reject(new Error('Ağ hatası nedeniyle dosya yüklenemedi.'));
-      xhr.send(formData);
+    const initData = await request(`/api/admin/products/${productId}/installer/init`, {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: file.name,
+        total_size: file.size,
+        total_chunks: totalChunks,
+      }),
     });
+
+    const uploadId = initData.upload_id;
+    if (!uploadId) {
+      throw new Error('Yükleme oturumu başlatılamadı.');
+    }
+
+    try {
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(file.size, start + CHUNK_SIZE);
+        const chunkBlob = file.slice(start, end);
+
+        let lastErr;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(
+              `/api/admin/products/${productId}/installer/chunk?uploadId=${encodeURIComponent(uploadId)}&index=${i}`,
+              {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/octet-stream' },
+                body: chunkBlob,
+              }
+            );
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(data.error || `Parça ${i + 1}/${totalChunks} yüklenemedi (${res.status})`);
+            }
+            lastErr = null;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 2) {
+              await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+            }
+          }
+        }
+        if (lastErr) throw lastErr;
+
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round(((i + 1) / totalChunks) * 95), {
+            uploadedChunks: i + 1,
+            totalChunks,
+          });
+        }
+      }
+
+      const completed = await request(`/api/admin/products/${productId}/installer/complete`, {
+        method: 'POST',
+        body: JSON.stringify({
+          upload_id: uploadId,
+          filename: file.name,
+          total_size: file.size,
+          total_chunks: totalChunks,
+          version,
+          default_plan,
+        }),
+      });
+
+      if (typeof onProgress === 'function') {
+        onProgress(100, { uploadedChunks: totalChunks, totalChunks });
+      }
+      return completed;
+    } catch (err) {
+      // Yarıda kalan parçaları Neon DB'den temizle
+      fetch(`/api/admin/products/${productId}/installer/abort`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upload_id: uploadId }),
+      }).catch(() => {});
+      throw err;
+    }
   },
 
   // Lisans yönetimi

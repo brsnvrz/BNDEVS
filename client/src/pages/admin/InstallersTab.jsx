@@ -44,6 +44,7 @@ export default function InstallersTab() {
   const [version, setVersion] = useState('1.0.0');
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [chunkInfo, setChunkInfo] = useState(null);
   const [savingPlan, setSavingPlan] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -104,22 +105,30 @@ export default function InstallersTab() {
     if (!file || !product) return;
     setUploading(true);
     setProgress(0);
+    setChunkInfo(null);
     setFeedback(null);
 
-    const formData = new FormData();
-    formData.append('file', file);
-    if (version.trim()) formData.append('version', version.trim());
-    if (product.default_plan) formData.append('default_plan', product.default_plan);
-
     try {
-      await api.adminUploadSingleInstaller(product.id, formData, (pct) => setProgress(pct));
-      setFeedback({ ok: true, msg: `${file.name} başarıyla yüklendi.` });
+      await api.adminUploadSingleInstaller(
+        product.id,
+        {
+          file,
+          version: version.trim(),
+          default_plan: product.default_plan,
+        },
+        (pct, meta) => {
+          setProgress(pct);
+          if (meta) setChunkInfo(meta);
+        }
+      );
+      setFeedback({ ok: true, msg: `${file.name} başarıyla Neon DB'ye yüklendi.` });
       await loadProducts();
     } catch (err) {
       setFeedback({ ok: false, msg: err.message });
     } finally {
       setUploading(false);
       setProgress(0);
+      setChunkInfo(null);
     }
   }
 
@@ -253,7 +262,10 @@ export default function InstallersTab() {
               {uploading && (
                 <div>
                   <div className="mb-1 flex justify-between text-xs text-cyan-300">
-                    <span>Kurulum dosyası yükleniyor...</span>
+                    <span>
+                      Neon DB'ye yükleniyor
+                      {chunkInfo ? ` (parça ${chunkInfo.uploadedChunks}/${chunkInfo.totalChunks})` : '...'}
+                    </span>
                     <span className="font-mono">%{progress}</span>
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">

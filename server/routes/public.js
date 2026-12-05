@@ -25,9 +25,17 @@ const downloadLimiter = rateLimit({
   },
 });
 
+function hasProductInstaller(p) {
+  if (!p) return false;
+  if (p.installer_storage === 'db') {
+    return Boolean(p.installer_upload_id && Number(p.installer_chunk_count) > 0);
+  }
+  return Boolean(p.installer_path && fs.existsSync(p.installer_path));
+}
+
 function formatPublicProduct(p) {
   const planCfg = PLAN_CONFIG[p.default_plan] || PLAN_CONFIG.trial30;
-  const hasInstaller = Boolean(p.installer_path && fs.existsSync(p.installer_path));
+  const hasInstaller = hasProductInstaller(p);
   return {
     id: p.id,
     slug: p.slug,
@@ -84,6 +92,7 @@ router.get('/products', async (_req, res, next) => {
         id, slug, name, tagline, description, features,
         version, category, platform, badge, is_featured,
         has_licensing, sort_order, default_plan,
+        installer_storage, installer_upload_id, installer_chunk_count,
         installer_path, installer_filename, installer_size, installer_updated_at,
         created_at, updated_at
       FROM products
@@ -108,6 +117,7 @@ router.get('/products/:slug', async (req, res, next) => {
         id, slug, name, tagline, description, features,
         version, category, platform, badge, is_featured,
         has_licensing, sort_order, default_plan,
+        installer_storage, installer_upload_id, installer_chunk_count,
         installer_path, installer_filename, installer_size, installer_updated_at,
         created_at, updated_at
       FROM products
@@ -207,7 +217,9 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
     const prodQuery = await client.query(
       `
       SELECT
-        id, name, slug, default_plan, installer_path, installer_filename
+        id, name, slug, default_plan,
+        installer_storage, installer_upload_id, installer_chunk_count,
+        installer_path, installer_filename, installer_size
       FROM products
       WHERE slug = $1 AND is_active = TRUE
       LIMIT 1
@@ -221,7 +233,7 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
     }
 
     const product = prodQuery.rows[0];
-    if (!product.installer_path || !fs.existsSync(product.installer_path)) {
+    if (!hasProductInstaller(product)) {
       await client.query('ROLLBACK');
       return res.status(404).json({
         error: 'Bu ürün için kurulum dosyası henüz yüklenmemiş. Lütfen daha sonra tekrar deneyin.',
@@ -298,6 +310,19 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
 
     const downloadFilename = product.installer_filename || `${product.slug}-setup.exe`;
 
+    if (product.installer_storage === 'db') {
+      return res.json({
+        mode: 'db_chunks',
+        slug: product.slug,
+        upload_id: product.installer_upload_id,
+        chunk_count: Number(product.installer_chunk_count),
+        total_size: Number(product.installer_size || 0),
+        filename: downloadFilename,
+        license_key: licenseKey,
+        license_block_base64: licenseBlock.toString('base64'),
+      });
+    }
+
     await streamExeWithLicense({
       res,
       filePath: product.installer_path,
@@ -314,6 +339,62 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
       }
       client.release();
     }
+    next(err);
+  }
+});
+
+// Neon DB'de parçalı saklanan kurulum (.exe) dosyasının tek bir parçasını indir
+router.get('/products/:slug/installer-chunk/:index', requireUser, async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    const chunkIndex = Number(req.params.index);
+    const requestedUploadId = String(req.query?.uploadId || '').trim();
+
+    if (!Number.isInteger(chunkIndex) || chunkIndex < 0) {
+      return res.status(400).json({ error: 'Geçersiz parça indeksi.' });
+    }
+
+    const prodRes = await query(
+      `
+      SELECT id, installer_storage, installer_upload_id
+      FROM products
+      WHERE slug = $1 AND is_active = TRUE
+      LIMIT 1
+      `,
+      [slug]
+    );
+
+    if (prodRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    const product = prodRes.rows[0];
+    const uploadId = requestedUploadId || product.installer_upload_id;
+    if (product.installer_storage !== 'db' || !uploadId) {
+      return res.status(404).json({ error: 'Kurulum dosyası bulunamadı.' });
+    }
+
+    const chunkRes = await query(
+      `
+      SELECT data
+      FROM product_installer_chunks
+      WHERE product_id = $1 AND upload_id = $2 AND chunk_index = $3
+      LIMIT 1
+      `,
+      [product.id, uploadId, chunkIndex]
+    );
+
+    if (chunkRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Kurulum dosyası parçası bulunamadı.' });
+    }
+
+    const buf = chunkRes.rows[0].data;
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', String(buf.length));
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(buf);
+  } catch (err) {
     next(err);
   }
 });

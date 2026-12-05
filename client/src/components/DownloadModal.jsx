@@ -21,6 +21,7 @@ export default function DownloadModal({ product, onClose }) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -29,17 +30,23 @@ export default function DownloadModal({ product, onClose }) {
     e.preventDefault();
     setError('');
     setLoading(true);
+    setDownloadProgress(0);
 
     try {
-      const res = await api.downloadProductInstaller(product.slug, {
-        email,
-        password,
-      });
+      const res = await api.downloadProductInstaller(
+        product.slug,
+        {
+          email,
+          password,
+        },
+        (pct) => setDownloadProgress(pct)
+      );
       setResult(res);
     } catch (err) {
       setError(err.message || 'İndirme sırasında bir hata oluştu.');
     } finally {
       setLoading(false);
+      setDownloadProgress(0);
     }
   }
 
@@ -187,13 +194,32 @@ export default function DownloadModal({ product, onClose }) {
                 </div>
               </div>
 
+              {loading && downloadProgress > 0 && (
+                <div>
+                  <div className="mb-1 flex justify-between text-xs text-cyan-300">
+                    <span>Kurulum dosyası indiriliyor...</span>
+                    <span className="font-mono">%{downloadProgress}</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full bg-cyan-400 transition-all"
+                      style={{ width: `${downloadProgress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
-                {loading ? 'Lisans Oluşturuluyor & İndiriliyor...' : 'Lisansı Oluştur ve İndir (.exe)'}
+                {loading
+                  ? downloadProgress > 0
+                    ? `İndiriliyor... (%${downloadProgress})`
+                    : 'Lisans Oluşturuluyor & İndiriliyor...'
+                  : 'Lisansı Oluştur ve İndir (.exe)'}
               </button>
             </form>
           )}

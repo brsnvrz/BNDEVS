@@ -1,4 +1,6 @@
 import fs from 'fs';
+import crypto from 'crypto';
+import path from 'path';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { query } from '../config/db.js';
@@ -50,6 +52,14 @@ function safeUnlink(filePath) {
   } catch (err) {
     console.warn('[UPLOAD] Eski dosya silinemedi:', err.message);
   }
+}
+
+function hasProductInstaller(p) {
+  if (!p) return false;
+  if (p.installer_storage === 'db') {
+    return Boolean(p.installer_upload_id && Number(p.installer_chunk_count) > 0);
+  }
+  return Boolean(p.installer_path && fs.existsSync(p.installer_path));
 }
 
 // ---------- AUTH ----------
@@ -119,7 +129,7 @@ router.get('/products', async (_req, res, next) => {
     const products = productsRes.rows.map((p) => ({
       ...p,
       installer_size: p.installer_size ? Number(p.installer_size) : null,
-      installer_exists: Boolean(p.installer_path && fs.existsSync(p.installer_path)),
+      installer_exists: hasProductInstaller(p),
       packages: byProduct.get(p.id) || [],
     }));
 
@@ -321,6 +331,211 @@ router.delete('/products/:id', async (req, res, next) => {
   }
 });
 
+// ---------- NEON DB PARÇALI (.EXE) YÜKLEME (VERCEL 4.5 MB LİMİTİNİ AŞAR) ----------
+
+router.post('/products/:productId/installer/init', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    if (!Number.isInteger(productId)) {
+      return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+    }
+
+    const filename = path.basename(String(req.body?.filename || '').trim());
+    const ext = path.extname(filename).toLowerCase();
+    if (!filename || ext !== '.exe') {
+      return res.status(400).json({ error: 'Yalnızca .exe uzantılı kurulum dosyaları yüklenebilir.' });
+    }
+
+    const totalSize = Number(req.body?.total_size);
+    const totalChunks = Number(req.body?.total_chunks);
+    if (!Number.isFinite(totalSize) || totalSize <= 0) {
+      return res.status(400).json({ error: 'Geçersiz dosya boyutu.' });
+    }
+    if (!Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 400) {
+      return res.status(400).json({ error: 'Geçersiz parça sayısı.' });
+    }
+
+    const existing = await query(
+      `SELECT id, installer_upload_id FROM products WHERE id = $1 LIMIT 1`,
+      [productId]
+    );
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    // 2 saatten eski yarım kalmış yüklemeleri temizle
+    const activeUploadId = existing.rows[0].installer_upload_id || '';
+    await query(
+      `
+      DELETE FROM product_installer_chunks
+      WHERE product_id = $1
+        AND upload_id <> $2
+        AND created_at < NOW() - INTERVAL '2 hours'
+      `,
+      [productId, activeUploadId]
+    );
+
+    const uploadId = `${Date.now()}_${crypto.randomBytes(8).toString('hex')}`;
+    res.json({ upload_id: uploadId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post(
+  '/products/:productId/installer/chunk',
+  express.raw({ type: 'application/octet-stream', limit: '4mb' }),
+  async (req, res, next) => {
+    try {
+      const productId = Number(req.params.productId);
+      const uploadId = String(req.query?.uploadId || '').trim();
+      const chunkIndex = Number(req.query?.index);
+
+      if (!Number.isInteger(productId)) {
+        return res.status(400).json({ error: 'Geçersiz ürün ID.' });
+      }
+      if (!uploadId || uploadId.length > 80) {
+        return res.status(400).json({ error: 'Geçersiz yükleme oturumu (uploadId).' });
+      }
+      if (!Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex > 400) {
+        return res.status(400).json({ error: 'Geçersiz parça indeksi.' });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ error: 'Boş dosya parçası alındı.' });
+      }
+
+      await query(
+        `
+        INSERT INTO product_installer_chunks (product_id, upload_id, chunk_index, data)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT (product_id, upload_id, chunk_index)
+        DO UPDATE SET data = EXCLUDED.data, created_at = NOW()
+        `,
+        [productId, uploadId, chunkIndex, req.body]
+      );
+
+      res.json({ ok: true, index: chunkIndex, size: req.body.length });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.post('/products/:productId/installer/complete', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    const uploadId = String(req.body?.upload_id || '').trim();
+    const filename = path.basename(String(req.body?.filename || '').trim());
+    const totalChunks = Number(req.body?.total_chunks);
+
+    if (!Number.isInteger(productId) || !uploadId || !filename) {
+      return res.status(400).json({ error: 'Eksik yükleme tamamlama bilgisi.' });
+    }
+    if (path.extname(filename).toLowerCase() !== '.exe') {
+      return res.status(400).json({ error: 'Yalnızca .exe uzantılı kurulum dosyaları yüklenebilir.' });
+    }
+
+    const existing = await query(
+      `SELECT id, installer_path, default_plan, version FROM products WHERE id = $1 LIMIT 1`,
+      [productId]
+    );
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Ürün bulunamadı.' });
+    }
+
+    const statsRes = await query(
+      `
+      SELECT
+        COUNT(*)::int AS cnt,
+        COALESCE(SUM(octet_length(data)), 0)::bigint AS total_bytes
+      FROM product_installer_chunks
+      WHERE product_id = $1 AND upload_id = $2
+      `,
+      [productId, uploadId]
+    );
+
+    const chunkCount = Number(statsRes.rows[0]?.cnt || 0);
+    const totalBytes = Number(statsRes.rows[0]?.total_bytes || 0);
+
+    if (chunkCount !== totalChunks || totalBytes <= 0) {
+      return res.status(400).json({
+        error: `Yükleme eksik kaldı (${chunkCount}/${totalChunks} parça alındı). Lütfen tekrar deneyin.`,
+      });
+    }
+
+    const oldPath = existing.rows[0].installer_path;
+    const version = String(req.body?.version || '').trim() || existing.rows[0].version;
+    const requestedPlan = String(req.body?.default_plan || '').trim();
+    const defaultPlan = PLAN_CONFIG[requestedPlan]
+      ? requestedPlan
+      : existing.rows[0].default_plan || 'trial30';
+
+    const updated = await query(
+      `
+      UPDATE products
+      SET
+        installer_storage = 'db',
+        installer_upload_id = $1,
+        installer_chunk_count = $2,
+        installer_path = NULL,
+        installer_filename = $3,
+        installer_size = $4,
+        installer_updated_at = NOW(),
+        version = $5,
+        default_plan = $6,
+        updated_at = NOW()
+      WHERE id = $7
+      RETURNING *
+      `,
+      [uploadId, chunkCount, filename, totalBytes, version, defaultPlan, productId]
+    );
+
+    // Eski parça kayıtlarını ve varsa yerel dosyayı temizle
+    await query(
+      `DELETE FROM product_installer_chunks WHERE product_id = $1 AND upload_id <> $2`,
+      [productId, uploadId]
+    );
+    if (oldPath) {
+      safeUnlink(oldPath);
+    }
+
+    const p = updated.rows[0];
+    res.json({
+      product: {
+        ...p,
+        installer_size: p.installer_size ? Number(p.installer_size) : null,
+        installer_exists: true,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/products/:productId/installer/abort', async (req, res, next) => {
+  try {
+    const productId = Number(req.params.productId);
+    const uploadId = String(req.body?.upload_id || '').trim();
+    if (!Number.isInteger(productId) || !uploadId) {
+      return res.json({ ok: true });
+    }
+
+    await query(
+      `
+      DELETE FROM product_installer_chunks
+      WHERE product_id = $1
+        AND upload_id = $2
+        AND upload_id <> COALESCE((SELECT installer_upload_id FROM products WHERE id = $1), '')
+      `,
+      [productId, uploadId]
+    );
+
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- TEKİL SETUP (.EXE) YÜKLEME & ÜRÜN PLANI ----------
 
 router.post(
@@ -433,7 +648,7 @@ router.patch('/products/:productId/plan', async (req, res, next) => {
       product: {
         ...p,
         installer_size: p.installer_size ? Number(p.installer_size) : null,
-        installer_exists: Boolean(p.installer_path && fs.existsSync(p.installer_path)),
+        installer_exists: hasProductInstaller(p),
       },
     });
   } catch (err) {
@@ -457,11 +672,20 @@ router.delete('/products/:productId/installer', async (req, res, next) => {
     }
 
     safeUnlink(existing.rows[0].installer_path);
+    await query(`DELETE FROM product_installer_chunks WHERE product_id = $1`, [productId]);
 
     const updated = await query(
       `
       UPDATE products
-      SET installer_path = NULL, installer_filename = NULL, installer_size = NULL, installer_updated_at = NULL, updated_at = NOW()
+      SET
+        installer_storage = 'local',
+        installer_upload_id = NULL,
+        installer_chunk_count = 0,
+        installer_path = NULL,
+        installer_filename = NULL,
+        installer_size = NULL,
+        installer_updated_at = NULL,
+        updated_at = NOW()
       WHERE id = $1
       RETURNING *
       `,
