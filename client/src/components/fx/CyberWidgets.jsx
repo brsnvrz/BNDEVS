@@ -1,43 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  FlipHorizontal2,
-  CheckCircle2,
-  Cpu,
-  ShieldCheck,
-  Rocket,
-} from 'lucide-react';
+import { FlipHorizontal2, CheckCircle2, Cpu, ShieldCheck, Rocket } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Reveal } from './MotionPrimitives.jsx';
 
-const FLIP_CARDS = [
-  {
-    id: 'f1',
-    frontTitle: 'Ultra Hızlı Çekirdek',
-    frontSub: 'Tıkla & Çevir',
-    backTitle: 'Native Performans',
-    backDesc: 'Büyük projeleri milisaniyeler içinde işleyen optimize edilmiş masaüstü mimarisi.',
-    icon: Cpu,
-  },
-  {
-    id: 'f2',
-    frontTitle: 'Akıllı Koruma',
-    frontSub: 'Tıkla & Çevir',
-    backTitle: 'Bulut Doğrulama',
-    backDesc: 'Anlık senkronize olan modern güvenlik ve otomatik lisanslama altyapısı.',
-    icon: ShieldCheck,
-  },
-  {
-    id: 'f3',
-    frontTitle: 'Anında Kurulum',
-    frontSub: 'Tıkla & Çevir',
-    backTitle: 'Tek Tıkla Başlat',
-    backDesc: 'Karmaşık ayarlar olmadan kurulum bittiği anda kullanıma hazır deneyim.',
-    icon: Rocket,
-  },
-];
+const CARD_ICONS = [Cpu, ShieldCheck, Rocket];
 
 export default function CyberWidgets() {
+  const { t } = useLanguage();
   const [flipped, setFlipped] = useState({});
+  const cards = t('widgets.cards') || [];
 
   function toggleFlip(id) {
     setFlipped((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -46,8 +18,8 @@ export default function CyberWidgets() {
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
       <div className="grid gap-5 sm:grid-cols-3">
-        {FLIP_CARDS.map((card, idx) => {
-          const Icon = card.icon;
+        {cards.map((card, idx) => {
+          const Icon = CARD_ICONS[idx % CARD_ICONS.length];
           const isFlipped = Boolean(flipped[card.id]);
           return (
             <Reveal key={card.id} delay={idx * 0.08}>
@@ -72,12 +44,12 @@ export default function CyberWidgets() {
                         <Icon className="h-5 w-5" />
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-semibold text-slate-300">
-                        <FlipHorizontal2 className="h-3 w-3" /> {card.frontSub}
+                        <FlipHorizontal2 className="h-3 w-3" /> {t('widgets.clickToFlip')}
                       </span>
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-white">{card.frontTitle}</h3>
-                      <p className="mt-1 text-xs text-slate-400">Detayı görmek için karta tıklayın</p>
+                      <p className="mt-1 text-xs text-slate-400">{t('widgets.clickForDetails')}</p>
                     </div>
                   </div>
 
@@ -88,7 +60,7 @@ export default function CyberWidgets() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
-                        <CheckCircle2 className="h-4 w-4" /> BNDEVS Standardı
+                        <CheckCircle2 className="h-4 w-4" /> {t('widgets.standard')}
                       </span>
                       <FlipHorizontal2 className="h-4 w-4 opacity-80" />
                     </div>

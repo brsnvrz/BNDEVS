@@ -10,47 +10,26 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Reveal, TiltSpotlightCard } from './MotionPrimitives.jsx';
 import ScrambleText from './ScrambleText.jsx';
 
-const DRAG_CARDS = [
-  {
-    id: 'speed',
-    title: 'Yerel Hız Motoru',
-    tag: 'Sürükle & Bırak',
-    metric: '0.4 ms',
-    icon: Zap,
-    accent: 'from-amber-400 to-orange-500',
-  },
-  {
-    id: 'shield',
-    title: 'Akıllı Kalkan',
-    tag: 'Esnek Fizik',
-    metric: '100% Aktif',
-    icon: ShieldCheck,
-    accent: 'from-violet-400 to-fuchsia-500',
-  },
-  {
-    id: 'cloud',
-    title: 'Bulut Senkron',
-    tag: 'Canlı Bağlantı',
-    metric: '7/24 Online',
-    icon: Cloud,
-    accent: 'from-sky-400 to-cyan-400',
-  },
+const DRAG_META = [
+  { icon: Zap, accent: 'from-amber-400 to-orange-500' },
+  { icon: ShieldCheck, accent: 'from-violet-400 to-fuchsia-500' },
+  { icon: Cloud, accent: 'from-sky-400 to-cyan-400' },
 ];
 
-const SIM_NODES = [
-  { id: 0, label: 'Üyelik Doğrulama', icon: ShieldCheck },
-  { id: 1, label: 'Paket Hazırlama', icon: Cpu },
-  { id: 2, label: 'Bulut Aktivasyon', icon: Cloud },
-  { id: 3, label: 'Kullanıma Hazır', icon: CheckCircle2 },
-];
+const SIM_ICONS = [ShieldCheck, Cpu, Cloud, CheckCircle2];
 
 export default function InteractiveLab() {
+  const { t } = useLanguage();
   const dragBoundsRef = useRef(null);
   const [simStep, setSimStep] = useState(-1);
   const [running, setRunning] = useState(false);
+
+  const dragCards = t('lab.dragCards') || [];
+  const simNodes = t('lab.simNodes') || [];
 
   function runSimulation() {
     if (running) return;
@@ -68,16 +47,16 @@ export default function InteractiveLab() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">
             <Sparkles className="h-3.5 w-3.5" />
-            <ScrambleText text="İNTERAKTİF LABORATUVAR" />
+            <ScrambleText text={t('lab.eyebrow')} />
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Kartları Sürükleyin &{' '}
-            <span className="animate-gradient-text">Canlı Akışı Test Edin</span>
+            {t('lab.title1')}{' '}
+            <span className="animate-gradient-text">{t('lab.title2')}</span>
           </h2>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
           <Move className="h-3.5 w-3.5 text-fuchsia-400" />
-          Kartları tutup çekebilirsiniz (yay fiziğiyle geri döner)
+          {t('lab.hint')}
         </span>
       </Reveal>
 
@@ -88,13 +67,14 @@ export default function InteractiveLab() {
           className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-md lg:col-span-6"
         >
           <div className="mb-4 flex items-center justify-between text-xs text-slate-400">
-            <span className="font-semibold text-white">Fizik Kart Alanı</span>
-            <span className="font-mono text-[11px] text-fuchsia-300">DRAG &amp; BOUNCE</span>
+            <span className="font-semibold text-white">{t('lab.dragAreaTitle')}</span>
+            <span className="font-mono text-[11px] text-fuchsia-300">{t('lab.dragAreaTag')}</span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            {DRAG_CARDS.map((card) => {
-              const Icon = card.icon;
+            {dragCards.map((card, idx) => {
+              const meta = DRAG_META[idx % DRAG_META.length];
+              const Icon = meta.icon;
               return (
                 <motion.div
                   key={card.id}
@@ -108,7 +88,7 @@ export default function InteractiveLab() {
                   className="aurora-border-card cursor-grab select-none rounded-2xl p-4 shadow-xl"
                 >
                   <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${card.accent} text-slate-950 shadow-lg`}
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${meta.accent} text-slate-950 shadow-lg`}
                   >
                     <Icon className="h-4 w-4 stroke-[2.4]" />
                   </div>
@@ -127,10 +107,8 @@ export default function InteractiveLab() {
         <TiltSpotlightCard className="rounded-3xl p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-white">Canlı Aktivasyon Simülatörü</h3>
-              <p className="text-xs text-slate-400">
-                Sistemin gerçek zamanlı akışını tek tıkla izleyin.
-              </p>
+              <h3 className="text-base font-bold text-white">{t('lab.simTitle')}</h3>
+              <p className="text-xs text-slate-400">{t('lab.simDesc')}</p>
             </div>
             <motion.button
               type="button"
@@ -141,22 +119,20 @@ export default function InteractiveLab() {
               className="shimmer-btn theme-btn-primary relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-70"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              {running ? 'Çalışıyor...' : 'Simülasyonu Başlat'}
+              {running ? t('lab.simRunning') : t('lab.simStart')}
             </motion.button>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {SIM_NODES.map((node, idx) => {
-              const Icon = node.icon;
+            {simNodes.map((label, idx) => {
+              const Icon = SIM_ICONS[idx % SIM_ICONS.length];
               const active = simStep >= idx;
               const current = simStep === idx;
               return (
                 <motion.div
-                  key={node.id}
+                  key={idx}
                   animate={
-                    current
-                      ? { scale: [1, 1.1, 1.04], y: -4 }
-                      : { scale: 1, y: 0 }
+                    current ? { scale: [1, 1.1, 1.04], y: -4 } : { scale: 1, y: 0 }
                   }
                   transition={{ duration: 0.35 }}
                   className={`relative rounded-2xl border p-3.5 text-center transition-all duration-300 ${
@@ -174,13 +150,13 @@ export default function InteractiveLab() {
                   >
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="mt-2.5 text-[11px] font-semibold text-white">{node.label}</p>
+                  <p className="mt-2.5 text-[11px] font-semibold text-white">{label}</p>
                   <span
                     className={`mt-1 block font-mono text-[10px] ${
                       active ? 'text-emerald-300' : 'text-slate-500'
                     }`}
                   >
-                    {active ? 'TAMAM' : 'BEKLİYOR'}
+                    {active ? t('lab.simDone') : t('lab.simWaiting')}
                   </span>
                 </motion.div>
               );

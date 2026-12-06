@@ -14,9 +14,11 @@ import {
 } from 'lucide-react';
 import { api, formatBytes } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function DownloadModal({ product, onClose }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState(user?.email || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -43,7 +45,7 @@ export default function DownloadModal({ product, onClose }) {
       );
       setResult(res);
     } catch (err) {
-      setError(err.message || 'İndirme sırasında bir hata oluştu.');
+      setError(err.message || t('downloadModal.genericError'));
     } finally {
       setLoading(false);
       setDownloadProgress(0);
@@ -65,13 +67,13 @@ export default function DownloadModal({ product, onClose }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
               {product.name}
             </p>
-            <h3 className="text-lg font-bold text-white">Uygulama Aktivasyon Bilgileri</h3>
+            <h3 className="text-lg font-bold text-white">{t('downloadModal.title')}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-            aria-label="Kapat"
+            aria-label={t('downloadModal.close')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -83,18 +85,18 @@ export default function DownloadModal({ product, onClose }) {
               <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                 <div className="text-sm text-emerald-200">
-                  <p className="font-semibold">Lisansınız oluşturuldu ve indirme başladı!</p>
+                  <p className="font-semibold">{t('downloadModal.successTitle')}</p>
                   <p className="mt-1 text-xs text-emerald-300/80">
-                    Kurulum dosyanız (<span className="font-mono">{result.filename}</span>)
-                    lisansınız gömülü olarak indiriliyor. Uygulamayı kurup ilk kez açtığınızda
-                    az önce belirlediğiniz e-posta ve şifre ile lisansınızı aktifleştirebilirsiniz.
+                    {t('downloadModal.successDesc', { filename: result.filename })}
                   </p>
                 </div>
               </div>
 
               {result.licenseKey && (
                 <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
-                  <p className="text-xs font-medium text-slate-400">Lisans Anahtarınız</p>
+                  <p className="text-xs font-medium text-slate-400">
+                    {t('downloadModal.licenseKeyLabel')}
+                  </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <code className="font-mono text-sm font-semibold text-cyan-300">
                       {result.licenseKey}
@@ -106,11 +108,11 @@ export default function DownloadModal({ product, onClose }) {
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" /> Kopyalandı
+                          <Check className="h-3.5 w-3.5 text-emerald-400" /> {t('downloadModal.copied')}
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" /> Kopyala
+                          <Copy className="h-3.5 w-3.5" /> {t('downloadModal.copy')}
                         </>
                       )}
                     </button>
@@ -123,7 +125,7 @@ export default function DownloadModal({ product, onClose }) {
                 onClick={onClose}
                 className="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
               >
-                Tamam
+                {t('downloadModal.ok')}
               </button>
             </div>
           ) : (
@@ -132,13 +134,16 @@ export default function DownloadModal({ product, onClose }) {
                 <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
                 <div>
                   <p className="leading-relaxed">
-                    Uygulama yüklendikten sonra <strong>ilk açılışta lisans aktivasyonu</strong>{' '}
-                    için kullanacağınız e-posta ve şifreyi belirleyin. Site hesabınızla aynı
-                    e-postayı veya farklı bir e-posta yazabilirsiniz.
+                    {t('downloadModal.infoLead')}
+                    <strong>{t('downloadModal.infoBold')}</strong>
+                    {t('downloadModal.infoTail')}
                   </p>
                   {product.installer_size && (
                     <p className="mt-2 font-mono text-[11px] text-cyan-300/80">
-                      Kurulum boyutu: {formatBytes(product.installer_size)} • v{product.version}
+                      {t('downloadModal.installerSize', {
+                        size: formatBytes(product.installer_size),
+                        version: product.version,
+                      })}
                     </p>
                   )}
                 </div>
@@ -153,7 +158,7 @@ export default function DownloadModal({ product, onClose }) {
 
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Uygulama Aktivasyon E-postası
+                  {t('downloadModal.emailLabel')}
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -162,7 +167,7 @@ export default function DownloadModal({ product, onClose }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ornek@firma.com"
+                    placeholder={t('downloadModal.emailPlaceholder')}
                     className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
@@ -170,7 +175,7 @@ export default function DownloadModal({ product, onClose }) {
 
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Uygulama Aktivasyon Şifresi (en az 6 karakter)
+                  {t('downloadModal.passwordLabel')}
                 </label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -180,7 +185,7 @@ export default function DownloadModal({ product, onClose }) {
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Uygulamada kullanacağınız şifre"
+                    placeholder={t('downloadModal.passwordPlaceholder')}
                     className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                   <button
@@ -197,8 +202,8 @@ export default function DownloadModal({ product, onClose }) {
               {loading && downloadProgress > 0 && (
                 <div>
                   <div className="mb-1 flex justify-between text-xs text-cyan-300">
-                    <span>Kurulum dosyası indiriliyor...</span>
-                    <span className="font-mono">%{downloadProgress}</span>
+                    <span>{t('downloadModal.downloading')}</span>
+                    <span className="font-mono">{downloadProgress}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                     <div
@@ -217,9 +222,9 @@ export default function DownloadModal({ product, onClose }) {
                 <Download className="h-4 w-4" />
                 {loading
                   ? downloadProgress > 0
-                    ? `İndiriliyor... (%${downloadProgress})`
-                    : 'Lisans Oluşturuluyor & İndiriliyor...'
-                  : 'Lisansı Oluştur ve İndir (.exe)'}
+                    ? t('downloadModal.downloadingBtn', { pct: downloadProgress })
+                    : t('downloadModal.creatingBtn')
+                  : t('downloadModal.submitBtn')}
               </button>
             </form>
           )}

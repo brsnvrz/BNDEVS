@@ -9,7 +9,7 @@ import {
   Info,
   Mail,
   Palette,
-  Zap,
+  Globe,
   LogIn,
   UserPlus,
   X,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -24,6 +25,7 @@ export default function CommandPalette() {
   const navigate = useNavigate();
   const { setTheme } = useTheme();
   const { user, openAuthModal } = useAuth();
+  const { t, languages, setLang } = useLanguage();
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -47,65 +49,72 @@ export default function CommandPalette() {
 
   const commands = useMemo(
     () => [
-      { id: 'home', label: 'Ana Sayfa', group: 'Sayfalar', icon: Home, run: () => navigate('/') },
-      { id: 'products', label: 'Tüm Ürünler', group: 'Sayfalar', icon: Package, run: () => navigate('/urunler') },
+      { id: 'home', label: t('cmd.home'), group: t('cmd.pages'), icon: Home, run: () => navigate('/') },
+      { id: 'products', label: t('cmd.allProducts'), group: t('cmd.pages'), icon: Package, run: () => navigate('/urunler') },
       {
         id: 'santiye',
-        label: 'Şantiye Uygulaması',
-        group: 'Sayfalar',
+        label: t('cmd.siteApp'),
+        group: t('cmd.pages'),
         icon: Package,
         run: () => navigate('/urunler/santiye-uygulamasi'),
       },
       {
         id: 'refs',
-        label: 'Canlı Referanslar (Telefon Önizleme)',
-        group: 'Sayfalar',
+        label: t('cmd.liveRefs'),
+        group: t('cmd.pages'),
         icon: Smartphone,
         run: () => navigate('/referanslar'),
       },
-      { id: 'about', label: 'Hakkımızda', group: 'Sayfalar', icon: Info, run: () => navigate('/hakkimizda') },
-      { id: 'contact', label: 'İletişim & Destek', group: 'Sayfalar', icon: Mail, run: () => navigate('/iletisim') },
+      { id: 'about', label: t('cmd.about'), group: t('cmd.pages'), icon: Info, run: () => navigate('/hakkimizda') },
+      { id: 'contact', label: t('cmd.contact'), group: t('cmd.pages'), icon: Mail, run: () => navigate('/iletisim') },
       {
         id: 't-nebula',
-        label: 'Tema: Royal Nebula (Mor / Pembe / Altın)',
-        group: 'Temalar',
+        label: t('cmd.themeNebula'),
+        group: t('cmd.themes'),
         icon: Palette,
         run: () => setTheme('nebula'),
       },
       {
         id: 't-emerald',
-        label: 'Tema: Cyber Emerald (Zümrüt / Turkuaz)',
-        group: 'Temalar',
+        label: t('cmd.themeEmerald'),
+        group: t('cmd.themes'),
         icon: Palette,
         run: () => setTheme('emerald'),
       },
       {
         id: 't-crimson',
-        label: 'Tema: Crimson Gold (Yakut / Altın)',
-        group: 'Temalar',
+        label: t('cmd.themeCrimson'),
+        group: t('cmd.themes'),
         icon: Palette,
         run: () => setTheme('crimson'),
       },
+      ...languages.map((item) => ({
+        id: `lang-${item.code}`,
+        label: `${item.label} (${item.short})`,
+        group: t('cmd.languages'),
+        icon: Globe,
+        run: () => setLang(item.code),
+      })),
       ...(!user
         ? [
             {
               id: 'login',
-              label: 'Giriş Yap',
-              group: 'Hesap',
+              label: t('cmd.login'),
+              group: t('cmd.account'),
               icon: LogIn,
               run: () => openAuthModal('login'),
             },
             {
               id: 'register',
-              label: 'Yeni Hesap Oluştur (Kayıt Ol)',
-              group: 'Hesap',
+              label: t('cmd.register'),
+              group: t('cmd.account'),
               icon: UserPlus,
               run: () => openAuthModal('register'),
             },
           ]
         : []),
     ],
-    [navigate, setTheme, user, openAuthModal]
+    [navigate, setTheme, user, openAuthModal, t, languages, setLang]
   );
 
   const filtered = commands.filter(
@@ -145,7 +154,7 @@ export default function CommandPalette() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Sayfa, tema veya Hiper Hız komutu ara..."
+                placeholder={t('cmd.placeholder')}
                 className="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none"
               />
               <button
@@ -159,7 +168,7 @@ export default function CommandPalette() {
 
             <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="py-8 text-center text-xs text-slate-400">Eşleşen komut bulunamadı.</p>
+                <p className="py-8 text-center text-xs text-slate-400">{t('cmd.noResults')}</p>
               ) : (
                 filtered.map((cmd) => {
                   const Icon = cmd.icon;
@@ -187,8 +196,8 @@ export default function CommandPalette() {
             </div>
 
             <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[10px] text-slate-400">
-              <span>BNDEVS Komut Merkezi</span>
-              <span className="font-mono">ESC kapat • CTRL+K aç</span>
+              <span>{t('cmd.footerTitle')}</span>
+              <span className="font-mono">{t('cmd.footerHint')}</span>
             </div>
           </motion.div>
         </motion.div>

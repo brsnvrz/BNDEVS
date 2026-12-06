@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import {
   PageTransition,
   Reveal,
@@ -21,34 +22,12 @@ import {
   MagneticWrap,
 } from '../components/fx/MotionPrimitives.jsx';
 
-const TOPICS = [
-  'Sınırsız Lisans',
-  'Kurumsal Kurulum',
-  'Teknik Destek',
-  'Özel Yazılım Talebi',
-];
-
-const FAQS = [
-  {
-    q: 'Uygulamayı indirmek için neden kayıt olmam gerekiyor?',
-    a: 'Kayıt ve e-posta doğrulaması sayesinde yazılım dağıtımı güvenli tutulur, lisanslarınız hesabınızla düzenli biçimde yönetilir ve güncelleme bildirimlerini alabilirsiniz.',
-  },
-  {
-    q: 'İndirme sırasında belirlediğim e-posta ve şifre ne işe yarar?',
-    a: 'Bu bilgiler masaüstü uygulamayı kurup ilk kez açtığınızda lisansınızı aktifleştirmek için kullanılır. İsterseniz site hesabınızla aynı e-postayı, isterseniz ayrı bir e-posta yazabilirsiniz.',
-  },
-  {
-    q: 'Deneme sürümünden Sınırsız lisansa nasıl geçebilirim?',
-    a: 'İletişim formundan "Sınırsız Lisans" konusunu seçerek bize ulaşabilirsiniz. Onay sonrası mevcut lisansınız anında Sınırsız pakete yükseltilir.',
-  },
-  {
-    q: 'Kurulum dosyasını tekrar indirmem gerekir mi?',
-    a: 'Lisans planınız sunucu tarafından yükseltildiğinde veya güncellendiğinde masaüstü uygulamanız bulut kontrolü ile değişikliği otomatik olarak algılar.',
-  },
-];
-
 export default function Contact() {
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const { t } = useLanguage();
+  const topics = t('contact.topics') || [];
+  const faqs = t('contact.faqs') || [];
+
+  const [topicIdx, setTopicIdx] = useState(0);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -74,7 +53,7 @@ export default function Contact() {
       await api.sendContact({
         full_name: fullName,
         email,
-        topic,
+        topic: topics[topicIdx] || topics[0] || '',
         message,
       });
       setSent(true);
@@ -82,7 +61,7 @@ export default function Contact() {
       setEmail('');
       setMessage('');
     } catch (err) {
-      setError(err.message || 'Mesaj gönderilemedi.');
+      setError(err.message || t('contact.sendError'));
     } finally {
       setSending(false);
     }
@@ -103,24 +82,19 @@ export default function Contact() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
-                Destek & İletişim Aktif
+                {t('contact.badge')}
               </div>
             </Reveal>
 
             <Reveal delay={0.08}>
               <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-                Bizimle{' '}
-                <span className="animate-gradient-text">
-                  İletişime Geçin
-                </span>
+                {t('contact.title1')}{' '}
+                <span className="animate-gradient-text">{t('contact.title2')}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={0.14}>
-              <p className="mt-4 max-w-2xl text-base text-slate-300">
-                Sınırsız lisans yükseltme, kurumsal çoklu kurulum, teknik destek veya yeni proje
-                fikirleriniz için doğrudan mesaj gönderebilirsiniz.
-              </p>
+              <p className="mt-4 max-w-2xl text-base text-slate-300">{t('contact.desc')}</p>
             </Reveal>
           </div>
         </section>
@@ -143,25 +117,24 @@ export default function Contact() {
                     >
                       {copiedMail ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" /> Kopyalandı
+                          <Check className="h-3.5 w-3.5 text-emerald-400" /> {t('contact.copied')}
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" /> Kopyala
+                          <Copy className="h-3.5 w-3.5" /> {t('contact.copy')}
                         </>
                       )}
                     </button>
                   </div>
-                  <h3 className="mt-4 text-sm font-bold text-white">Doğrudan E-posta</h3>
+                  <h3 className="mt-4 text-sm font-bold text-white">{t('contact.directEmail')}</h3>
                   <a
                     href="mailto:iletisim@bndevs.com"
+                    dir="ltr"
                     className="mt-1 block font-mono text-sm text-cyan-400 hover:underline"
                   >
                     iletisim@bndevs.com
                   </a>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Lisans ve teknik taleplerinize genellikle aynı gün içinde dönüş yapılır.
-                  </p>
+                  <p className="mt-2 text-xs text-slate-400">{t('contact.emailNote')}</p>
                 </TiltSpotlightCard>
               </Reveal>
 
@@ -170,11 +143,11 @@ export default function Contact() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
                     <User className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-sm font-bold text-white">Geliştirici Ekip</h3>
-                  <p className="mt-1 text-sm font-semibold text-slate-200">BNDEVS Software Studio</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    BNDEVS Yazılım & Mühendislik Çözümleri
+                  <h3 className="mt-4 text-sm font-bold text-white">{t('contact.devTeam')}</h3>
+                  <p className="mt-1 text-sm font-semibold text-slate-200">
+                    {t('contact.devTeamName')}
                   </p>
+                  <p className="mt-1 text-xs text-slate-400">{t('contact.devTeamSub')}</p>
                 </TiltSpotlightCard>
               </Reveal>
 
@@ -183,25 +156,23 @@ export default function Contact() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
                     <Clock className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-sm font-bold text-white">Destek Saatleri</h3>
-                  <p className="mt-1 text-xs text-slate-300">Pazartesi – Cumartesi: 09:00 – 20:00</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Acil lisans & kurulum desteği için formdan öncelikli bildirim gönderebilirsiniz.
-                  </p>
+                  <h3 className="mt-4 text-sm font-bold text-white">{t('contact.supportHours')}</h3>
+                  <p className="mt-1 text-xs text-slate-300">{t('contact.supportSchedule')}</p>
+                  <p className="mt-1 text-xs text-slate-500">{t('contact.supportUrgent')}</p>
                 </TiltSpotlightCard>
               </Reveal>
             </div>
 
-            {/* Right Interactive Contact Form */}
+            {/* Right Form */}
             <Reveal delay={0.1} className="lg:col-span-7">
               <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-7 backdrop-blur-md sm:p-8">
                 <div className="flex items-center gap-2 text-cyan-400">
                   <MessageSquare className="h-4 w-4" />
                   <span className="text-xs font-semibold uppercase tracking-wider">
-                    Hızlı Mesaj Formu
+                    {t('contact.quickForm')}
                   </span>
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-white">Size Nasıl Yardımcı Olabiliriz?</h2>
+                <h2 className="mt-2 text-2xl font-bold text-white">{t('contact.howCanWeHelp')}</h2>
 
                 <AnimatePresence mode="wait">
                   {sent ? (
@@ -220,17 +191,16 @@ export default function Contact() {
                       >
                         <CheckCircle2 className="h-8 w-8" />
                       </motion.div>
-                      <h3 className="mt-4 text-lg font-bold text-white">Mesajınız İletildi!</h3>
-                      <p className="mt-2 text-xs text-emerald-200/80">
-                        Talebiniz BNDEVS veritabanına kaydedildi. En kısa sürede e-posta üzerinden
-                        dönüş yapılacaktır.
-                      </p>
+                      <h3 className="mt-4 text-lg font-bold text-white">
+                        {t('contact.sentTitle')}
+                      </h3>
+                      <p className="mt-2 text-xs text-emerald-200/80">{t('contact.sentDesc')}</p>
                       <button
                         type="button"
                         onClick={() => setSent(false)}
                         className="mt-5 rounded-xl bg-cyan-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-400"
                       >
-                        Yeni Mesaj Gönder
+                        {t('contact.sendNew')}
                       </button>
                     </motion.div>
                   ) : (
@@ -241,19 +211,18 @@ export default function Contact() {
                       onSubmit={handleSubmit}
                       className="mt-6 space-y-5"
                     >
-                      {/* Animated Topic Chips */}
                       <div>
                         <label className="mb-2 block text-xs font-medium text-slate-300">
-                          Konu Seçin
+                          {t('contact.selectTopic')}
                         </label>
                         <div className="flex flex-wrap gap-2">
-                          {TOPICS.map((t) => {
-                            const active = topic === t;
+                          {topics.map((label, idx) => {
+                            const active = topicIdx === idx;
                             return (
                               <button
-                                key={t}
+                                key={idx}
                                 type="button"
-                                onClick={() => setTopic(t)}
+                                onClick={() => setTopicIdx(idx)}
                                 className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                                   active
                                     ? 'text-slate-950'
@@ -267,7 +236,7 @@ export default function Contact() {
                                     className="absolute inset-0 rounded-xl bg-cyan-400"
                                   />
                                 )}
-                                <span className="relative z-10">{t}</span>
+                                <span className="relative z-10">{label}</span>
                               </button>
                             );
                           })}
@@ -284,27 +253,27 @@ export default function Contact() {
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div>
                           <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                            Ad Soyad
+                            {t('contact.fullName')}
                           </label>
                           <input
                             type="text"
                             required
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
-                            placeholder="Adınız Soyadınız"
+                            placeholder={t('contact.fullNamePlaceholder')}
                             className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                           />
                         </div>
                         <div>
                           <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                            E-posta Adresi
+                            {t('contact.email')}
                           </label>
                           <input
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="ornek@firma.com"
+                            placeholder={t('contact.emailPlaceholder')}
                             className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                           />
                         </div>
@@ -312,7 +281,7 @@ export default function Contact() {
 
                       <div>
                         <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                          Mesajınız
+                          {t('contact.message')}
                         </label>
                         <textarea
                           rows={4}
@@ -320,7 +289,7 @@ export default function Contact() {
                           minLength={10}
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
-                          placeholder="Talebinizi veya sorunuzu kısaca açıklayın..."
+                          placeholder={t('contact.messagePlaceholder')}
                           className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                         />
                       </div>
@@ -332,7 +301,7 @@ export default function Contact() {
                           className="shimmer-btn relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-cyan-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400 disabled:opacity-60"
                         >
                           <Send className="h-4 w-4" />
-                          {sending ? 'Gönderiliyor...' : 'Mesajı Gönder'}
+                          {sending ? t('contact.sending') : t('contact.sendBtn')}
                         </button>
                       </MagneticWrap>
                     </motion.form>
@@ -343,18 +312,20 @@ export default function Contact() {
           </div>
         </section>
 
-        {/* Animated FAQ Accordion */}
+        {/* FAQ */}
         <section className="border-t border-slate-800/70 bg-slate-900/30 py-16">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <Reveal className="text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-                <Sparkles className="h-3.5 w-3.5" /> Sıkça Sorulan Sorular
+                <Sparkles className="h-3.5 w-3.5" /> {t('contact.faqBadge')}
               </span>
-              <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">Merak Edilenler</h2>
+              <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
+                {t('contact.faqTitle')}
+              </h2>
             </Reveal>
 
             <div className="mt-8 space-y-3">
-              {FAQS.map((item, idx) => {
+              {faqs.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
                   <Reveal key={idx} delay={idx * 0.06}>

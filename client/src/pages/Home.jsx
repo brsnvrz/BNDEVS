@@ -20,6 +20,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import HoloOrbit from '../components/fx/HoloOrbit.jsx';
 import ScrollParallaxRibbon from '../components/fx/ScrollParallaxRibbon.jsx';
@@ -35,64 +36,21 @@ import {
   AnimatedCounter,
 } from '../components/fx/MotionPrimitives.jsx';
 
-const MARQUEE_TOP = [
-  'Otomatik Akıllı Lisanslama',
-  'Uçtan Uca Güvenli Doğrulama',
-  'Bulut Senkronizasyon Altyapısı',
-  'Hızlı Kurulum & Dağıtım',
-  'Windows 10 & 11 Native',
-  'Yüksek Performanslı Mimari',
-  'Çok Ürünlü Ekosistem',
-  'BNDEVS • Software Studio',
-];
-
-const MARQUEE_BOTTOM = [
-  'Şantiye Uygulaması',
-  'Almir Mobilya',
-  'Hilal Alüminyum',
-  'Modern Dijital Vitrinler',
-  'Kurumsal Masaüstü Araçlar',
-  'Gerçek Zamanlı Raporlama',
-  'Sıfır Gecikme Deneyimi',
-  '7/24 Aktif Altyapı',
-];
-
-const TELEMETRY_LINES = [
-  '> bndevs-platform --status',
-  '[OK] Bulut bağlantı servisleri çevrimiçi',
-  '[OK] Şantiye Uygulaması kurulum paketi hazır',
-  '[OK] Otomatik lisanslama motoru aktif',
-  '[OK] Gerçek zamanlı güvenlik koruması: AKTİF',
-];
-
-const PIPELINE_STEPS = [
-  {
-    num: '01',
-    icon: UserPlus,
-    title: 'Hızlı Üyelik',
-    desc: 'E-posta doğrulamasıyla saniyeler içinde BNDEVS hesabını oluştur.',
-  },
-  {
-    num: '02',
-    icon: Download,
-    title: 'Akıllı İndirme',
-    desc: 'Uygulamayı seç, aktivasyon bilgilerini belirle ve anında indir.',
-  },
-  {
-    num: '03',
-    icon: Rocket,
-    title: 'Anında Kullanım',
-    desc: 'Kurulum biter bitmez lisansın otomatik olarak devreye girsin.',
-  },
-];
-
+const STEP_ICONS = [UserPlus, Download, Rocket];
 const EQ_BARS = [0.6, 1, 0.45, 0.85, 0.7, 0.95, 0.5, 0.8, 0.65, 1, 0.55, 0.9];
 
 export default function Home() {
+  const { lang, t } = useLanguage();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [visibleLines, setVisibleLines] = useState(1);
+
+  const telemetryLines = t('home.telemetry') || [];
+  const marqueeTop = t('home.marqueeTop') || [];
+  const marqueeBottom = t('home.marqueeBottom') || [];
+  const pipelineSteps = t('home.steps') || [];
+  const typewriterWords = t('home.typewriter') || [];
 
   useEffect(() => {
     api
@@ -104,10 +62,10 @@ export default function Home() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setVisibleLines((n) => (n >= TELEMETRY_LINES.length ? 1 : n + 1));
+      setVisibleLines((n) => (n >= telemetryLines.length ? 1 : n + 1));
     }, 1300);
     return () => clearInterval(interval);
-  }, []);
+  }, [telemetryLines.length]);
 
   const featured = products.filter((p) => p.is_featured);
   const showcase = featured.length > 0 ? featured : products.slice(0, 3);
@@ -129,7 +87,6 @@ export default function Home() {
             style={{ background: 'rgba(var(--a3), 0.14)' }}
             className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-80 rounded-full blur-3xl animate-aurora"
           />
-          {/* 3D Perspective Moving Cyber Horizon Floor */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-44 overflow-hidden opacity-45 [mask-image:linear-gradient(to_top,black_15%,transparent_100%)]"
@@ -148,7 +105,7 @@ export default function Home() {
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
                 >
                   <Sparkles className="h-3.5 w-3.5 animate-spin [animation-duration:5s] text-amber-300" />
-                  BNDEVS • Yeni Nesil Yazılım Ekosistemi
+                  {t('home.badge')}
                 </motion.div>
 
                 <motion.h1
@@ -157,16 +114,9 @@ export default function Home() {
                   transition={{ duration: 0.55, delay: 0.08 }}
                   className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl md:text-[56px] md:leading-[1.1]"
                 >
-                  Saha ve İş Süreçleriniz İçin{' '}
+                  {t('home.heroTitle')}{' '}
                   <span className="mt-1 block min-h-[2.3em] animate-gradient-text sm:min-h-[1.25em]">
-                    <TypewriterCycle
-                      words={[
-                        'Masaüstü Yazılımlar',
-                        'Saha Çözümleri',
-                        'Akıllı Lisans Sistemleri',
-                        'Dijital Vitrinler',
-                      ]}
-                    />
+                    <TypewriterCycle key={lang} words={typewriterWords} />
                   </span>
                 </motion.h1>
 
@@ -176,8 +126,7 @@ export default function Home() {
                   transition={{ duration: 0.55, delay: 0.16 }}
                   className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:mt-6 sm:text-lg"
                 >
-                  BNDEVS, mühendislik ve kurumsal operasyonlar için yüksek performanslı, güvenli
-                  lisans altyapısına sahip ve sahada test edilmiş yazılım ürünleri geliştirir.
+                  {t('home.heroDesc')}
                 </motion.p>
 
                 <motion.div
@@ -191,7 +140,7 @@ export default function Home() {
                       to="/urunler"
                       className="shimmer-btn theme-btn-primary relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl px-7 py-3.5 text-sm font-bold text-white transition sm:w-auto"
                     >
-                      Tüm Ürünleri Keşfet
+                      {t('home.exploreProducts')}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </MagneticWrap>
@@ -201,7 +150,7 @@ export default function Home() {
                       className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-white/10 sm:w-auto"
                     >
                       <Smartphone className="h-4 w-4 text-fuchsia-300" />
-                      Canlı Referanslar
+                      {t('home.liveRefs')}
                     </Link>
                   </MagneticWrap>
                 </motion.div>
@@ -217,24 +166,24 @@ export default function Home() {
                     <p className="font-mono text-xl font-extrabold text-white">
                       <AnimatedCounter target={99} suffix=".9%" />
                     </p>
-                    <p className="text-[11px] text-slate-400">Aktif Uptime</p>
+                    <p className="text-[11px] text-slate-400">{t('home.metrics.uptime')}</p>
                   </div>
                   <div>
                     <p className="font-mono text-xl font-extrabold text-white">
                       <AnimatedCounter target={100} suffix="%" />
                     </p>
-                    <p className="text-[11px] text-slate-400">Güvenli Altyapı</p>
+                    <p className="text-[11px] text-slate-400">{t('home.metrics.security')}</p>
                   </div>
                   <div>
                     <p className="font-mono text-xl font-extrabold text-white">
                       <AnimatedCounter target={7} suffix="/24" />
                     </p>
-                    <p className="text-[11px] text-slate-400">Bulut Doğrulama</p>
+                    <p className="text-[11px] text-slate-400">{t('home.metrics.cloud')}</p>
                   </div>
                 </motion.div>
               </div>
 
-              {/* Right Interactive 3D Terminal Card + Orbiting Floating Glass Badges */}
+              {/* Right Interactive 3D Terminal Card */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 28 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -243,12 +192,12 @@ export default function Home() {
               >
                 <div className="animate-float-slow pointer-events-none absolute -right-2 -top-5 z-20 hidden rounded-full border border-white/20 bg-[#100b22]/90 px-3.5 py-1.5 text-[11px] font-semibold text-emerald-300 shadow-xl backdrop-blur-md sm:flex sm:items-center sm:gap-1.5">
                   <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                  Sistem Çevrimiçi
+                  {t('home.systemOnline')}
                 </div>
 
                 <div className="animate-float-reverse pointer-events-none absolute -bottom-4 -left-3 z-20 hidden rounded-full border border-white/20 bg-[#100b22]/90 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 shadow-xl backdrop-blur-md sm:flex sm:items-center sm:gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
-                  Otomatik Aktivasyon
+                  {t('home.autoActivation')}
                 </div>
 
                 <TiltSpotlightCard className="rounded-3xl p-6 shadow-2xl">
@@ -265,9 +214,9 @@ export default function Home() {
                   </div>
 
                   <div className="mt-4 min-h-[155px] space-y-2.5 font-mono text-xs">
-                    {TELEMETRY_LINES.slice(0, visibleLines).map((line, i) => (
+                    {telemetryLines.slice(0, visibleLines).map((line, i) => (
                       <motion.div
-                        key={i}
+                        key={`${lang}-${i}`}
                         initial={{ opacity: 0, x: -14 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.3 }}
@@ -289,7 +238,7 @@ export default function Home() {
                   <div className="mt-5 flex items-end justify-between gap-1.5 rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
                     <div className="flex items-center gap-2 text-[11px] font-medium text-slate-300">
                       <Activity className="h-3.5 w-3.5 text-emerald-400" />
-                      Canlı Performans
+                      {t('home.livePerformance')}
                     </div>
                     <div className="flex h-7 items-end gap-1">
                       {EQ_BARS.map((h, idx) => (
@@ -312,9 +261,12 @@ export default function Home() {
         </section>
 
         {/* DUAL COUNTER-SCROLLING MARQUEE RIBBONS */}
-        <div className="space-y-2.5 overflow-hidden border-b border-white/10 bg-white/[0.02] py-4 backdrop-blur-md">
+        <div
+          dir="ltr"
+          className="space-y-2.5 overflow-hidden border-b border-white/10 bg-white/[0.02] py-4 backdrop-blur-md"
+        >
           <div className="animate-marquee flex items-center gap-8">
-            {[...MARQUEE_TOP, ...MARQUEE_TOP].map((item, i) => (
+            {[...marqueeTop, ...marqueeTop].map((item, i) => (
               <span
                 key={i}
                 className="inline-flex items-center gap-2.5 whitespace-nowrap text-xs font-bold uppercase tracking-widest text-slate-300"
@@ -331,7 +283,7 @@ export default function Home() {
             ))}
           </div>
           <div className="animate-marquee-reverse flex items-center gap-8">
-            {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((item, i) => (
+            {[...marqueeBottom, ...marqueeBottom].map((item, i) => (
               <span
                 key={i}
                 className="inline-flex items-center gap-2.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-widest text-slate-400"
@@ -353,11 +305,11 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-fuchsia-400">
-              <ScrambleText text="BNDEVS EKOSİSTEMİ" />
+              <ScrambleText text={t('home.ecoLabel')} />
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Hız, Güvenlik ve Estetik{' '}
-              <span className="animate-gradient-text">Tek Çatı Altında</span>
+              {t('home.ecoTitle1')}{' '}
+              <span className="animate-gradient-text">{t('home.ecoTitle2')}</span>
             </h2>
           </Reveal>
 
@@ -368,14 +320,13 @@ export default function Home() {
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-slate-200">
                     <Layers className="h-3.5 w-3.5 text-fuchsia-400" />
-                    Çekirdek Mimari
+                    {t('home.coreArch')}
                   </span>
                   <h3 className="mt-4 text-xl font-bold text-white">
-                    Sıfır Gecikmeli Masaüstü Gücü
+                    {t('home.zeroLatencyTitle')}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                    Donanım kaynaklarını verimli kullanan, internetsiz ortamda dahi yüksek hızda
-                    çalışan modern uygulama çekirdeği.
+                    {t('home.zeroLatencyDesc')}
                   </p>
                 </div>
 
@@ -384,26 +335,24 @@ export default function Home() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-300">
-                  <span>Windows 10 / 11 Native</span>
-                  <span className="font-mono text-emerald-400">60 FPS UI</span>
+                  <span>{t('home.nativePlatform')}</span>
+                  <span className="font-mono text-emerald-400">{t('home.fpsLabel')}</span>
                 </div>
               </TiltSpotlightCard>
             </Reveal>
 
-            {/* Right Column: Top Process Pipeline + Bottom 2 Bento Cards */}
+            {/* Right Column */}
             <div className="flex flex-col gap-5 lg:col-span-7">
-              {/* 3-Step Animated Process Pipeline */}
               <Reveal delay={0.1}>
                 <TiltSpotlightCard className="rounded-3xl p-7">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-white">3 Adımda Hemen Başla</h3>
+                    <h3 className="text-base font-bold text-white">{t('home.stepsTitle')}</h3>
                     <span className="text-[11px] font-semibold text-fuchsia-300">
-                      Otomatik Kurulum
+                      {t('home.autoSetup')}
                     </span>
                   </div>
 
                   <div className="relative mt-6 grid gap-4 sm:grid-cols-3">
-                    {/* Connecting energy beam on desktop */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute left-8 right-8 top-6 hidden h-[2px] overflow-hidden bg-white/10 sm:block"
@@ -417,8 +366,8 @@ export default function Home() {
                       />
                     </div>
 
-                    {PIPELINE_STEPS.map((step, i) => {
-                      const Icon = step.icon;
+                    {pipelineSteps.map((step, i) => {
+                      const Icon = STEP_ICONS[i % STEP_ICONS.length];
                       return (
                         <motion.div
                           key={step.num}
@@ -451,7 +400,6 @@ export default function Home() {
                 </TiltSpotlightCard>
               </Reveal>
 
-              {/* Bottom 2 Bento Cards */}
               <div className="grid flex-1 gap-5 sm:grid-cols-2">
                 <Reveal delay={0.16} className="h-full">
                   <TiltSpotlightCard className="flex h-full flex-col justify-between rounded-3xl p-6">
@@ -459,14 +407,15 @@ export default function Home() {
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30">
                         <Zap className="h-5 w-5" />
                       </div>
-                      <h3 className="mt-4 text-base font-bold text-white">Akıllı Lisanslama</h3>
+                      <h3 className="mt-4 text-base font-bold text-white">
+                        {t('home.smartLicenseTitle')}
+                      </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                        Manuel karmaşa olmadan indirme anında kişiye özel lisans aktivasyonu ve
-                        bulut doğrulama.
+                        {t('home.smartLicenseDesc')}
                       </p>
                     </div>
                     <p className="mt-4 font-mono text-[11px] text-amber-300/90">
-                      Anlık Senkronizasyon • Aktif
+                      {t('home.smartLicenseStatus')}
                     </p>
                   </TiltSpotlightCard>
                 </Reveal>
@@ -477,17 +426,18 @@ export default function Home() {
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30">
                         <Code2 className="h-5 w-5" />
                       </div>
-                      <h3 className="mt-4 text-base font-bold text-white">Canlı Mobil Vitrinler</h3>
+                      <h3 className="mt-4 text-base font-bold text-white">
+                        {t('home.liveMobileTitle')}
+                      </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                        Geliştirdiğimiz web referanslarını interaktif telefon ekranında canlı
-                        olarak test edin.
+                        {t('home.liveMobileDesc')}
                       </p>
                     </div>
                     <Link
                       to="/referanslar"
                       className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 hover:text-white"
                     >
-                      Referansları Gör <ArrowRight className="h-3.5 w-3.5" />
+                      {t('home.seeRefs')} <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </TiltSpotlightCard>
                 </Reveal>
@@ -496,13 +446,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* SCROLL-LINKED KINETIC PARALLAX RIBBON */}
         <ScrollParallaxRibbon />
-
-        {/* INTERACTIVE DRAGGABLE PHYSICS LAB & SIGNAL SIMULATOR */}
         <InteractiveLab />
-
-        {/* HOLOGRAPHIC WIDGETS: RADAR, SPECTRUM, DNA HELIX, 3D FLIP DECK & BOOSTERS */}
         <CyberWidgets />
 
         {/* FEATURED PRODUCTS */}
@@ -510,17 +455,17 @@ export default function Home() {
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-fuchsia-400">
-                Ürün Vitrini
+                {t('home.showcaseEyebrow')}
               </p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Öne Çıkan BNDEVS Yazılımları
+                {t('home.showcaseTitle')}
               </h2>
             </div>
             <Link
               to="/urunler"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-fuchsia-300 hover:text-white"
             >
-              Tüm kataloğu gör <ArrowRight className="h-4 w-4" />
+              {t('home.seeAllCatalog')} <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>
 
@@ -528,7 +473,7 @@ export default function Home() {
             <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
               <div>
-                <p className="font-semibold">Ürünler yüklenemedi</p>
+                <p className="font-semibold">{t('home.loadError')}</p>
                 <p className="mt-1 text-xs text-amber-200/80">{error}</p>
               </div>
             </div>
@@ -553,7 +498,7 @@ export default function Home() {
             </div>
           ) : !error ? (
             <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-slate-400">
-              Henüz yayınlanmış ürün bulunmuyor.
+              {t('home.emptyProducts')}
             </div>
           ) : null}
         </section>
@@ -565,18 +510,15 @@ export default function Home() {
               <TiltSpotlightCard className="h-full rounded-3xl p-8">
                 <div className="inline-flex items-center gap-2 rounded-lg bg-white/[0.07] px-3 py-1 text-xs font-medium text-slate-200">
                   <Cpu className="h-3.5 w-3.5 text-fuchsia-400" />
-                  Hakkımızda
+                  {t('home.aboutBadge')}
                 </div>
-                <h2 className="mt-4 text-2xl font-bold text-white">BNDEVS Vizyonu & Mimarisi</h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                  BNDEVS&apos;in mühendislik yaklaşımını, akıllı lisans teknolojisini ve ürün yol
-                  haritamızı yakından tanıyın.
-                </p>
+                <h2 className="mt-4 text-2xl font-bold text-white">{t('home.aboutTitle')}</h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-400">{t('home.aboutDesc')}</p>
                 <Link
                   to="/hakkimizda"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-fuchsia-300 transition hover:gap-3 hover:text-white"
                 >
-                  Hakkımızda Sayfasına Git <ArrowRight className="h-4 w-4" />
+                  {t('home.aboutCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </TiltSpotlightCard>
             </Reveal>
@@ -585,20 +527,17 @@ export default function Home() {
               <TiltSpotlightCard className="h-full rounded-3xl p-8">
                 <div className="inline-flex items-center gap-2 rounded-lg bg-white/[0.07] px-3 py-1 text-xs font-medium text-slate-200">
                   <Mail className="h-3.5 w-3.5 text-sky-400" />
-                  İletişim & Destek
+                  {t('home.contactBadge')}
                 </div>
-                <h2 className="mt-4 text-2xl font-bold text-white">
-                  Sınırsız Lisans veya Özel Destek
-                </h2>
+                <h2 className="mt-4 text-2xl font-bold text-white">{t('home.contactTitle')}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                  Kurumsal çoklu lisanslama, teknik destek veya özel yazılım projeleriniz için
-                  iletişim sayfamızdan doğrudan mesaj gönderebilirsiniz.
+                  {t('home.contactDesc')}
                 </p>
                 <Link
                   to="/iletisim"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-fuchsia-300 transition hover:gap-3 hover:text-white"
                 >
-                  İletişim Sayfasına Git <ArrowRight className="h-4 w-4" />
+                  {t('home.contactCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </TiltSpotlightCard>
             </Reveal>

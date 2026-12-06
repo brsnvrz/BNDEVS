@@ -1,7 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function ScrollParallaxRibbon() {
+  const { t } = useLanguage();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -21,13 +23,13 @@ export default function ScrollParallaxRibbon() {
         style={{ x: xLeft }}
         className="whitespace-nowrap text-4xl font-black uppercase tracking-tighter text-white/[0.07] sm:text-6xl md:text-7xl"
       >
-        BNDEVS • NEXT-GEN SOFTWARE • ŞANTİYE UYGULAMASI • DIGITAL STUDIO • BNDEVS •
+        {t('parallax.top')}
       </motion.div>
       <motion.div
         style={{ x: xRight }}
         className="mt-2 whitespace-nowrap text-4xl font-black uppercase tracking-tighter animate-gradient-text opacity-25 sm:text-6xl md:text-7xl"
       >
-        • YÜKSEK PERFORMANS • AKILLI LİSANS • CANLI VİTRİNLER • MODERN MİMARİ •
+        {t('parallax.bottom')}
       </motion.div>
     </section>
   );

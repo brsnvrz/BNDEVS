@@ -3,6 +3,7 @@ import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
+import { LanguageProvider } from './context/LanguageContext.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
@@ -65,23 +66,25 @@ export default function App() {
   const location = useLocation();
 
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <ScrollToTop />
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/urunler" element={<Products />} />
-              <Route path="/urunler/:slug" element={<ProductDetail />} />
-              <Route path="/hakkimizda" element={<About />} />
-              <Route path="/referanslar" element={<References />} />
-              <Route path="/iletisim" element={<Contact />} />
-            </Route>
-            <Route path="/admin/*" element={<AdminPage />} />
-          </Routes>
-        </AnimatePresence>
-      </AuthProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ScrollToTop />
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/urunler" element={<Products />} />
+                <Route path="/urunler/:slug" element={<ProductDetail />} />
+                <Route path="/hakkimizda" element={<About />} />
+                <Route path="/referanslar" element={<References />} />
+                <Route path="/iletisim" element={<Contact />} />
+              </Route>
+              <Route path="/admin/*" element={<AdminPage />} />
+            </Routes>
+          </AnimatePresence>
+        </AuthProvider>
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }

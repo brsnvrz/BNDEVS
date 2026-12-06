@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function FloatingScrollTop() {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [percent, setPercent] = useState(0);
 
@@ -28,7 +30,7 @@ export default function FloatingScrollTop() {
       {visible && (
         <motion.button
           type="button"
-          aria-label="Yukarı çık"
+          aria-label={t('hud.scrollTopAria')}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           initial={{ opacity: 0, scale: 0.5, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

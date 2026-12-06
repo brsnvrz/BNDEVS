@@ -1,8 +1,22 @@
+import { detectBrowserLanguage } from '../i18n/languages.js';
+import { translations } from '../i18n/translations/index.js';
+
 export const PLAN_LABELS = {
   trial30: '30 Gün Deneme',
   trial60: '60 Gün Deneme',
   unlimited: 'Sınırsız',
 };
+
+function getApiErrorText(key, vars = {}) {
+  const lang = detectBrowserLanguage();
+  const raw =
+    translations[lang]?.dynamic?.errors?.[key] ||
+    translations.en?.dynamic?.errors?.[key] ||
+    key;
+  return raw.replace(/\{\{(\w+)\}\}/g, (_, k) =>
+    vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''
+  );
+}
 
 export function formatBytes(bytes) {
   if (!bytes || Number.isNaN(Number(bytes))) return '—';
@@ -16,10 +30,10 @@ export function formatBytes(bytes) {
   return `${size.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-export function formatDate(iso) {
+export function formatDate(iso, locale = 'tr-TR') {
   if (!iso) return '—';
   try {
-    return new Intl.DateTimeFormat('tr-TR', {
+    return new Intl.DateTimeFormat(locale, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -32,9 +46,11 @@ export function formatDate(iso) {
 }
 
 async function request(url, options = {}) {
+  const lang = detectBrowserLanguage();
   const res = await fetch(url, {
     credentials: 'include',
     headers: {
+      'Accept-Language': lang,
       ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(options.headers || {}),
     },
@@ -43,7 +59,7 @@ async function request(url, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `İstek başarısız (${res.status})`);
+    const err = new Error(data.error || getApiErrorText('requestFailed', { status: res.status }));
     err.status = res.status;
     err.code = data.code;
     throw err;
@@ -90,13 +106,16 @@ export const api = {
     const res = await fetch(`/api/products/${encodeURIComponent(slug)}/download`, {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': detectBrowserLanguage(),
+      },
       body: JSON.stringify({ email, password }),
     });
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      const err = new Error(data.error || 'İndirme başlatılamadı.');
+      const err = new Error(data.error || getApiErrorText('downloadFailed'));
       err.status = res.status;
       err.code = data.code;
       throw err;
@@ -106,7 +125,7 @@ export const api = {
     if (contentType.includes('application/json')) {
       const meta = await res.json();
       if (meta.mode !== 'db_chunks' || !meta.chunk_count) {
-        throw new Error('Geçersiz indirme yanıtı alındı.');
+        throw new Error(getApiErrorText('invalidDownload'));
       }
 
       const totalChunks = Number(meta.chunk_count);
@@ -123,7 +142,9 @@ export const api = {
             const chunkRes = await fetch(chunkUrl, { credentials: 'include' });
             if (!chunkRes.ok) {
               const errData = await chunkRes.json().catch(() => ({}));
-              throw new Error(errData.error || `İndirme parçası alınamadı (${chunkRes.status})`);
+              throw new Error(
+                errData.error || getApiErrorText('chunkFailed', { status: chunkRes.status })
+              );
             }
             return await chunkRes.arrayBuffer();
           } catch (err) {

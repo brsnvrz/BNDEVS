@@ -4,28 +4,33 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ShieldCheck, LogIn, UserPlus, LogOut, User, Palette } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import BrandLogo from './BrandLogo.jsx';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Ana Sayfa', end: true },
-  { to: '/urunler', label: 'Ürünler' },
-  { to: '/referanslar', label: 'Referanslar' },
-  { to: '/hakkimizda', label: 'Hakkımızda' },
-  { to: '/iletisim', label: 'İletişim' },
-];
+import LanguageDropdown from './LanguageDropdown.jsx';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { user, logout, openAuthModal } = useAuth();
   const { cycleTheme, themeInfo } = useTheme();
+  const { t, langInfo } = useLanguage();
   const location = useLocation();
+
+  const navItems = [
+    { to: '/', label: t('nav.home'), end: true },
+    { to: '/urunler', label: t('nav.products') },
+    { to: '/referanslar', label: t('nav.references') },
+    { to: '/hakkimizda', label: t('nav.about') },
+    { to: '/iletisim', label: t('nav.contact') },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const dropdownAlign = langInfo.dir === 'rtl' ? 'left' : 'right';
 
   return (
     <header
@@ -46,7 +51,7 @@ export default function Navbar() {
             <BrandLogo className="h-9 w-9" />
           </motion.div>
           <div className="leading-tight">
-            <span className="flex text-base font-extrabold tracking-tight text-white">
+            <span className="flex text-base font-extrabold tracking-tight text-white" dir="ltr">
               {'BNDEVS'.split('').map((ch, idx) => (
                 <motion.span
                   key={idx}
@@ -59,14 +64,14 @@ export default function Navbar() {
               ))}
             </span>
             <span className="block text-[10px] font-medium uppercase tracking-widest text-slate-400">
-              Software Studio
+              {t('nav.studioSubtitle')}
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav with Animated Active Pill */}
         <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md md:flex">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = item.end
               ? location.pathname === item.to
               : location.pathname.startsWith(item.to);
@@ -100,13 +105,16 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          {/* Flag-Free Language Dropdown */}
+          <LanguageDropdown align={dropdownAlign} />
+
           {/* Live Theme Switcher */}
           <motion.button
             type="button"
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.94 }}
             onClick={cycleTheme}
-            title={`Tema Değiştir (${themeInfo.name})`}
+            title={t('nav.changeTheme', { theme: themeInfo.name })}
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition hover:border-white/25 hover:bg-white/10"
           >
             <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${themeInfo.dot}`} />
@@ -119,7 +127,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 py-2 text-xs font-semibold text-fuchsia-200 transition hover:bg-fuchsia-500 hover:text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              Admin
+              {t('nav.admin')}
             </Link>
           )}
 
@@ -135,7 +143,7 @@ export default function Navbar() {
                 className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Çıkış
+                {t('nav.logout')}
               </button>
             </div>
           ) : (
@@ -146,7 +154,7 @@ export default function Navbar() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/10"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                Giriş Yap
+                {t('nav.login')}
               </button>
               <button
                 type="button"
@@ -154,7 +162,7 @@ export default function Navbar() {
                 className="shimmer-btn theme-btn-primary relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl px-4 py-2 text-xs font-bold text-white transition"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                Kayıt Ol
+                {t('nav.register')}
               </button>
             </>
           )}
@@ -162,10 +170,11 @@ export default function Navbar() {
 
         {/* Mobile Right Controls */}
         <div className="flex items-center gap-2 md:hidden">
+          <LanguageDropdown align={dropdownAlign} compact />
           <button
             type="button"
             onClick={cycleTheme}
-            aria-label="Tema Değiştir"
+            aria-label={t('nav.changeTheme', { theme: themeInfo.name })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] p-2 text-slate-200"
           >
             <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${themeInfo.dot}`} />
@@ -175,7 +184,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] p-2 text-slate-200"
-            aria-label="Menü"
+            aria-label={t('nav.menu')}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -192,7 +201,7 @@ export default function Navbar() {
             className="overflow-hidden border-t border-white/10 bg-[#06040f]/95 px-4 py-4 backdrop-blur-xl md:hidden"
           >
             <div className="flex flex-col gap-3">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -218,7 +227,7 @@ export default function Navbar() {
                       }}
                       className="flex-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300"
                     >
-                      Çıkış Yap
+                      {t('nav.logoutFull')}
                     </button>
                   </>
                 ) : (
@@ -231,7 +240,7 @@ export default function Navbar() {
                       }}
                       className="flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white"
                     >
-                      Giriş Yap
+                      {t('nav.login')}
                     </button>
                     <button
                       type="button"
@@ -241,7 +250,7 @@ export default function Navbar() {
                       }}
                       className="theme-btn-primary flex-1 rounded-lg px-3 py-2 text-xs font-bold text-white"
                     >
-                      Kayıt Ol
+                      {t('nav.register')}
                     </button>
                   </>
                 )}
@@ -251,7 +260,7 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                     className="w-full rounded-lg border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 py-2 text-center text-xs font-semibold text-fuchsia-200"
                   >
-                    Admin Paneli
+                    {t('nav.adminPanel')}
                   </Link>
                 )}
               </div>
