@@ -28,7 +28,7 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <BrandLogo className="h-9 w-9" />
+              <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
               <span className="text-lg font-extrabold tracking-tight text-white" dir="ltr">
                 BN<span className="animate-gradient-text">DEVS</span>
               </span>

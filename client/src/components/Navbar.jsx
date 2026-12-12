@@ -46,9 +46,9 @@ export default function Navbar() {
             whileHover={{ rotate: -8, scale: 1.12 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 360, damping: 16 }}
-            className="rounded-xl shadow-lg shadow-violet-500/20"
+            className="drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]"
           >
-            <BrandLogo className="h-9 w-9" />
+            <BrandLogo className="h-9 w-auto" />
           </motion.div>
           <div className="leading-tight">
             <span className="flex text-base font-extrabold tracking-tight text-white" dir="ltr">

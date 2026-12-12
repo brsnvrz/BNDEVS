@@ -46,7 +46,7 @@ export default function IntroSplash() {
             className="relative"
           >
             <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-violet-500/40 via-fuchsia-500/35 to-sky-400/40 blur-2xl" />
-            <BrandLogo className="relative h-20 w-20" />
+            <BrandLogo className="relative h-20 w-auto drop-shadow-[0_0_24px_rgba(56,189,248,0.5)]" />
           </motion.div>
 
           <motion.div

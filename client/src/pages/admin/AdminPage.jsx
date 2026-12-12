@@ -56,8 +56,8 @@ export default function AdminPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 bg-grid-pattern px-4">
         <div className="w-full max-w-sm rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center shadow-2xl backdrop-blur-xl">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/20">
-            <ShieldCheck className="h-6 w-6 stroke-[2.2]" />
+          <div className="mx-auto flex items-center justify-center">
+            <BrandLogo className="h-12 w-auto drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]" />
           </div>
           <h1 className="mt-4 text-lg font-extrabold text-white">
             BN<span className="text-cyan-400">DEVS</span> Yönetim Paneli
@@ -99,7 +99,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <BrandLogo className="h-9 w-9" />
+            <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
             <div>
               <span className="text-sm font-extrabold tracking-tight text-white">
                 BN<span className="text-cyan-400">DEVS</span> Admin Paneli

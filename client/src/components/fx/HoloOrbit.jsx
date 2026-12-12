@@ -68,9 +68,9 @@ export default function HoloOrbit() {
       <motion.div
         animate={{ y: [-4, 4, -4], rotate: [-2, 2, -2] }}
         transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative z-10 rounded-2xl p-2 shadow-2xl"
+        className="relative z-10 p-2 drop-shadow-[0_0_24px_rgba(56,189,248,0.5)]"
       >
-        <BrandLogo className="h-14 w-14 sm:h-16 sm:w-16" />
+        <BrandLogo className="h-14 w-auto sm:h-16" />
       </motion.div>
     </div>
   );
