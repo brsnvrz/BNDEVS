@@ -2,35 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-[data-theme='nebula'] {
-  --bg-base: #04020b;
-  --a1: 168, 85, 247;   /* violet */
-  --a2: 244, 114, 182;  /* fuchsia/pink */
-  --a3: 56, 189, 248;   /* sky */
-  --a4: 251, 191, 36;   /* warm gold highlight */
-  --grad-text: linear-gradient(90deg, #c084fc, #f472b6, #fbbf24, #38bdf8, #c084fc);
-  --grad-btn: linear-gradient(135deg, #8b5cf6 0%, #ec4899 52%, #0ea5e9 100%);
-}
-
-[data-theme='emerald'] {
-  --bg-base: #020b09;
-  --a1: 16, 185, 129;   /* emerald */
-  --a2: 45, 212, 191;   /* teal */
-  --a3: 56, 189, 248;   /* cyan */
-  --a4: 250, 204, 21;   /* gold */
-  --grad-text: linear-gradient(90deg, #34d399, #2dd4bf, #facc15, #38bdf8, #34d399);
-  --grad-btn: linear-gradient(135deg, #059669 0%, #14b8a6 52%, #0284c7 100%);
-}
-
-[data-theme='crimson'] {
-  --bg-base: #0b0308;
-  --a1: 244, 63, 94;    /* rose */
-  --a2: 251, 146, 60;   /* amber-orange */
-  --a3: 192, 132, 252;  /* violet */
-  --a4: 253, 224, 71;   /* bright gold */
-  --grad-text: linear-gradient(90deg, #fb7185, #fb923c, #fde047, #c084fc, #fb7185);
-  --grad-btn: linear-gradient(135deg, #e11d48 0%, #f97316 52%, #9333ea 100%);
+:root {
+  --bg-base: #040714;
+  --a1: 14, 214, 242;   /* logo neon cyan */
+  --a2: 42, 146, 234;   /* logo electric blue */
+  --a3: 115, 74, 229;   /* logo electric violet */
+  --a4: 129, 140, 248;  /* logo royal indigo highlight */
+  --grad-text: linear-gradient(90deg, #1febf8, #2a92ea, #6366f1, #8b5cf6, #1febf8);
+  --grad-btn: linear-gradient(135deg, #06b6d4 0%, #2563eb 52%, #7c3aed 100%);
 }
 
 @layer base {
@@ -45,9 +24,9 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-base);
     background-image:
-      radial-gradient(ellipse 85% 50% at 50% -15%, rgba(var(--a1), 0.25), transparent 65%),
-      radial-gradient(ellipse 60% 45% at 88% 22%, rgba(var(--a2), 0.14), transparent 60%),
-      radial-gradient(ellipse 55% 45% at 12% 72%, rgba(var(--a3), 0.12), transparent 60%);
+      radial-gradient(ellipse 80% 45% at 50% -15%, rgba(var(--a1), 0.14), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 20%, rgba(var(--a2), 0.08), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 12% 75%, rgba(var(--a3), 0.08), transparent 60%);
     background-attachment: fixed;
     color: #f8fafc;
     overflow-x: clip;
@@ -69,9 +48,9 @@
 
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(var(--a1), 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(var(--a1), 0.07) 1px, transparent 1px);
-  background-size: 46px 46px;
+    linear-gradient(to right, rgba(var(--a1), 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--a1), 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 .theme-btn-primary {
@@ -163,7 +142,7 @@
   position: absolute;
   inset: 1.5px;
   border-radius: inherit;
-  background: linear-gradient(145deg, rgba(16, 12, 30, 0.92), rgba(7, 5, 16, 0.96));
+  background: linear-gradient(145deg, rgba(10, 16, 36, 0.92), rgba(4, 7, 20, 0.96));
   z-index: -1;
   pointer-events: none;
 }

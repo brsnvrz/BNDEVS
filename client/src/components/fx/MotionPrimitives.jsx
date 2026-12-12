@@ -34,7 +34,7 @@ export function Reveal({ children, delay = 0, y = 32, x = 0, scale = 0.97, class
 export function TiltSpotlightCard({
   children,
   className = '',
-  glowColor = 'rgba(192, 132, 252, 0.22)',
+  glowColor = 'rgba(14, 214, 242, 0.22)',
   auroraBorder = true,
 }) {
   const ref = useRef(null);
@@ -199,7 +199,7 @@ export function TypewriterCycle({ words = [], className = '' }) {
   return (
     <span className={className}>
       {text}
-      <span className="ml-0.5 inline-block h-[0.95em] w-[3px] animate-pulse bg-fuchsia-400 align-middle shadow-[0_0_10px_rgba(244,114,182,0.9)]" />
+      <span className="ml-0.5 inline-block h-[0.95em] w-[3px] animate-pulse bg-cyan-400 align-middle shadow-[0_0_10px_rgba(14,214,242,0.9)]" />
     </span>
   );
 }

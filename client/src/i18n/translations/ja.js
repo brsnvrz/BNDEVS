@@ -450,7 +450,7 @@ export default {
     liveRefs: 'ライブ実績（スマホプレビュー）',
     about: '会社概要',
     contact: 'お問い合わせ＆サポート',
-    themeNebula: 'テーマ: Royal Nebula（パープル / ピンク / ゴールド）',
+    themeNebula: 'テーマ: BNDEVS Neon（シアン / ブルー / バイオレット）',
     themeEmerald: 'テーマ: Cyber Emerald（エメラルド / シアン）',
     themeCrimson: 'テーマ: Crimson Gold（ルビー / ゴールド）',
     login: 'ログイン',

@@ -460,7 +460,7 @@ export default {
     liveRefs: 'Live References (Phone Preview)',
     about: 'About Us',
     contact: 'Contact & Support',
-    themeNebula: 'Theme: Royal Nebula (Purple / Pink / Gold)',
+    themeNebula: 'Theme: BNDEVS Neon (Cyan / Blue / Violet)',
     themeEmerald: 'Theme: Cyber Emerald (Emerald / Cyan)',
     themeCrimson: 'Theme: Crimson Gold (Ruby / Gold)',
     login: 'Sign In',

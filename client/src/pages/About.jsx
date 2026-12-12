@@ -53,11 +53,11 @@ export default function About() {
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-20 md:py-28">
           <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-600/18 blur-3xl animate-aurora-delayed" />
+          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3.5 py-1.5 text-xs font-semibold text-fuchsia-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('about.badge')}
               </span>

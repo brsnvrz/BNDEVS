@@ -456,7 +456,7 @@ export default {
     liveRefs: 'Живые проекты (Предпросмотр на телефоне)',
     about: 'О нас',
     contact: 'Контакты и поддержка',
-    themeNebula: 'Тема: Royal Nebula (Фиолетовый / Розовый / Золотой)',
+    themeNebula: 'Тема: BNDEVS Neon (Голубой / Синий / Фиолетовый)',
     themeEmerald: 'Тема: Cyber Emerald (Изумруд / Бирюза)',
     themeCrimson: 'Тема: Crimson Gold (Рубин / Золото)',
     login: 'Войти',

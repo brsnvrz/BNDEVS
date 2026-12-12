@@ -435,7 +435,7 @@ export default {
     liveRefs: '在线案例（手机预览）',
     about: '关于我们',
     contact: '联系与支持',
-    themeNebula: '主题：Royal Nebula（紫 / 粉 / 金）',
+    themeNebula: '主题：BNDEVS Neon（青 / 蓝 / 紫）',
     themeEmerald: '主题：Cyber Emerald（翠绿 / 青）',
     themeCrimson: '主题：Crimson Gold（绯红 / 金）',
     login: '登录',

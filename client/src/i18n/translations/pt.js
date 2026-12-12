@@ -456,7 +456,7 @@ export default {
     liveRefs: 'Referências ao vivo (Prévia mobile)',
     about: 'Sobre nós',
     contact: 'Contato e Suporte',
-    themeNebula: 'Tema: Royal Nebula (Roxo / Rosa / Ouro)',
+    themeNebula: 'Tema: BNDEVS Neon (Ciano / Azul / Violeta)',
     themeEmerald: 'Tema: Cyber Emerald (Esmeralda / Ciano)',
     themeCrimson: 'Tema: Crimson Gold (Rubi / Ouro)',
     login: 'Entrar',

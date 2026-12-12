@@ -37,7 +37,7 @@ export default function FloatingScrollTop() {
           exit={{ opacity: 0, scale: 0.5, y: 20 }}
           whileHover={{ scale: 1.12, y: -3 }}
           whileTap={{ scale: 0.94 }}
-          className="fixed bottom-4 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#090616]/90 text-white shadow-[0_8px_28px_rgba(168,85,247,0.45)] backdrop-blur-xl sm:right-5"
+          className="fixed bottom-4 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#060b1d]/90 text-white shadow-[0_8px_28px_rgba(14,214,242,0.4)] backdrop-blur-xl sm:right-5"
         >
           <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 46 46">
             <circle
@@ -62,7 +62,7 @@ export default function FloatingScrollTop() {
           </svg>
           <span className="relative flex flex-col items-center leading-none">
             <ArrowUp className="h-3.5 w-3.5" />
-            <span className="mt-0.5 font-mono text-[8px] text-fuchsia-300">{percent}%</span>
+            <span className="mt-0.5 font-mono text-[8px] text-cyan-300">{percent}%</span>
           </span>
         </motion.button>
       )}

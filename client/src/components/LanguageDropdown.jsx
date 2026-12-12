@@ -40,7 +40,7 @@ export default function LanguageDropdown({ align = 'right', compact = false }) {
           compact ? 'px-2 py-2 text-[11px]' : 'px-2.5 py-2 text-[11px]'
         }`}
       >
-        <Globe className="h-3.5 w-3.5 text-fuchsia-300" />
+        <Globe className="h-3.5 w-3.5 text-cyan-300" />
         <span className="font-mono tracking-wider">{langInfo.short}</span>
         <ChevronDown
           className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${
@@ -77,7 +77,7 @@ export default function LanguageDropdown({ align = 'right', compact = false }) {
                     }}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition ${
                       isActive
-                        ? 'bg-fuchsia-500/20 font-semibold text-white'
+                        ? 'bg-cyan-500/20 font-semibold text-white'
                         : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
                     }`}
                   >
@@ -87,7 +87,7 @@ export default function LanguageDropdown({ align = 'right', compact = false }) {
                       </span>
                       <span>{item.label}</span>
                     </span>
-                    {isActive && <Check className="h-3.5 w-3.5 text-fuchsia-300" />}
+                    {isActive && <Check className="h-3.5 w-3.5 text-cyan-300" />}
                   </button>
                 );
               })}

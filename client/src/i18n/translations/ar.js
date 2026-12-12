@@ -446,7 +446,7 @@ export default {
     liveRefs: 'أعمالنا المباشرة (معاينة الهاتف)',
     about: 'من نحن',
     contact: 'التواصل والدعم',
-    themeNebula: 'المظهر: Royal Nebula (بنفسجي / وردي / ذهبي)',
+    themeNebula: 'المظهر: BNDEVS Neon (سماوي / أزرق / بنفسجي)',
     themeEmerald: 'المظهر: Cyber Emerald (زمردي / فيروزي)',
     themeCrimson: 'المظهر: Crimson Gold (ياقوتي / ذهبي)',
     login: 'تسجيل الدخول',

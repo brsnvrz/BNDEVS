@@ -452,7 +452,7 @@ export default {
     liveRefs: 'Canlı Referanslar (Telefon Önizleme)',
     about: 'Hakkımızda',
     contact: 'İletişim & Destek',
-    themeNebula: 'Tema: Royal Nebula (Mor / Pembe / Altın)',
+    themeNebula: 'Tema: BNDEVS Neon (Camgöbeği / Mavi / Mor)',
     themeEmerald: 'Tema: Cyber Emerald (Zümrüt / Turkuaz)',
     themeCrimson: 'Tema: Crimson Gold (Yakut / Altın)',
     login: 'Giriş Yap',

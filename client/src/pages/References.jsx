@@ -103,11 +103,11 @@ export default function References() {
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
           <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-600/18 blur-3xl animate-aurora-delayed" />
+          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3.5 py-1.5 text-xs font-semibold text-fuchsia-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('references.badge')}
               </span>
@@ -139,7 +139,7 @@ export default function References() {
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-violet-500/35 via-fuchsia-500/25 to-sky-500/30 blur-2xl sm:-inset-6 sm:rounded-[64px]"
+                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-cyan-400/35 via-blue-500/25 to-violet-600/35 blur-2xl sm:-inset-6 sm:rounded-[64px]"
                 />
 
                 <div className="relative h-[560px] w-full rounded-[44px] border-[5px] border-slate-700 bg-slate-950 p-2 shadow-[0_30px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:h-[660px] sm:rounded-[52px] sm:border-[6px] sm:p-2.5">

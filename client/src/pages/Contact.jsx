@@ -72,7 +72,7 @@ export default function Contact() {
       <div className="relative overflow-hidden">
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
-          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-fuchsia-600/18 blur-3xl animate-aurora" />
+          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora" />
           <div className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-violet-600/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -165,7 +165,7 @@ export default function Contact() {
 
             {/* Right Form */}
             <Reveal delay={0.1} className="lg:col-span-7">
-              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-7 backdrop-blur-md sm:p-8">
+              <div className="aurora-border-card rounded-3xl p-7 backdrop-blur-md sm:p-8">
                 <div className="flex items-center gap-2 text-cyan-400">
                   <MessageSquare className="h-4 w-4" />
                   <span className="text-xs font-semibold uppercase tracking-wider">
@@ -198,7 +198,7 @@ export default function Contact() {
                       <button
                         type="button"
                         onClick={() => setSent(false)}
-                        className="mt-5 rounded-xl bg-cyan-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-400"
+                        className="theme-btn-primary mt-5 rounded-xl px-5 py-2.5 text-xs font-bold text-white transition"
                       >
                         {t('contact.sendNew')}
                       </button>
@@ -225,15 +225,15 @@ export default function Contact() {
                                 onClick={() => setTopicIdx(idx)}
                                 className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                                   active
-                                    ? 'text-slate-950'
-                                    : 'border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
+                                    ? 'text-white'
+                                    : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-400/40 hover:text-white'
                                 }`}
                               >
                                 {active && (
                                   <motion.span
                                     layoutId="contact-topic-pill"
                                     transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                                    className="absolute inset-0 rounded-xl bg-cyan-400"
+                                    className="theme-btn-primary absolute inset-0 rounded-xl"
                                   />
                                 )}
                                 <span className="relative z-10">{label}</span>
@@ -261,7 +261,7 @@ export default function Contact() {
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             placeholder={t('contact.fullNamePlaceholder')}
-                            className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
                           />
                         </div>
                         <div>
@@ -274,7 +274,7 @@ export default function Contact() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={t('contact.emailPlaceholder')}
-                            className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
                           />
                         </div>
                       </div>
@@ -290,7 +290,7 @@ export default function Contact() {
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           placeholder={t('contact.messagePlaceholder')}
-                          className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                          className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
                         />
                       </div>
 
@@ -298,7 +298,7 @@ export default function Contact() {
                         <button
                           type="submit"
                           disabled={sending}
-                          className="shimmer-btn relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-cyan-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400 disabled:opacity-60"
+                          className="shimmer-btn theme-btn-primary relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl py-3.5 text-sm font-bold text-white transition disabled:opacity-60"
                         >
                           <Send className="h-4 w-4" />
                           {sending ? t('contact.sending') : t('contact.sendBtn')}

@@ -457,7 +457,7 @@ export default {
     liveRefs: 'Live-Referenzen (Telefonvorschau)',
     about: 'Über uns',
     contact: 'Kontakt & Support',
-    themeNebula: 'Theme: Royal Nebula (Violett / Pink / Gold)',
+    themeNebula: 'Theme: BNDEVS Neon (Cyan / Blau / Violett)',
     themeEmerald: 'Theme: Cyber Emerald (Smaragd / Cyan)',
     themeCrimson: 'Theme: Crimson Gold (Rubin / Gold)',
     login: 'Anmelden',

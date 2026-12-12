@@ -83,7 +83,7 @@ export default function Footer() {
               to="/iletisim"
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
             >
-              <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" />
+              <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
               {t('footer.goToContact')}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>

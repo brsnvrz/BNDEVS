@@ -457,7 +457,7 @@ export default {
     liveRefs: 'Референце уживо (Преглед на телефону)',
     about: 'О нама',
     contact: 'Контакт и подршка',
-    themeNebula: 'Тема: Royal Nebula (Љубичаста / Розе / Златна)',
+    themeNebula: 'Тема: BNDEVS Neon (Цијан / Плава / Љубичаста)',
     themeEmerald: 'Тема: Cyber Emerald (Смарагдна / Тиркизна)',
     themeCrimson: 'Тема: Crimson Gold (Рубин / Златна)',
     login: 'Пријава',
