@@ -64,7 +64,7 @@ export default function DownloadModal({ product, onClose }) {
       <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#7e54f1]">
               {product.name}
             </p>
             <h3 className="text-lg font-bold text-white">{t('downloadModal.title')}</h3>
@@ -98,7 +98,7 @@ export default function DownloadModal({ product, onClose }) {
                     {t('downloadModal.licenseKeyLabel')}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <code className="font-mono text-sm font-semibold text-cyan-300">
+                    <code className="font-mono text-sm font-semibold text-[#60a5fa]">
                       {result.licenseKey}
                     </code>
                     <button
@@ -123,15 +123,15 @@ export default function DownloadModal({ product, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+                className="w-full rounded-xl theme-btn-primary py-2.5 text-sm font-semibold text-white transition"
               >
                 {t('downloadModal.ok')}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3.5 text-xs text-slate-200">
-                <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#2e60e0]/35 bg-[#2e60e0]/15 p-3.5 text-xs text-slate-200">
+                <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-[#7e54f1]" />
                 <div>
                   <p className="leading-relaxed">
                     {t('downloadModal.infoLead')}
@@ -139,7 +139,7 @@ export default function DownloadModal({ product, onClose }) {
                     {t('downloadModal.infoTail')}
                   </p>
                   {product.installer_size && (
-                    <p className="mt-2 font-mono text-[11px] text-cyan-300/80">
+                    <p className="mt-2 font-mono text-[11px] text-[#60a5fa]/80">
                       {t('downloadModal.installerSize', {
                         size: formatBytes(product.installer_size),
                         version: product.version,
@@ -168,7 +168,7 @@ export default function DownloadModal({ product, onClose }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t('downloadModal.emailPlaceholder')}
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
               </div>
@@ -186,7 +186,7 @@ export default function DownloadModal({ product, onClose }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('downloadModal.passwordPlaceholder')}
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                   <button
                     type="button"
@@ -201,13 +201,13 @@ export default function DownloadModal({ product, onClose }) {
 
               {loading && downloadProgress > 0 && (
                 <div>
-                  <div className="mb-1 flex justify-between text-xs text-cyan-300">
+                  <div className="mb-1 flex justify-between text-xs text-[#60a5fa]">
                     <span>{t('downloadModal.downloading')}</span>
                     <span className="font-mono">{downloadProgress}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                     <div
-                      className="h-full bg-cyan-400 transition-all"
+                      className="h-full bg-[#7e54f1] transition-all"
                       style={{ width: `${downloadProgress}%` }}
                     />
                   </div>
@@ -217,7 +217,7 @@ export default function DownloadModal({ product, onClose }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="theme-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
                 {loading

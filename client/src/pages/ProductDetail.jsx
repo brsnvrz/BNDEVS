@@ -68,7 +68,7 @@ export default function ProductDetail() {
         <p className="mt-2 text-sm text-slate-400">{error || t('productDetail.notFoundDesc')}</p>
         <Link
           to="/urunler"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl theme-btn-primary px-5 py-2.5 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" /> {t('productDetail.backToProducts')}
         </Link>
@@ -83,7 +83,7 @@ export default function ProductDetail() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <Link
           to="/urunler"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-cyan-400"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-[#7e54f1]"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {t('productDetail.allProducts')}
         </Link>
@@ -95,7 +95,7 @@ export default function ProductDetail() {
               {product.category}
             </span>
             {product.badge && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300 ring-1 ring-inset ring-cyan-500/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#734ae5]/15 px-3 py-1 text-xs font-semibold text-[#60a5fa] ring-1 ring-inset ring-[#2e60e0]/40">
                 <Sparkles className="h-3 w-3" /> {product.badge}
               </span>
             )}
@@ -115,7 +115,7 @@ export default function ProductDetail() {
 
           <div className="mt-6 flex flex-wrap gap-6 border-t border-slate-800/80 pt-5 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <Cpu className="h-4 w-4 text-cyan-400" />
+              <Cpu className="h-4 w-4 text-[#7e54f1]" />
               {t('productDetail.platform')}:{' '}
               <strong className="text-slate-200">{product.platform}</strong>
             </span>
@@ -136,7 +136,7 @@ export default function ProductDetail() {
                   key={idx}
                   className="flex items-start gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4"
                 >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#7e54f1]" />
                   <span className="text-sm text-slate-200">{feat}</span>
                 </div>
               ))}
@@ -147,10 +147,10 @@ export default function ProductDetail() {
         {/* Single Download Section */}
         {product.has_licensing && (
           <section id="indir" className="mt-14">
-            <div className="overflow-hidden rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/30 p-5 sm:p-8 md:p-10">
+            <div className="overflow-hidden rounded-3xl border border-[#734ae5]/35 bg-gradient-to-r from-slate-900 via-slate-900 to-[#734ae5]/20 p-5 sm:p-8 md:p-10">
               <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
                 <div className="max-w-xl">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#734ae5]/15 px-3 py-1 text-xs font-semibold text-[#60a5fa]">
                     <HardDrive className="h-3.5 w-3.5" />
                     {t('productDetail.officialInstaller')}
                   </span>
@@ -191,7 +191,7 @@ export default function ProductDetail() {
                         <button
                           type="button"
                           onClick={handleDownloadClick}
-                          className="shimmer-btn relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-cyan-500 px-7 py-4 text-base font-bold text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:bg-cyan-400"
+                          className="shimmer-btn relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl theme-btn-primary px-7 py-4 text-base font-bold text-white transition"
                         >
                           {user ? <Download className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                           {user ? t('productDetail.downloadNow') : t('productDetail.authToDownload')}

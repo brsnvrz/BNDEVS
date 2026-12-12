@@ -136,7 +136,7 @@ export default function ReferencesTab() {
         className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
       >
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-cyan-400" />
+          <Globe className="h-4 w-4 text-[#7e54f1]" />
           <h2 className="text-base font-bold text-white">Yeni Referans Site Ekle</h2>
         </div>
         <p className="mt-1 text-xs text-slate-400">
@@ -153,7 +153,7 @@ export default function ReferencesTab() {
               value={quickUrl}
               onChange={(e) => setQuickUrl(e.target.value)}
               placeholder="Site Linki (ör: ornek-firma.vercel.app)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
             />
           </div>
           <div className="md:col-span-4">
@@ -162,14 +162,14 @@ export default function ReferencesTab() {
               value={quickName}
               onChange={(e) => setQuickName(e.target.value)}
               placeholder="Site Adı (opsiyonel, linkten otomatik çıkar)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
             />
           </div>
           <div className="md:col-span-3">
             <button
               type="submit"
               disabled={adding}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2e60e0] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#734ae5] disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
               {adding ? 'Ekleniyor...' : 'Siteyi Ekle'}
@@ -221,7 +221,7 @@ export default function ReferencesTab() {
                       href={ref.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-cyan-400 hover:underline"
+                      className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-[#7e54f1] hover:underline"
                     >
                       {ref.url}
                       <ExternalLink className="h-3 w-3" />
@@ -282,7 +282,7 @@ export default function ReferencesTab() {
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export default function ReferencesTab() {
                   required
                   value={editForm.url}
                   onChange={(e) => setEditForm((f) => ({ ...f, url: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -303,7 +303,7 @@ export default function ReferencesTab() {
                   type="text"
                   value={editForm.badge}
                   onChange={(e) => setEditForm((f) => ({ ...f, badge: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -313,7 +313,7 @@ export default function ReferencesTab() {
                   type="number"
                   value={editForm.sort_order}
                   onChange={(e) => setEditForm((f) => ({ ...f, sort_order: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -323,7 +323,7 @@ export default function ReferencesTab() {
                   rows={3}
                   value={editForm.description}
                   onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -335,7 +335,7 @@ export default function ReferencesTab() {
                   rows={4}
                   value={editForm.highlightsText}
                   onChange={(e) => setEditForm((f) => ({ ...f, highlightsText: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -363,7 +363,7 @@ export default function ReferencesTab() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-cyan-500 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                className="rounded-xl bg-[#2e60e0] px-5 py-2 text-xs font-semibold text-white hover:bg-[#734ae5] disabled:opacity-60"
               >
                 {saving ? 'Kaydediliyor...' : 'Kaydet'}
               </button>

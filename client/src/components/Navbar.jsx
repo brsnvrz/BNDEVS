@@ -44,7 +44,7 @@ export default function Navbar() {
             whileHover={{ rotate: -8, scale: 1.12 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 360, damping: 16 }}
-            className="drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]"
+            className="drop-shadow-[0_0_12px_rgba(115,74,229,0.4)]"
           >
             <BrandLogo className="h-9 w-auto" />
           </motion.div>
@@ -109,7 +109,7 @@ export default function Navbar() {
           {user?.isAdmin && (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500 hover:text-slate-950"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7e54f1]/45 bg-[#734ae5]/15 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-[#734ae5] hover:text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               {t('nav.admin')}
@@ -119,7 +119,7 @@ export default function Navbar() {
           {user ? (
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-medium text-slate-200">
-                <User className="h-3.5 w-3.5 text-cyan-400" />
+                <User className="h-3.5 w-3.5 text-[#7e54f1]" />
                 <span className="max-w-[130px] truncate">{user.email}</span>
               </span>
               <button
@@ -184,7 +184,7 @@ export default function Navbar() {
                   end={item.end}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `text-sm font-medium ${isActive ? 'text-cyan-300' : 'text-slate-300 hover:text-white'}`
+                    `text-sm font-medium ${isActive ? 'text-[#60a5fa]' : 'text-slate-300 hover:text-white'}`
                   }
                 >
                   {item.label}
@@ -194,7 +194,7 @@ export default function Navbar() {
               <div className="mt-2 flex flex-wrap gap-2 border-t border-white/10 pt-3">
                 {user ? (
                   <>
-                    <span className="w-full truncate text-xs text-cyan-300">{user.email}</span>
+                    <span className="w-full truncate text-xs text-[#60a5fa]">{user.email}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -234,7 +234,7 @@ export default function Navbar() {
                   <Link
                     to="/admin"
                     onClick={() => setOpen(false)}
-                    className="w-full rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-2 text-center text-xs font-semibold text-cyan-200"
+                    className="w-full rounded-lg border border-[#7e54f1]/45 bg-[#734ae5]/15 px-3 py-2 text-center text-xs font-semibold text-blue-200"
                   >
                     {t('nav.adminPanel')}
                   </Link>

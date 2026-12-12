@@ -189,7 +189,7 @@ export default function AuthModal() {
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 modalMode === 'login'
-                  ? 'bg-cyan-500 text-slate-950'
+                  ? 'theme-btn-primary text-white'
                   : 'text-slate-400 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -204,7 +204,7 @@ export default function AuthModal() {
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 modalMode === 'register'
-                  ? 'bg-cyan-500 text-slate-950'
+                  ? 'theme-btn-primary text-white'
                   : 'text-slate-400 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -236,7 +236,7 @@ export default function AuthModal() {
               <div>
                 <p>{info}</p>
                 {devCode && (
-                  <p className="mt-1 font-mono text-cyan-300">
+                  <p className="mt-1 font-mono text-[#60a5fa]">
                     {t('authModal.devCodeLabel')} <strong>{devCode}</strong>
                   </p>
                 )}
@@ -255,7 +255,7 @@ export default function AuthModal() {
                 className="space-y-4"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#734ae5]/15 text-[#7e54f1]">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
                   <div>
@@ -279,7 +279,7 @@ export default function AuthModal() {
                       value={adminCode}
                       onChange={(e) => setAdminCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="123456"
-                      className="w-full rounded-xl border border-cyan-500/40 bg-slate-950 py-3 pl-10 pr-4 font-mono text-base tracking-[0.4em] text-cyan-300 placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-xl border border-[#7e54f1]/45 bg-slate-950 py-3 pl-10 pr-4 font-mono text-base tracking-[0.4em] text-[#60a5fa] placeholder-slate-600 focus:border-[#7e54f1] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -287,7 +287,7 @@ export default function AuthModal() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60"
+                  className="w-full rounded-xl theme-btn-primary py-2.5 text-sm font-bold text-white transition disabled:opacity-60"
                 >
                   {submitting ? t('authModal.admin2faVerifying') : t('authModal.admin2faSubmit')}
                 </button>
@@ -330,7 +330,7 @@ export default function AuthModal() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('authModal.emailPlaceholder')}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export default function AuthModal() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -363,7 +363,7 @@ export default function AuthModal() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60"
+                  className="w-full rounded-xl theme-btn-primary py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
                 >
                   {submitting ? t('authModal.checking') : t('authModal.login')}
                 </button>
@@ -373,7 +373,7 @@ export default function AuthModal() {
                   <button
                     type="button"
                     onClick={() => setModalMode('register')}
-                    className="font-semibold text-cyan-400 hover:text-cyan-300"
+                    className="font-semibold text-[#7e54f1] hover:text-[#60a5fa]"
                   >
                     {t('authModal.registerAction')}
                   </button>
@@ -404,7 +404,7 @@ export default function AuthModal() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={t('authModal.fullNamePlaceholder')}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -422,14 +422,14 @@ export default function AuthModal() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={t('authModal.emailPlaceholder')}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleSendCode}
                       disabled={sendingCode}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-50"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#7e54f1]/45 bg-[#734ae5]/15 px-3.5 py-2.5 text-xs font-semibold text-[#60a5fa] transition hover:bg-[#734ae5] hover:text-white disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" />
                       {sendingCode
@@ -455,7 +455,7 @@ export default function AuthModal() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-9 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-9 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -481,7 +481,7 @@ export default function AuthModal() {
                         value={passwordConfirm}
                         onChange={(e) => setPasswordConfirm(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -505,7 +505,7 @@ export default function AuthModal() {
                           ? t('authModal.codePlaceholderSent')
                           : t('authModal.codePlaceholderIdle')
                       }
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 font-mono text-sm tracking-[0.28em] text-cyan-300 placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 font-mono text-sm tracking-[0.28em] text-[#60a5fa] placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -513,7 +513,7 @@ export default function AuthModal() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60"
+                  className="w-full rounded-xl theme-btn-primary py-2.5 text-sm font-bold text-white transition disabled:opacity-60"
                 >
                   {submitting ? t('authModal.registering') : t('authModal.verifyAndRegister')}
                 </button>
@@ -523,7 +523,7 @@ export default function AuthModal() {
                   <button
                     type="button"
                     onClick={() => setModalMode('login')}
-                    className="font-semibold text-cyan-400 hover:text-cyan-300"
+                    className="font-semibold text-[#7e54f1] hover:text-[#60a5fa]"
                   >
                     {t('authModal.loginAction')}
                   </button>

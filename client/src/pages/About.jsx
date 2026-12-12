@@ -53,11 +53,11 @@ export default function About() {
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-20 md:py-28">
           <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora-delayed" />
+          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#734ae5]/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#7e54f1]/40 bg-[#734ae5]/15 px-3.5 py-1.5 text-xs font-semibold text-blue-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('about.badge')}
               </span>
@@ -87,7 +87,7 @@ export default function About() {
                         <span className="text-xs font-medium text-slate-400">
                           {statLabels[idx]}
                         </span>
-                        <Icon className="h-4 w-4 text-cyan-400" />
+                        <Icon className="h-4 w-4 text-[#7e54f1]" />
                       </div>
                       <p className="mt-3 font-mono text-2xl font-extrabold text-white">
                         <AnimatedCounter target={stat.value} suffix={stat.suffix} />
@@ -103,7 +103,7 @@ export default function About() {
         {/* Interactive Architecture Tabs */}
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#7e54f1]">
               {t('about.techEyebrow')}
             </p>
             <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
@@ -124,7 +124,7 @@ export default function About() {
                     onClick={() => setActiveTab(item.id)}
                     className={`relative flex items-center gap-3.5 rounded-2xl border p-4 text-left transition ${
                       active
-                        ? 'border-cyan-500/50 bg-slate-900/90 text-white'
+                        ? 'border-[#7e54f1]/50 bg-slate-900/90 text-white'
                         : 'border-slate-800/70 bg-slate-900/40 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                     }`}
                   >
@@ -137,7 +137,7 @@ export default function About() {
                     )}
                     <div
                       className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                        active ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-cyan-400'
+                        active ? 'theme-btn-primary text-white' : 'bg-slate-800 text-[#7e54f1]'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -165,7 +165,7 @@ export default function About() {
                       className="flex h-full flex-col justify-between"
                     >
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#734ae5]/15 px-3 py-1 text-xs font-semibold text-[#60a5fa]">
                           <CurrentIcon className="h-3.5 w-3.5" />
                           {currentPillar.badge}
                         </span>
@@ -185,7 +185,7 @@ export default function About() {
                               transition={{ delay: i * 0.08 }}
                               className="flex items-center gap-2.5 text-sm text-slate-200"
                             >
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" />
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7e54f1]" />
                               <span>{b}</span>
                             </motion.li>
                           ))}
@@ -195,7 +195,7 @@ export default function About() {
                       <div className="mt-8 border-t border-slate-800 pt-5">
                         <Link
                           to="/urunler"
-                          className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400 hover:text-cyan-300"
+                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#7e54f1] hover:text-[#60a5fa]"
                         >
                           {t('about.inspectUsingArch')}
                           <ArrowRight className="h-4 w-4" />
@@ -213,7 +213,7 @@ export default function About() {
         <section className="border-t border-slate-800/70 bg-slate-900/30 py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#7e54f1]">
                 {t('about.journeyEyebrow')}
               </p>
               <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
@@ -225,7 +225,7 @@ export default function About() {
               {timeline.map((step, idx) => (
                 <Reveal key={step.phase} delay={idx * 0.12}>
                   <TiltSpotlightCard className="h-full rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 font-mono text-sm font-extrabold text-slate-950">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2e60e0] to-[#734ae5] font-mono text-sm font-extrabold text-white">
                       {step.phase}
                     </span>
                     <h3 className="mt-4 text-lg font-bold text-white">{step.title}</h3>
@@ -237,7 +237,7 @@ export default function About() {
 
             {/* Bottom CTA */}
             <Reveal delay={0.15} className="mt-14">
-              <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/40 p-8 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#734ae5]/35 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/40 p-8 sm:flex-row sm:items-center">
                 <div>
                   <h3 className="text-xl font-bold text-white">{t('about.ctaTitle')}</h3>
                   <p className="mt-1 text-sm text-slate-300">{t('about.ctaDesc')}</p>
@@ -245,7 +245,7 @@ export default function About() {
                 <MagneticWrap>
                   <Link
                     to="/iletisim"
-                    className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400"
+                    className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl theme-btn-primary px-6 py-3.5 text-sm font-bold text-white transition"
                   >
                     <Rocket className="h-4 w-4" />
                     {t('about.ctaBtn')}

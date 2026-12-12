@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --bg-base: #040714;
-  --a1: 14, 214, 242;   /* logo neon cyan */
-  --a2: 42, 146, 234;   /* logo electric blue */
-  --a3: 115, 74, 229;   /* logo electric violet */
-  --a4: 129, 140, 248;  /* logo royal indigo highlight */
-  --grad-text: linear-gradient(90deg, #1febf8, #2a92ea, #6366f1, #8b5cf6, #1febf8);
-  --grad-btn: linear-gradient(135deg, #06b6d4 0%, #2563eb 52%, #7c3aed 100%);
+  --bg-base: #050714;
+  --a1: 46, 96, 224;    /* logo royal blue (#2e60e0) */
+  --a2: 115, 74, 229;   /* exact logo purple (#734ae5) */
+  --a3: 35, 173, 238;   /* logo electric blue (#23adee) */
+  --a4: 126, 84, 241;   /* bright logo purple (#7e54f1) */
+  --grad-text: linear-gradient(90deg, #39c0f1, #4f7dee, #7e54f1, #6052e1, #39c0f1);
+  --grad-btn: linear-gradient(135deg, #23adee 0%, #2e60e0 48%, #734ae5 100%);
 }
 
 @layer base {

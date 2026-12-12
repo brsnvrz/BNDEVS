@@ -3,8 +3,8 @@ import React, { useEffect, useRef } from 'react';
 function readThemePalette() {
   const styles = getComputedStyle(document.documentElement);
   return [
-    styles.getPropertyValue('--a1').trim() || '14, 214, 242',
-    styles.getPropertyValue('--a2').trim() || '42, 146, 234',
+    styles.getPropertyValue('--a1').trim() || '46, 96, 224',
+    styles.getPropertyValue('--a2').trim() || '115, 74, 229',
     styles.getPropertyValue('--a3').trim() || '115, 74, 229',
   ];
 }

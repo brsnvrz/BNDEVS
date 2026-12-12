@@ -57,10 +57,10 @@ export default function AdminPage() {
       <div className="flex min-h-screen items-center justify-center bg-slate-950 bg-grid-pattern px-4">
         <div className="w-full max-w-sm rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center shadow-2xl backdrop-blur-xl">
           <div className="mx-auto flex items-center justify-center">
-            <BrandLogo className="h-12 w-auto drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]" />
+            <BrandLogo className="h-12 w-auto drop-shadow-[0_0_16px_rgba(115,74,229,0.45)]" />
           </div>
           <h1 className="mt-4 text-lg font-extrabold text-white">
-            BN<span className="text-cyan-400">DEVS</span> Yönetim Paneli
+            BN<span className="text-[#7e54f1]">DEVS</span> Yönetim Paneli
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             Admin paneline erişmek için normal <strong>Giriş Yap</strong> ekranından yönetici
@@ -71,14 +71,14 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleOpenUnifiedLogin}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl theme-btn-primary py-2.5 text-sm font-bold text-white transition"
           >
             <LogIn className="h-4 w-4" />
             Giriş Yap Ekranını Aç
           </button>
 
           <div className="mt-5 border-t border-slate-800 pt-4">
-            <Link to="/" className="text-xs text-slate-400 hover:text-cyan-400">
+            <Link to="/" className="text-xs text-slate-400 hover:text-[#7e54f1]">
               ← Ana Sayfaya Dön
             </Link>
           </div>
@@ -99,10 +99,10 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
+            <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(115,74,229,0.35)]" />
             <div>
               <span className="text-sm font-extrabold tracking-tight text-white">
-                BN<span className="text-cyan-400">DEVS</span> Admin Paneli
+                BN<span className="text-[#7e54f1]">DEVS</span> Admin Paneli
               </span>
               <span className="block text-[11px] text-slate-400">
                 Ürün, Setup & Lisans Kontrol Merkezi
@@ -142,7 +142,7 @@ export default function AdminPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition ${
                     active
-                      ? 'border-cyan-400 text-cyan-300'
+                      ? 'border-[#7e54f1] text-[#60a5fa]'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >

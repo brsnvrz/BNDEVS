@@ -36,7 +36,7 @@ export default function IntroSplash() {
             initial={{ scale: 0.4, opacity: 0.8 }}
             animate={{ scale: 2.6, opacity: 0 }}
             transition={{ duration: 1.05, ease: 'easeOut' }}
-            className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-cyan-400/60 shadow-[0_0_60px_rgba(14,214,242,0.65)]"
+            className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-[#7e54f1]/60 shadow-[0_0_60px_rgba(115,74,229,0.65)]"
           />
 
           <motion.div
@@ -45,8 +45,8 @@ export default function IntroSplash() {
             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
             className="relative"
           >
-            <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-cyan-400/35 via-blue-500/35 to-violet-600/40 blur-2xl" />
-            <BrandLogo className="relative h-20 w-auto drop-shadow-[0_0_24px_rgba(56,189,248,0.5)]" />
+            <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-[#23adee]/35 via-[#2e60e0]/35 to-[#734ae5]/45 blur-2xl" />
+            <BrandLogo className="relative h-20 w-auto drop-shadow-[0_0_24px_rgba(115,74,229,0.5)]" />
           </motion.div>
 
           <motion.div
@@ -62,7 +62,7 @@ export default function IntroSplash() {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 0.32, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-2.5 h-[2px] w-32 origin-left rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500"
+              className="mx-auto mt-2.5 h-[2px] w-32 origin-left rounded-full bg-gradient-to-r from-[#23adee] via-[#2e60e0] to-[#734ae5]"
             />
           </motion.div>
         </motion.div>

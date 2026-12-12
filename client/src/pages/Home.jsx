@@ -137,7 +137,7 @@ export default function Home() {
                       to="/referanslar"
                       className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-white/10 sm:w-auto"
                     >
-                      <Smartphone className="h-4 w-4 text-cyan-300" />
+                      <Smartphone className="h-4 w-4 text-[#60a5fa]" />
                       {t('home.liveRefs')}
                     </Link>
                   </MagneticWrap>
@@ -196,7 +196,7 @@ export default function Home() {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                     </div>
                     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
-                      <Terminal className="h-3.5 w-3.5 text-cyan-400" />
+                      <Terminal className="h-3.5 w-3.5 text-[#7e54f1]" />
                       bndevs-runtime.sys
                     </span>
                   </div>
@@ -210,7 +210,7 @@ export default function Home() {
                         transition={{ duration: 0.3 }}
                         className={
                           i === 0
-                            ? 'text-cyan-300'
+                            ? 'text-[#60a5fa]'
                             : 'flex items-start gap-2 text-slate-200'
                         }
                       >
@@ -292,7 +292,7 @@ export default function Home() {
         {/* RICH ASYMMETRIC BENTO GRID: WHY BNDEVS */}
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-cyan-400">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#7e54f1]">
               <ScrambleText text={t('home.ecoLabel')} />
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -307,7 +307,7 @@ export default function Home() {
               <TiltSpotlightCard className="flex h-full flex-col justify-between rounded-3xl p-7">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-slate-200">
-                    <Layers className="h-3.5 w-3.5 text-cyan-400" />
+                    <Layers className="h-3.5 w-3.5 text-[#7e54f1]" />
                     {t('home.coreArch')}
                   </span>
                   <h3 className="mt-4 text-xl font-bold text-white">
@@ -335,7 +335,7 @@ export default function Home() {
                 <TiltSpotlightCard className="rounded-3xl p-7">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold text-white">{t('home.stepsTitle')}</h3>
-                    <span className="text-[11px] font-semibold text-cyan-300">
+                    <span className="text-[11px] font-semibold text-[#60a5fa]">
                       {t('home.autoSetup')}
                     </span>
                   </div>
@@ -440,7 +440,7 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-cyan-400">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#7e54f1]">
                 {t('home.showcaseEyebrow')}
               </p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -449,7 +449,7 @@ export default function Home() {
             </div>
             <Link
               to="/urunler"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#60a5fa] hover:text-white"
             >
               {t('home.seeAllCatalog')} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -495,14 +495,14 @@ export default function Home() {
             <Reveal>
               <TiltSpotlightCard className="h-full rounded-3xl p-8">
                 <div className="inline-flex items-center gap-2 rounded-lg bg-white/[0.07] px-3 py-1 text-xs font-medium text-slate-200">
-                  <Cpu className="h-3.5 w-3.5 text-cyan-400" />
+                  <Cpu className="h-3.5 w-3.5 text-[#7e54f1]" />
                   {t('home.aboutBadge')}
                 </div>
                 <h2 className="mt-4 text-2xl font-bold text-white">{t('home.aboutTitle')}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-400">{t('home.aboutDesc')}</p>
                 <Link
                   to="/hakkimizda"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 transition hover:gap-3 hover:text-white"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#60a5fa] transition hover:gap-3 hover:text-white"
                 >
                   {t('home.aboutCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -521,7 +521,7 @@ export default function Home() {
                 </p>
                 <Link
                   to="/iletisim"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 transition hover:gap-3 hover:text-white"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#60a5fa] transition hover:gap-3 hover:text-white"
                 >
                   {t('home.contactCta')} <ArrowRight className="h-4 w-4" />
                 </Link>

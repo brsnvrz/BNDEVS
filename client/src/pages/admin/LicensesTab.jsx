@@ -157,7 +157,7 @@ export default function LicensesTab() {
   }
 
   const statCards = [
-    { label: 'Toplam Lisans', value: stats.total, icon: KeyRound, tone: 'text-cyan-400 bg-cyan-500/10' },
+    { label: 'Toplam Lisans', value: stats.total, icon: KeyRound, tone: 'text-[#7e54f1] bg-[#2e60e0]/15' },
     { label: 'Aktif', value: stats.active, icon: ShieldCheck, tone: 'text-emerald-400 bg-emerald-500/10' },
     { label: 'Kapatılan (Kill Switch)', value: stats.revoked, icon: ShieldOff, tone: 'text-rose-400 bg-rose-500/10' },
     { label: 'Süresi Dolan', value: stats.expired, icon: Clock, tone: 'text-amber-400 bg-amber-500/10' },
@@ -196,14 +196,14 @@ export default function LicensesTab() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="E-posta, lisans anahtarı veya makine ID ara..."
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
             />
           </div>
 
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-[#7e54f1] focus:outline-none"
           >
             <option value="">Tüm Paketler</option>
             <option value="trial30">30 Gün Deneme</option>
@@ -214,7 +214,7 @@ export default function LicensesTab() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-[#7e54f1] focus:outline-none"
           >
             <option value="">Tüm Durumlar</option>
             <option value="active">Aktif</option>
@@ -235,7 +235,7 @@ export default function LicensesTab() {
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2e60e0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#734ae5]"
           >
             <Plus className="h-4 w-4" />
             Manuel Lisans Ekle
@@ -286,7 +286,7 @@ export default function LicensesTab() {
                     <tr key={lic.id} className="transition hover:bg-slate-800/30">
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-1.5">
-                          <code className="font-mono text-xs font-semibold text-cyan-300">
+                          <code className="font-mono text-xs font-semibold text-[#60a5fa]">
                             {lic.license_key}
                           </code>
                           <button
@@ -310,7 +310,7 @@ export default function LicensesTab() {
                           disabled={isBusy}
                           onChange={(e) => handlePlanChange(lic, e.target.value)}
                           title="Planı değiştirdiğinizde lisans anahtarı ve süresi otomatik güncellenir"
-                          className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-cyan-300 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+                          className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-[#60a5fa] focus:border-[#7e54f1] focus:outline-none disabled:opacity-50"
                         >
                           <option value="trial30">30 Gün Deneme (BN-30D)</option>
                           <option value="trial60">60 Gün Deneme (BN-60D)</option>
@@ -411,7 +411,7 @@ export default function LicensesTab() {
               </button>
             </div>
             <p className="mt-2 text-xs text-slate-300">
-              <code className="font-mono text-cyan-300">{revokeTarget.license_key}</code> (
+              <code className="font-mono text-[#60a5fa]">{revokeTarget.license_key}</code> (
               {revokeTarget.email}) lisansı için veritabanında{' '}
               <code className="text-rose-300">is_active = FALSE</code> ayarlanacak ve masaüstü
               uygulama anında kullanıma kapatılacaktır.
@@ -482,7 +482,7 @@ export default function LicensesTab() {
                   value={newLic.email}
                   onChange={(e) => setNewLic((s) => ({ ...s, email: e.target.value }))}
                   placeholder="kullanici@firma.com"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -497,7 +497,7 @@ export default function LicensesTab() {
                   value={newLic.password}
                   onChange={(e) => setNewLic((s) => ({ ...s, password: e.target.value }))}
                   placeholder="En az 6 karakter"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -506,7 +506,7 @@ export default function LicensesTab() {
                 <select
                   value={newLic.plan}
                   onChange={(e) => setNewLic((s) => ({ ...s, plan: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 >
                   <option value="trial30">30 Gün Deneme (trial30)</option>
                   <option value="trial60">60 Gün Deneme (trial60)</option>
@@ -526,7 +526,7 @@ export default function LicensesTab() {
               <button
                 type="submit"
                 disabled={creating}
-                className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                className="rounded-xl bg-[#2e60e0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#734ae5] disabled:opacity-60"
               >
                 {creating ? 'Oluşturuluyor...' : 'Lisansı Oluştur'}
               </button>

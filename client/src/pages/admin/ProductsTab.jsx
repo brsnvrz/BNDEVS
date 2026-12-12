@@ -136,7 +136,7 @@ export default function ProductsTab() {
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2e60e0] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#734ae5]"
         >
           <Plus className="h-4 w-4" /> Yeni Ürün Ekle
         </button>
@@ -174,7 +174,7 @@ export default function ProductsTab() {
                           {p.is_active ? 'Yayında' : 'Taslak'}
                         </span>
                         {p.is_featured && (
-                          <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
+                          <span className="rounded-full bg-[#734ae5]/15 px-2 py-0.5 text-[10px] font-semibold text-[#60a5fa]">
                             Öne Çıkan
                           </span>
                         )}
@@ -187,7 +187,7 @@ export default function ProductsTab() {
                     <Link
                       to={`/urunler/${p.slug}`}
                       target="_blank"
-                      className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-cyan-500/40 hover:text-cyan-300"
+                      className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-[#7e54f1]/45 hover:text-[#60a5fa]"
                       title="Ürün sayfasını aç"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -262,7 +262,7 @@ export default function ProductsTab() {
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="Örn: Şantiye Uygulaması"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -275,7 +275,7 @@ export default function ProductsTab() {
                   value={form.slug}
                   onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
                   placeholder="santiye-uygulamasi (boş bırakılırsa otomatik)"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export default function ProductsTab() {
                   value={form.tagline}
                   onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
                   placeholder="Tek cümlelik ürün açıklaması"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -296,7 +296,7 @@ export default function ProductsTab() {
                   rows={3}
                   value={form.description}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -309,7 +309,7 @@ export default function ProductsTab() {
                   value={form.featuresText}
                   onChange={(e) => setForm((f) => ({ ...f, featuresText: e.target.value }))}
                   placeholder={'Günlük saha raporları\nHakediş ve maliyet takibi\nOtomatik lisanslama'}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -319,7 +319,7 @@ export default function ProductsTab() {
                   type="text"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -329,7 +329,7 @@ export default function ProductsTab() {
                   type="text"
                   value={form.platform}
                   onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -339,7 +339,7 @@ export default function ProductsTab() {
                   type="text"
                   value={form.version}
                   onChange={(e) => setForm((f) => ({ ...f, version: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -350,7 +350,7 @@ export default function ProductsTab() {
                   value={form.badge}
                   onChange={(e) => setForm((f) => ({ ...f, badge: e.target.value }))}
                   placeholder="Örn: Yeni, Popüler, Amiral Gemisi"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export default function ProductsTab() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-cyan-500 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                className="rounded-xl bg-[#2e60e0] px-5 py-2 text-xs font-semibold text-white hover:bg-[#734ae5] disabled:opacity-60"
               >
                 {saving ? 'Kaydediliyor...' : 'Kaydet'}
               </button>

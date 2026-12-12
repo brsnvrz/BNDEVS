@@ -28,7 +28,7 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
+              <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(115,74,229,0.35)]" />
               <span className="text-lg font-extrabold tracking-tight text-white" dir="ltr">
                 BN<span className="animate-gradient-text">DEVS</span>
               </span>
@@ -83,7 +83,7 @@ export default function Footer() {
               to="/iletisim"
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
             >
-              <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
+              <Sparkles className="h-3.5 w-3.5 text-[#7e54f1]" />
               {t('footer.goToContact')}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>

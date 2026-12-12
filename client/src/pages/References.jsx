@@ -103,11 +103,11 @@ export default function References() {
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
           <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora-delayed" />
+          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#734ae5]/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#7e54f1]/40 bg-[#734ae5]/15 px-3.5 py-1.5 text-xs font-semibold text-blue-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('references.badge')}
               </span>
@@ -139,7 +139,7 @@ export default function References() {
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-cyan-400/35 via-blue-500/25 to-violet-600/35 blur-2xl sm:-inset-6 sm:rounded-[64px]"
+                  className="pointer-events-none absolute -inset-3 rounded-[56px] bg-gradient-to-tr from-[#23adee]/30 via-[#2e60e0]/30 to-[#734ae5]/40 blur-2xl sm:-inset-6 sm:rounded-[64px]"
                 />
 
                 <div className="relative h-[560px] w-full rounded-[44px] border-[5px] border-slate-700 bg-slate-950 p-2 shadow-[0_30px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:h-[660px] sm:rounded-[52px] sm:border-[6px] sm:p-2.5">
@@ -163,7 +163,7 @@ export default function References() {
                     <div className="relative z-20 flex items-center justify-between border-b border-slate-800 bg-slate-900/95 px-3 py-1.5 text-[10px]">
                       <span
                         dir="ltr"
-                        className="inline-flex max-w-[190px] items-center gap-1 truncate font-mono text-cyan-300"
+                        className="inline-flex max-w-[190px] items-center gap-1 truncate font-mono text-[#60a5fa]"
                       >
                         <Lock className="h-3 w-3 shrink-0 text-emerald-400" />
                         {displayHost(current.url)}
@@ -176,7 +176,7 @@ export default function References() {
                     <div className="relative flex-1 overflow-hidden bg-white">
                       {!iframeLoaded && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950 text-xs text-slate-400">
-                          <div className="h-7 w-7 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
+                          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#7e54f1] border-t-transparent" />
                           <span className="mt-3">
                             {t('references.loading', { name: current.name })}
                           </span>
@@ -214,7 +214,7 @@ export default function References() {
                 <button
                   type="button"
                   onClick={handleReload}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-300"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-[#7e54f1]/45 hover:text-[#60a5fa]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t('references.reloadPreview')}
@@ -261,7 +261,7 @@ export default function References() {
                       <button
                         type="button"
                         onClick={() => goTo(index - 1)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/50 hover:bg-slate-800 hover:text-cyan-300"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-[#7e54f1]/50 hover:bg-slate-800 hover:text-[#60a5fa]"
                       >
                         <ChevronLeft className="h-4 w-4" />
                         {t('references.prevSite')}
@@ -269,7 +269,7 @@ export default function References() {
                       <button
                         type="button"
                         onClick={() => goTo(index + 1)}
-                        className="shimmer-btn relative inline-flex items-center gap-1 overflow-hidden rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400"
+                        className="shimmer-btn relative inline-flex items-center gap-1 overflow-hidden rounded-xl theme-btn-primary px-3.5 py-2 text-xs font-bold text-white transition"
                       >
                         {t('references.nextSite')}
                         <ChevronRight className="h-4 w-4" />
@@ -287,7 +287,7 @@ export default function References() {
                         onClick={() => goTo(idx)}
                         className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                           idx === index
-                            ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40'
+                            ? 'bg-[#734ae5]/20 text-[#60a5fa] ring-1 ring-[#7e54f1]/45'
                             : 'bg-slate-900 text-slate-400 hover:text-slate-200'
                         }`}
                       >
@@ -313,7 +313,7 @@ export default function References() {
 
               <TiltSpotlightCard className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                  <Layers className="h-4 w-4 text-cyan-400" />
+                  <Layers className="h-4 w-4 text-[#7e54f1]" />
                   {t('references.whatWasBuilt')}
                 </h3>
                 <AnimatePresence mode="wait">
@@ -327,7 +327,7 @@ export default function References() {
                   >
                     {highlights.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7e54f1]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -346,7 +346,7 @@ export default function References() {
               <MagneticWrap>
                 <Link
                   to="/iletisim"
-                  className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400"
+                  className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl theme-btn-primary px-6 py-3.5 text-sm font-bold text-white transition"
                 >
                   {t('references.cta')}
                   <ArrowRight className="h-4 w-4" />

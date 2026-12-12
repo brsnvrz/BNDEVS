@@ -21,7 +21,7 @@ export default function CursorSpotlight() {
     <motion.div
       aria-hidden="true"
       style={{ x: springX, y: springY }}
-      className="pointer-events-none fixed left-0 top-0 z-10 hidden h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(14,214,242,0.14)_0%,rgba(42,146,234,0.09)_38%,rgba(115,74,229,0.06)_62%,transparent_75%)] blur-2xl md:block"
+      className="pointer-events-none fixed left-0 top-0 z-10 hidden h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(46,96,224,0.14)_0%,rgba(115,74,229,0.10)_42%,rgba(35,173,238,0.05)_68%,transparent_75%)] blur-2xl md:block"
     />
   );
 }

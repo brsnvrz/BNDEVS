@@ -166,7 +166,7 @@ export default function InstallersTab() {
           <select
             value={selectedProductId}
             onChange={(e) => handleSelectProduct(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-white focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-white focus:border-[#7e54f1] focus:outline-none"
           >
             {products.map((p) => (
               <option key={p.id} value={p.id}>
@@ -253,7 +253,7 @@ export default function InstallersTab() {
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
                   placeholder="1.0.0"
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 font-mono text-xs text-white focus:border-[#7e54f1] focus:outline-none"
                 />
               </div>
             </div>
@@ -261,7 +261,7 @@ export default function InstallersTab() {
             <div className="mt-6 space-y-3">
               {uploading && (
                 <div>
-                  <div className="mb-1 flex justify-between text-xs text-cyan-300">
+                  <div className="mb-1 flex justify-between text-xs text-[#60a5fa]">
                     <span>
                       Neon DB'ye yükleniyor
                       {chunkInfo ? ` (parça ${chunkInfo.uploadedChunks}/${chunkInfo.totalChunks})` : '...'}
@@ -270,7 +270,7 @@ export default function InstallersTab() {
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
                     <div
-                      className="h-full bg-cyan-400 transition-all"
+                      className="h-full bg-[#7e54f1] transition-all"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -281,7 +281,7 @@ export default function InstallersTab() {
                 className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3.5 text-xs font-semibold transition ${
                   uploading
                     ? 'pointer-events-none border-slate-700 bg-slate-900 text-slate-500'
-                    : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
+                    : 'border-[#7e54f1]/45 bg-[#2e60e0]/15 text-[#60a5fa] hover:bg-[#734ae5]/20'
                 }`}
               >
                 <Upload className="h-4 w-4" />
@@ -306,7 +306,7 @@ export default function InstallersTab() {
           {/* Sağ: Aktif İndirme Planı Seçici */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
             <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-cyan-400" />
+              <Sliders className="h-4 w-4 text-[#7e54f1]" />
               <h3 className="text-base font-bold text-white">Aktif İndirme Lisans Planı</h3>
             </div>
             <p className="mt-1 text-xs text-slate-400">
@@ -327,19 +327,19 @@ export default function InstallersTab() {
                     onClick={() => handlePlanChange(opt.value)}
                     className={`w-full rounded-xl border p-4 text-left transition ${
                       selected
-                        ? 'border-cyan-500 bg-cyan-500/10 ring-1 ring-cyan-500/40'
+                        ? 'border-[#7e54f1] bg-[#2e60e0]/15 ring-1 ring-[#7e54f1]/45'
                         : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-2 text-sm font-bold text-white">
-                        <Icon className={`h-4 w-4 ${selected ? 'text-cyan-400' : 'text-slate-400'}`} />
+                        <Icon className={`h-4 w-4 ${selected ? 'text-[#7e54f1]' : 'text-slate-400'}`} />
                         {opt.label}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                           selected
-                            ? 'bg-cyan-500 text-slate-950'
+                            ? 'theme-btn-primary text-white'
                             : 'bg-slate-800 text-slate-400'
                         }`}
                       >
@@ -347,7 +347,7 @@ export default function InstallersTab() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs text-slate-400">{opt.desc}</p>
-                    <p className="mt-2 font-mono text-[11px] text-cyan-300/80">
+                    <p className="mt-2 font-mono text-[11px] text-[#60a5fa]/80">
                       Anahtar: {opt.keyPrefix}
                     </p>
                   </button>

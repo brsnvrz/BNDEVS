@@ -72,7 +72,7 @@ export default function Contact() {
       <div className="relative overflow-hidden">
         {/* Hero */}
         <section className="relative border-b border-slate-800/70 bg-grid-pattern py-16 md:py-24">
-          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-cyan-500/18 blur-3xl animate-aurora" />
+          <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-[#734ae5]/18 blur-3xl animate-aurora" />
           <div className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-violet-600/18 blur-3xl animate-aurora-delayed" />
 
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -107,13 +107,13 @@ export default function Contact() {
               <Reveal>
                 <TiltSpotlightCard className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
                   <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#734ae5]/15 text-[#7e54f1]">
                       <Mail className="h-5 w-5" />
                     </div>
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#7e54f1]/45 hover:text-[#60a5fa]"
                     >
                       {copiedMail ? (
                         <>
@@ -130,7 +130,7 @@ export default function Contact() {
                   <a
                     href="mailto:iletisim@bndevs.com"
                     dir="ltr"
-                    className="mt-1 block font-mono text-sm text-cyan-400 hover:underline"
+                    className="mt-1 block font-mono text-sm text-[#7e54f1] hover:underline"
                   >
                     iletisim@bndevs.com
                   </a>
@@ -166,7 +166,7 @@ export default function Contact() {
             {/* Right Form */}
             <Reveal delay={0.1} className="lg:col-span-7">
               <div className="aurora-border-card rounded-3xl p-7 backdrop-blur-md sm:p-8">
-                <div className="flex items-center gap-2 text-cyan-400">
+                <div className="flex items-center gap-2 text-[#7e54f1]">
                   <MessageSquare className="h-4 w-4" />
                   <span className="text-xs font-semibold uppercase tracking-wider">
                     {t('contact.quickForm')}
@@ -226,7 +226,7 @@ export default function Contact() {
                                 className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                                   active
                                     ? 'text-white'
-                                    : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-400/40 hover:text-white'
+                                    : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-[#7e54f1]/45 hover:text-white'
                                 }`}
                               >
                                 {active && (
@@ -261,7 +261,7 @@ export default function Contact() {
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             placeholder={t('contact.fullNamePlaceholder')}
-                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
+                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-[#7e54f1]/70 focus:outline-none focus:ring-1 focus:ring-[#7e54f1]/60"
                           />
                         </div>
                         <div>
@@ -274,7 +274,7 @@ export default function Contact() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={t('contact.emailPlaceholder')}
-                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
+                            className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-[#7e54f1]/70 focus:outline-none focus:ring-1 focus:ring-[#7e54f1]/60"
                           />
                         </div>
                       </div>
@@ -290,7 +290,7 @@ export default function Contact() {
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           placeholder={t('contact.messagePlaceholder')}
-                          className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/60"
+                          className="w-full rounded-xl border border-white/10 bg-[#05091a]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-[#7e54f1]/70 focus:outline-none focus:ring-1 focus:ring-[#7e54f1]/60"
                         />
                       </div>
 
@@ -316,7 +316,7 @@ export default function Contact() {
         <section className="border-t border-slate-800/70 bg-slate-900/30 py-16">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <Reveal className="text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e60e0]/15 px-3 py-1 text-xs font-semibold text-[#60a5fa]">
                 <Sparkles className="h-3.5 w-3.5" /> {t('contact.faqBadge')}
               </span>
               <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
@@ -333,13 +333,13 @@ export default function Contact() {
                       <button
                         type="button"
                         onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white transition hover:text-cyan-300"
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white transition hover:text-[#60a5fa]"
                       >
                         <span>{item.q}</span>
                         <motion.span
                           animate={{ rotate: isOpen ? 180 : 0 }}
                           transition={{ duration: 0.25 }}
-                          className="shrink-0 text-cyan-400"
+                          className="shrink-0 text-[#7e54f1]"
                         >
                           <ChevronDown className="h-4 w-4" />
                         </motion.span>
