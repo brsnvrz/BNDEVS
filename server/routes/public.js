@@ -243,18 +243,22 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
     const planConfig = PLAN_CONFIG[product.default_plan] || PLAN_CONFIG.trial30;
     const plan = planConfig.plan;
 
-    // 1 E-posta = 1 Deneme Kuralı (plan trial30 veya trial60 ise)
+    // 1 E-posta = 1 Deneme Kuralı (ürün bazlı, plan trial30 veya trial60 ise)
     if (planConfig.isTrial) {
-      await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`trial:${email}`]);
+      await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [
+        `trial:${product.id}:${email}`,
+      ]);
 
       const existingTrial = await client.query(
         `
         SELECT id, plan, created_at
         FROM licenses
-        WHERE LOWER(email) = $1 AND plan IN ('trial30', 'trial60')
+        WHERE LOWER(email) = $1
+          AND plan IN ('trial30', 'trial60')
+          AND (product_id = $2 OR product_id IS NULL)
         LIMIT 1
         `,
-        [email]
+        [email, product.id]
       );
 
       if (existingTrial.rows.length > 0) {
@@ -298,10 +302,10 @@ router.post('/products/:slug/download', requireUser, downloadLimiter, async (req
 
     await client.query(
       `
-      INSERT INTO licenses (license_key, email, password_hash, plan, duration_days, is_active)
-      VALUES ($1, $2, $3, $4, $5, TRUE)
+      INSERT INTO licenses (license_key, email, password_hash, plan, duration_days, is_active, product_id)
+      VALUES ($1, $2, $3, $4, $5, TRUE, $6)
       `,
-      [licenseKey, email, passwordHash, plan, durationDays]
+      [licenseKey, email, passwordHash, plan, durationDays, product.id]
     );
 
     await client.query('COMMIT');

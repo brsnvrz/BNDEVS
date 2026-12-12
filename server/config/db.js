@@ -73,6 +73,14 @@ export async function initDatabase() {
     );
   `);
 
+  const productIdColRes = await db.query(`
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'licenses' AND column_name = 'product_id'
+    LIMIT 1
+  `);
+  const needsLicenseProductBackfill = productIdColRes.rows.length === 0;
+
   // 2. Çok ürünlü yapı için products tablosu
   await db.query(`
     CREATE TABLE IF NOT EXISTS products (
@@ -315,6 +323,21 @@ export async function initDatabase() {
       ON CONFLICT (product_id, plan) DO NOTHING
       `,
       [santiyeId, pkg.plan, pkg.label, pkg.duration_days, pkg.description]
+    );
+  }
+
+  // Lisansları uygulama/ürün bazlı ilişkilendirmek için product_id sütunu
+  await db.query(`
+    ALTER TABLE licenses
+    ADD COLUMN IF NOT EXISTS product_id INTEGER REFERENCES products(id) ON DELETE SET NULL;
+  `);
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_licenses_product_id ON licenses (product_id);
+  `);
+  if (needsLicenseProductBackfill && santiyeId) {
+    await db.query(
+      `UPDATE licenses SET product_id = $1 WHERE product_id IS NULL`,
+      [santiyeId]
     );
   }
 

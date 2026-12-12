@@ -14,6 +14,8 @@ import {
   KeyRound,
   AlertCircle,
   X,
+  Layers,
+  AppWindow,
 } from 'lucide-react';
 import { api, formatDate, PLAN_LABELS } from '../../api/client.js';
 
@@ -30,9 +32,13 @@ function getLicenseStatus(lic) {
 export default function LicensesTab() {
   const [stats, setStats] = useState({ total: 0, active: 0, revoked: 0, expired: 0 });
   const [licenses, setLicenses] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [totalAll, setTotalAll] = useState(0);
+  const [unassignedCount, setUnassignedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [productFilter, setProductFilter] = useState('');
   const [search, setSearch] = useState('');
   const [planFilter, setPlanFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -46,7 +52,7 @@ export default function LicensesTab() {
 
   // Manual License Modal state
   const [showCreate, setShowCreate] = useState(false);
-  const [newLic, setNewLic] = useState({ email: '', password: '', plan: 'trial30' });
+  const [newLic, setNewLic] = useState({ email: '', password: '', plan: 'trial30', product_id: '' });
   const [creating, setCreating] = useState(false);
   const [createErr, setCreateErr] = useState('');
 
@@ -58,15 +64,19 @@ export default function LicensesTab() {
         search,
         plan: planFilter,
         status: statusFilter,
+        product_id: productFilter,
       });
       setStats(data.stats || { total: 0, active: 0, revoked: 0, expired: 0 });
       setLicenses(data.licenses || []);
+      setProducts(data.products || []);
+      setTotalAll(data.total_all ?? 0);
+      setUnassignedCount(data.unassigned_count ?? 0);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [search, planFilter, statusFilter]);
+  }, [search, planFilter, statusFilter, productFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -119,6 +129,32 @@ export default function LicensesTab() {
     }
   }
 
+  async function handleProductChange(lic, newProductId) {
+    const currentVal = lic.product_id ? String(lic.product_id) : '';
+    if (currentVal === newProductId) return;
+    setBusyId(lic.id);
+    try {
+      await api.adminChangeLicenseProduct(lic.id, newProductId ? Number(newProductId) : null);
+      await loadLicenses();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function openCreateModal() {
+    const defaultProdId =
+      productFilter && productFilter !== 'unassigned'
+        ? productFilter
+        : products[0]?.id
+          ? String(products[0].id)
+          : '';
+    setCreateErr('');
+    setNewLic({ email: '', password: '', plan: 'trial30', product_id: defaultProdId });
+    setShowCreate(true);
+  }
+
   async function handleDelete(lic) {
     if (!window.confirm(`${lic.license_key} (${lic.email}) lisansını kalıcı olarak silmek istiyor musunuz?`)) {
       return;
@@ -139,9 +175,12 @@ export default function LicensesTab() {
     setCreateErr('');
     setCreating(true);
     try {
-      await api.adminCreateLicense(newLic);
+      await api.adminCreateLicense({
+        ...newLic,
+        product_id: newLic.product_id ? Number(newLic.product_id) : null,
+      });
       setShowCreate(false);
-      setNewLic({ email: '', password: '', plan: 'trial30' });
+      setNewLic({ email: '', password: '', plan: 'trial30', product_id: '' });
       await loadLicenses();
     } catch (err) {
       setCreateErr(err.message);
@@ -165,6 +204,98 @@ export default function LicensesTab() {
 
   return (
     <div className="space-y-6">
+      {/* Application Selector */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <AppWindow className="h-4 w-4 text-[#7e54f1]" />
+            <span>Uygulama Seçimi</span>
+          </div>
+          {productFilter && (
+            <button
+              type="button"
+              onClick={() => setProductFilter('')}
+              className="text-[11px] font-medium text-[#60a5fa] hover:underline"
+            >
+              Tümünü Göster
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setProductFilter('')}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              productFilter === ''
+                ? 'border-[#7e54f1]/60 bg-[#2e60e0]/20 text-white shadow-sm shadow-[#2e60e0]/20'
+                : 'border-slate-800 bg-slate-950/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>Hepsi</span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                productFilter === ''
+                  ? 'bg-[#2e60e0]/40 text-blue-100'
+                  : 'bg-slate-800 text-slate-400'
+              }`}
+            >
+              {totalAll}
+            </span>
+          </button>
+
+          {products.map((prod) => {
+            const isSelected = productFilter === String(prod.id);
+            return (
+              <button
+                key={prod.id}
+                type="button"
+                onClick={() => setProductFilter(String(prod.id))}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  isSelected
+                    ? 'border-[#7e54f1]/60 bg-[#2e60e0]/20 text-white shadow-sm shadow-[#2e60e0]/20'
+                    : 'border-slate-800 bg-slate-950/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                }`}
+              >
+                <span>{prod.name}</span>
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                    isSelected
+                      ? 'bg-[#2e60e0]/40 text-blue-100'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {prod.license_count}
+                </span>
+              </button>
+            );
+          })}
+
+          {unassignedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setProductFilter('unassigned')}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                productFilter === 'unassigned'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
+                  : 'border-slate-800 bg-slate-950/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              <span>Atanmamış</span>
+              <span
+                className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                  productFilter === 'unassigned'
+                    ? 'bg-amber-500/30 text-amber-100'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {unassignedCount}
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Stat Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((c) => {
@@ -234,7 +365,7 @@ export default function LicensesTab() {
           </button>
           <button
             type="button"
-            onClick={() => setShowCreate(true)}
+            onClick={openCreateModal}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2e60e0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#734ae5]"
           >
             <Plus className="h-4 w-4" />
@@ -258,6 +389,7 @@ export default function LicensesTab() {
               <tr>
                 <th className="px-4 py-3.5">Lisans Anahtarı</th>
                 <th className="px-4 py-3.5">Kullanıcı (E-posta)</th>
+                <th className="px-4 py-3.5">Uygulama</th>
                 <th className="px-4 py-3.5">Paket</th>
                 <th className="px-4 py-3.5">Durum</th>
                 <th className="px-4 py-3.5">Tarihler</th>
@@ -268,13 +400,13 @@ export default function LicensesTab() {
             <tbody className="divide-y divide-slate-800/80">
               {loading && licenses.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
                     Lisanslar yükleniyor...
                   </td>
                 </tr>
               ) : licenses.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
                     Kriterlere uygun lisans kaydı bulunamadı.
                   </td>
                 </tr>
@@ -304,6 +436,22 @@ export default function LicensesTab() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-medium text-slate-200">{lic.email}</td>
+                      <td className="px-4 py-3.5">
+                        <select
+                          value={lic.product_id ? String(lic.product_id) : ''}
+                          disabled={isBusy}
+                          onChange={(e) => handleProductChange(lic, e.target.value)}
+                          title="Lisansın ait olduğu uygulamayı değiştir"
+                          className="max-w-[170px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-200 focus:border-[#7e54f1] focus:outline-none disabled:opacity-50"
+                        >
+                          <option value="">Atanmamış</option>
+                          {products.map((prod) => (
+                            <option key={prod.id} value={String(prod.id)}>
+                              {prod.name}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
                       <td className="px-4 py-3.5">
                         <select
                           value={lic.plan}
@@ -474,6 +622,22 @@ export default function LicensesTab() {
             )}
 
             <div className="mt-4 space-y-3.5">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-300">Uygulama</label>
+                <select
+                  value={newLic.product_id}
+                  onChange={(e) => setNewLic((s) => ({ ...s, product_id: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-[#7e54f1] focus:outline-none"
+                >
+                  <option value="">Uygulama Seçin (İsteğe Bağlı)</option>
+                  {products.map((prod) => (
+                    <option key={prod.id} value={String(prod.id)}>
+                      {prod.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-300">E-posta</label>
                 <input

@@ -338,6 +338,7 @@ export const api = {
     if (params.search) qs.set('search', params.search);
     if (params.plan) qs.set('plan', params.plan);
     if (params.status) qs.set('status', params.status);
+    if (params.product_id) qs.set('product_id', String(params.product_id));
     const queryStr = qs.toString();
     return request(`/api/admin/licenses${queryStr ? `?${queryStr}` : ''}`);
   },
@@ -350,6 +351,11 @@ export const api = {
     request(`/api/admin/licenses/${id}/plan`, {
       method: 'PATCH',
       body: JSON.stringify({ plan }),
+    }),
+  adminChangeLicenseProduct: (id, product_id) =>
+    request(`/api/admin/licenses/${id}/product`, {
+      method: 'PATCH',
+      body: JSON.stringify({ product_id }),
     }),
   adminToggleLicense: (id, payload) =>
     request(`/api/admin/licenses/${id}/toggle`, {

@@ -904,42 +904,92 @@ router.get('/licenses', async (req, res, next) => {
     const search = String(req.query?.search || '').trim();
     const plan = String(req.query?.plan || '').trim();
     const status = String(req.query?.status || '').trim();
+    const rawProductId = String(req.query?.product_id || '').trim();
 
-    const statsRes = await query(`
-      SELECT
-        COUNT(*)::int AS total,
-        COUNT(*) FILTER (
-          WHERE is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())
-        )::int AS active,
-        COUNT(*) FILTER (WHERE is_active = FALSE)::int AS revoked,
-        COUNT(*) FILTER (
-          WHERE is_active = TRUE AND expires_at IS NOT NULL AND expires_at <= NOW()
-        )::int AS expired
-      FROM licenses
-    `);
+    let productFilterMode = 'all'; // 'all' | 'id' | 'unassigned'
+    let productFilterId = null;
+    if (rawProductId === 'unassigned') {
+      productFilterMode = 'unassigned';
+    } else if (rawProductId && /^\d+$/.test(rawProductId)) {
+      productFilterMode = 'id';
+      productFilterId = Number(rawProductId);
+    }
+
+    const statsConditions = [];
+    const statsParams = [];
+    if (productFilterMode === 'id') {
+      statsParams.push(productFilterId);
+      statsConditions.push(`product_id = $${statsParams.length}`);
+    } else if (productFilterMode === 'unassigned') {
+      statsConditions.push(`product_id IS NULL`);
+    }
+    const statsWhere = statsConditions.length > 0 ? `WHERE ${statsConditions.join(' AND ')}` : '';
+
+    const [statsRes, productsRes, totalAllRes] = await Promise.all([
+      query(
+        `
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (
+            WHERE is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())
+          )::int AS active,
+          COUNT(*) FILTER (WHERE is_active = FALSE)::int AS revoked,
+          COUNT(*) FILTER (
+            WHERE is_active = TRUE AND expires_at IS NOT NULL AND expires_at <= NOW()
+          )::int AS expired
+        FROM licenses
+        ${statsWhere}
+        `,
+        statsParams
+      ),
+      query(`
+        SELECT
+          p.id,
+          p.name,
+          p.slug,
+          COUNT(l.id)::int AS license_count
+        FROM products p
+        LEFT JOIN licenses l ON l.product_id = p.id
+        GROUP BY p.id
+        ORDER BY p.sort_order ASC, p.id ASC
+      `),
+      query(`
+        SELECT
+          COUNT(*)::int AS total_all,
+          COUNT(*) FILTER (WHERE product_id IS NULL)::int AS unassigned_count
+        FROM licenses
+      `),
+    ]);
 
     const conditions = [];
     const params = [];
+
+    if (productFilterMode === 'id') {
+      params.push(productFilterId);
+      conditions.push(`l.product_id = $${params.length}`);
+    } else if (productFilterMode === 'unassigned') {
+      conditions.push(`l.product_id IS NULL`);
+    }
 
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
       conditions.push(
-        `(email ILIKE $${idx} OR license_key ILIKE $${idx} OR COALESCE(machine_id, '') ILIKE $${idx} OR COALESCE(revoked_reason, '') ILIKE $${idx})`
+        `(l.email ILIKE $${idx} OR l.license_key ILIKE $${idx} OR COALESCE(l.machine_id, '') ILIKE $${idx} OR COALESCE(l.revoked_reason, '') ILIKE $${idx} OR COALESCE(p.name, '') ILIKE $${idx})`
       );
     }
 
     if (plan && PLAN_CONFIG[plan]) {
       params.push(plan);
-      conditions.push(`plan = $${params.length}`);
+      conditions.push(`l.plan = $${params.length}`);
     }
 
     if (status === 'active') {
-      conditions.push(`is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())`);
+      conditions.push(`l.is_active = TRUE AND (l.expires_at IS NULL OR l.expires_at > NOW())`);
     } else if (status === 'revoked') {
-      conditions.push(`is_active = FALSE`);
+      conditions.push(`l.is_active = FALSE`);
     } else if (status === 'expired') {
-      conditions.push(`is_active = TRUE AND expires_at IS NOT NULL AND expires_at <= NOW()`);
+      conditions.push(`l.is_active = TRUE AND l.expires_at IS NOT NULL AND l.expires_at <= NOW()`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -947,11 +997,15 @@ router.get('/licenses', async (req, res, next) => {
     const listRes = await query(
       `
       SELECT
-        id, license_key, email, plan, duration_days, is_active,
-        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
-      FROM licenses
+        l.id, l.license_key, l.email, l.plan, l.duration_days, l.is_active,
+        l.created_at, l.activated_at, l.expires_at, l.last_check_at, l.machine_id, l.revoked_reason,
+        l.product_id,
+        p.name AS product_name,
+        p.slug AS product_slug
+      FROM licenses l
+      LEFT JOIN products p ON p.id = l.product_id
       ${whereClause}
-      ORDER BY created_at DESC, id DESC
+      ORDER BY l.created_at DESC, l.id DESC
       LIMIT 500
       `,
       params
@@ -960,6 +1014,9 @@ router.get('/licenses', async (req, res, next) => {
     res.json({
       stats: statsRes.rows[0],
       licenses: listRes.rows,
+      products: productsRes.rows,
+      total_all: totalAllRes.rows[0]?.total_all || 0,
+      unassigned_count: totalAllRes.rows[0]?.unassigned_count || 0,
     });
   } catch (err) {
     next(err);
@@ -983,6 +1040,19 @@ router.post('/licenses', async (req, res, next) => {
       return res.status(400).json({ error: 'Şifre en az 6 karakter olmalıdır.' });
     }
 
+    let productId = null;
+    if (req.body?.product_id !== undefined && req.body?.product_id !== null && req.body?.product_id !== '') {
+      const parsedId = Number(req.body.product_id);
+      if (!Number.isInteger(parsedId)) {
+        return res.status(400).json({ error: 'Geçersiz uygulama seçimi.' });
+      }
+      const prodCheck = await query(`SELECT id FROM products WHERE id = $1 LIMIT 1`, [parsedId]);
+      if (prodCheck.rows.length === 0) {
+        return res.status(404).json({ error: 'Seçilen uygulama bulunamadı.' });
+      }
+      productId = parsedId;
+    }
+
     const durationDays =
       req.body?.duration_days !== undefined && req.body?.duration_days !== ''
         ? Math.max(0, Number(req.body.duration_days))
@@ -993,16 +1063,59 @@ router.post('/licenses', async (req, res, next) => {
 
     const inserted = await query(
       `
-      INSERT INTO licenses (license_key, email, password_hash, plan, duration_days, is_active)
-      VALUES ($1, $2, $3, $4, $5, TRUE)
+      INSERT INTO licenses (license_key, email, password_hash, plan, duration_days, is_active, product_id)
+      VALUES ($1, $2, $3, $4, $5, TRUE, $6)
       RETURNING
         id, license_key, email, plan, duration_days, is_active,
-        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason, product_id
       `,
-      [licenseKey, email, passwordHash, plan, durationDays]
+      [licenseKey, email, passwordHash, plan, durationDays, productId]
     );
 
     res.status(201).json({ license: inserted.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Lisansın ait olduğu uygulamayı değiştir
+router.patch('/licenses/:id/product', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz lisans ID.' });
+    }
+
+    let productId = null;
+    if (req.body?.product_id !== undefined && req.body?.product_id !== null && req.body?.product_id !== '') {
+      const parsedId = Number(req.body.product_id);
+      if (!Number.isInteger(parsedId)) {
+        return res.status(400).json({ error: 'Geçersiz uygulama seçimi.' });
+      }
+      const prodCheck = await query(`SELECT id FROM products WHERE id = $1 LIMIT 1`, [parsedId]);
+      if (prodCheck.rows.length === 0) {
+        return res.status(404).json({ error: 'Seçilen uygulama bulunamadı.' });
+      }
+      productId = parsedId;
+    }
+
+    const updated = await query(
+      `
+      UPDATE licenses
+      SET product_id = $1
+      WHERE id = $2
+      RETURNING
+        id, license_key, email, plan, duration_days, is_active,
+        created_at, activated_at, expires_at, last_check_at, machine_id, revoked_reason, product_id
+      `,
+      [productId, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Lisans bulunamadı.' });
+    }
+
+    res.json({ license: updated.rows[0] });
   } catch (err) {
     next(err);
   }
