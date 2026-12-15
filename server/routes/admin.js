@@ -1401,4 +1401,190 @@ router.delete('/references/:id', async (req, res, next) => {
   }
 });
 
+// ---------- KAYITLI HESAPLAR & YETKİ YÖNETİMİ ----------
+
+const ALLOWED_USER_ROLES = new Set(['user', 'admin']);
+
+router.get('/users', async (req, res, next) => {
+  try {
+    const search = String(req.query?.search || '').trim();
+    const roleFilter = String(req.query?.role || '').trim();
+    const statusFilter = String(req.query?.status || '').trim();
+
+    const statsRes = await query(`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE is_suspended = FALSE)::int AS active,
+        COUNT(*) FILTER (WHERE is_suspended = TRUE)::int AS suspended,
+        COUNT(*) FILTER (WHERE role = 'admin')::int AS admins
+      FROM users
+    `);
+
+    const conditions = [];
+    const params = [];
+
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      conditions.push(
+        `(u.email ILIKE $${idx} OR COALESCE(u.full_name, '') ILIKE $${idx} OR COALESCE(u.suspended_reason, '') ILIKE $${idx})`
+      );
+    }
+
+    if (roleFilter && ALLOWED_USER_ROLES.has(roleFilter)) {
+      params.push(roleFilter);
+      conditions.push(`u.role = $${params.length}`);
+    }
+
+    if (statusFilter === 'active') {
+      conditions.push(`u.is_suspended = FALSE`);
+    } else if (statusFilter === 'suspended') {
+      conditions.push(`u.is_suspended = TRUE`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const listRes = await query(
+      `
+      SELECT
+        u.id,
+        u.email,
+        u.full_name,
+        u.role,
+        u.is_verified,
+        u.is_suspended,
+        u.suspended_reason,
+        u.suspended_at,
+        u.created_at,
+        u.last_login_at,
+        COUNT(l.id)::int AS license_count
+      FROM users u
+      LEFT JOIN licenses l ON LOWER(l.email) = LOWER(u.email)
+      ${whereClause}
+      GROUP BY u.id
+      ORDER BY u.created_at DESC, u.id DESC
+      LIMIT 500
+      `,
+      params
+    );
+
+    const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL || '');
+    const rootAdmin = adminEmail
+      ? { email: adminEmail, full_name: 'BNDEVS Ana Yönetici', role: 'super_admin' }
+      : null;
+
+    res.json({
+      stats: statsRes.rows[0],
+      users: listRes.rows,
+      root_admin: rootAdmin,
+      current_admin_user_id: req.admin?.userId || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/users/:id/role', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const role = String(req.body?.role || '').trim();
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (!ALLOWED_USER_ROLES.has(role)) {
+      return res.status(400).json({ error: 'Geçersiz yetki seçimi. (user veya admin)' });
+    }
+    if (req.admin?.userId && req.admin.userId === id && role !== 'admin') {
+      return res.status(400).json({ error: 'Kendi yönetici yetkinizi kaldıramazsınız.' });
+    }
+
+    const updated = await query(
+      `
+      UPDATE users
+      SET role = $1
+      WHERE id = $2
+      RETURNING
+        id, email, full_name, role, is_verified,
+        is_suspended, suspended_reason, suspended_at, created_at, last_login_at
+      `,
+      [role, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Hesap bulunamadı.' });
+    }
+
+    res.json({ user: updated.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/users/:id/suspend', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (req.admin?.userId && req.admin.userId === id) {
+      return res.status(400).json({ error: 'Kendi hesabınızı askıya alamazsınız.' });
+    }
+
+    const isSuspended = Boolean(req.body?.is_suspended);
+    const reason = isSuspended
+      ? String(req.body?.suspended_reason || '').trim().slice(0, 300) ||
+        'Yönetici tarafından askıya alındı'
+      : null;
+
+    const updated = await query(
+      `
+      UPDATE users
+      SET
+        is_suspended = $1,
+        suspended_reason = $2,
+        suspended_at = CASE WHEN $1 THEN NOW() ELSE NULL END
+      WHERE id = $3
+      RETURNING
+        id, email, full_name, role, is_verified,
+        is_suspended, suspended_reason, suspended_at, created_at, last_login_at
+      `,
+      [isSuspended, reason, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Hesap bulunamadı.' });
+    }
+
+    res.json({ user: updated.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/users/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (req.admin?.userId && req.admin.userId === id) {
+      return res.status(400).json({ error: 'Kendi hesabınızı silemezsiniz.' });
+    }
+
+    const deleted = await query(`DELETE FROM users WHERE id = $1 RETURNING id, email`, [id]);
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ error: 'Hesap bulunamadı.' });
+    }
+
+    await query(`DELETE FROM email_verifications WHERE LOWER(email) = LOWER($1)`, [
+      deleted.rows[0].email,
+    ]);
+
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

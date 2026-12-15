@@ -10,10 +10,12 @@ import {
   LogIn,
   Terminal,
   Globe,
+  Users,
 } from 'lucide-react';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import LicensesTab from './LicensesTab.jsx';
+import AccountsTab from './AccountsTab.jsx';
 import InstallersTab from './InstallersTab.jsx';
 import ProductsTab from './ProductsTab.jsx';
 import ReferencesTab from './ReferencesTab.jsx';
@@ -89,6 +91,7 @@ export default function AdminPage() {
 
   const tabs = [
     { id: 'licenses', label: 'Lisans Yönetimi', icon: KeyRound },
+    { id: 'accounts', label: 'Kayıtlı Hesaplar', icon: Users },
     { id: 'installers', label: 'Setup (.exe) Paketleri', icon: HardDriveUpload },
     { id: 'products', label: 'Ürün Yönetimi', icon: Package },
     { id: 'references', label: 'Referans Siteler', icon: Globe },
@@ -157,6 +160,7 @@ export default function AdminPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {activeTab === 'licenses' && <LicensesTab />}
+        {activeTab === 'accounts' && <AccountsTab />}
         {activeTab === 'installers' && <InstallersTab />}
         {activeTab === 'products' && <ProductsTab />}
         {activeTab === 'references' && <ReferencesTab />}

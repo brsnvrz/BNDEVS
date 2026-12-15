@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import { query } from '../config/db.js';
 
 export const ADMIN_COOKIE_NAME = 'bndevs_admin_session';
 
@@ -18,10 +19,19 @@ export function verifyAdminPassword(inputPassword) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export function signAdminToken() {
-  return jwt.sign({ role: 'admin', iss: 'bndevs' }, getJwtSecret(), {
-    expiresIn: '12h',
-  });
+export function signAdminToken(payload = {}) {
+  return jwt.sign(
+    {
+      role: 'admin',
+      iss: 'bndevs',
+      ...(payload.userId ? { userId: payload.userId } : {}),
+      ...(payload.email ? { email: payload.email } : {}),
+    },
+    getJwtSecret(),
+    {
+      expiresIn: '12h',
+    }
+  );
 }
 
 export function setAdminCookie(res, token) {
@@ -39,20 +49,44 @@ export function clearAdminCookie(res) {
   res.clearCookie(ADMIN_COOKIE_NAME, { path: '/' });
 }
 
-export function requireAdmin(req, res, next) {
+export async function requireAdmin(req, res, next) {
   const token = req.cookies?.[ADMIN_COOKIE_NAME];
   if (!token) {
     return res.status(401).json({ error: 'Yönetici oturumu gerekli.' });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, getJwtSecret());
-    if (decoded.role !== 'admin') {
-      return res.status(403).json({ error: 'Yetkisiz erişim.' });
-    }
-    req.admin = decoded;
-    return next();
+    decoded = jwt.verify(token, getJwtSecret());
   } catch {
     return res.status(401).json({ error: 'Oturum süresi doldu veya geçersiz.' });
   }
+
+  if (decoded.role !== 'admin') {
+    return res.status(403).json({ error: 'Yetkisiz erişim.' });
+  }
+
+  if (decoded.userId) {
+    try {
+      const userRes = await query(
+        `SELECT id, role, is_suspended FROM users WHERE id = $1 LIMIT 1`,
+        [decoded.userId]
+      );
+      if (
+        userRes.rows.length === 0 ||
+        userRes.rows[0].role !== 'admin' ||
+        userRes.rows[0].is_suspended
+      ) {
+        clearAdminCookie(res);
+        return res.status(403).json({
+          error: 'Yönetici yetkiniz kaldırılmış veya hesabınız askıya alınmış.',
+        });
+      }
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  req.admin = decoded;
+  return next();
 }

@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import { query } from '../config/db.js';
+import { clearAdminCookie } from './adminAuth.js';
 
 export const USER_COOKIE_NAME = 'bndevs_user_session';
 
@@ -29,6 +31,7 @@ export function signUserToken(user) {
       userId: user.id,
       email: user.email,
       fullName: user.full_name || '',
+      userRole: user.role || (user.isAdmin ? 'admin' : 'user'),
       isAdmin: Boolean(user.isAdmin),
     },
     getJwtSecret(),
@@ -61,6 +64,7 @@ export function getOptionalUser(req) {
       id: decoded.userId,
       email: decoded.email,
       full_name: decoded.fullName || '',
+      role: decoded.userRole || (decoded.isAdmin ? 'admin' : 'user'),
       isAdmin: Boolean(decoded.isAdmin),
     };
   } catch {
@@ -68,7 +72,7 @@ export function getOptionalUser(req) {
   }
 }
 
-export function requireUser(req, res, next) {
+export async function requireUser(req, res, next) {
   const user = getOptionalUser(req);
   if (!user) {
     return res.status(401).json({
@@ -76,6 +80,40 @@ export function requireUser(req, res, next) {
       code: 'AUTH_REQUIRED',
     });
   }
+
+  if (user.id > 0) {
+    try {
+      const userRes = await query(
+        `SELECT id, email, full_name, role, is_suspended, suspended_reason FROM users WHERE id = $1 LIMIT 1`,
+        [user.id]
+      );
+      if (userRes.rows.length === 0) {
+        clearUserCookie(res);
+        clearAdminCookie(res);
+        return res.status(401).json({
+          error: 'Hesabınız bulunamadı. Lütfen tekrar giriş yapın.',
+          code: 'AUTH_REQUIRED',
+        });
+      }
+      const dbUser = userRes.rows[0];
+      if (dbUser.is_suspended) {
+        clearUserCookie(res);
+        clearAdminCookie(res);
+        return res.status(403).json({
+          error: dbUser.suspended_reason
+            ? `Hesabınız askıya alınmıştır. Sebep: ${dbUser.suspended_reason}`
+            : 'Hesabınız askıya alınmıştır. Destek için yönetici ile iletişime geçin.',
+          code: 'ACCOUNT_SUSPENDED',
+        });
+      }
+      user.role = dbUser.role || 'user';
+      user.isAdmin = user.role === 'admin';
+      user.full_name = dbUser.full_name || '';
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   req.user = user;
   return next();
 }

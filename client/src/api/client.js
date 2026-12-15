@@ -383,4 +383,28 @@ export const api = {
     request(`/api/admin/references/${id}`, {
       method: 'DELETE',
     }),
+
+  // Kayıtlı hesaplar & yetki yönetimi
+  adminGetUsers: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.search) qs.set('search', params.search);
+    if (params.role) qs.set('role', params.role);
+    if (params.status) qs.set('status', params.status);
+    const queryStr = qs.toString();
+    return request(`/api/admin/users${queryStr ? `?${queryStr}` : ''}`);
+  },
+  adminUpdateUserRole: (id, role) =>
+    request(`/api/admin/users/${id}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role }),
+    }),
+  adminToggleUserSuspension: (id, payload) =>
+    request(`/api/admin/users/${id}/suspend`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteUser: (id) =>
+    request(`/api/admin/users/${id}`, {
+      method: 'DELETE',
+    }),
 };

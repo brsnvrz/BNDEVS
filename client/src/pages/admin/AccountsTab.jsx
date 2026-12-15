@@ -1,0 +1,484 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Search,
+  RefreshCw,
+  Users,
+  UserCheck,
+  UserX,
+  Shield,
+  ShieldCheck,
+  Ban,
+  CheckCircle2,
+  Trash2,
+  AlertCircle,
+  X,
+  KeyRound,
+  Crown,
+} from 'lucide-react';
+import { api, formatDate } from '../../api/client.js';
+
+export default function AccountsTab() {
+  const [stats, setStats] = useState({ total: 0, active: 0, suspended: 0, admins: 0 });
+  const [users, setUsers] = useState([]);
+  const [rootAdmin, setRootAdmin] = useState(null);
+  const [currentAdminUserId, setCurrentAdminUserId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const [busyId, setBusyId] = useState(null);
+
+  // Suspend Modal state
+  const [suspendTarget, setSuspendTarget] = useState(null);
+  const [suspendReason, setSuspendReason] = useState('');
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await api.adminGetUsers({
+        search,
+        role: roleFilter,
+        status: statusFilter,
+      });
+      setStats(data.stats || { total: 0, active: 0, suspended: 0, admins: 0 });
+      setUsers(data.users || []);
+      setRootAdmin(data.root_admin || null);
+      setCurrentAdminUserId(data.current_admin_user_id || null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, roleFilter, statusFilter]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadUsers();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [loadUsers]);
+
+  async function handleRoleChange(user, newRole) {
+    if (user.role === newRole) return;
+    const roleLabel = newRole === 'admin' ? 'Yönetici (Admin)' : 'Standart Üye';
+    if (
+      !window.confirm(
+        `${user.email} hesabının yetkisini "${roleLabel}" olarak değiştirmek istiyor musunuz?`
+      )
+    ) {
+      return;
+    }
+    setBusyId(user.id);
+    try {
+      await api.adminUpdateUserRole(user.id, newRole);
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleConfirmSuspend(e) {
+    e.preventDefault();
+    if (!suspendTarget) return;
+    setBusyId(suspendTarget.id);
+    try {
+      await api.adminToggleUserSuspension(suspendTarget.id, {
+        is_suspended: true,
+        suspended_reason: suspendReason.trim(),
+      });
+      setSuspendTarget(null);
+      setSuspendReason('');
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleUnsuspend(user) {
+    setBusyId(user.id);
+    try {
+      await api.adminToggleUserSuspension(user.id, { is_suspended: false });
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDelete(user) {
+    if (
+      !window.confirm(
+        `${user.email} hesabını kalıcı olarak silmek istiyor musunuz? Bu işlem geri alınamaz.`
+      )
+    ) {
+      return;
+    }
+    setBusyId(user.id);
+    try {
+      await api.adminDeleteUser(user.id);
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const statCards = [
+    {
+      label: 'Toplam Kayıtlı Hesap',
+      value: stats.total,
+      icon: Users,
+      tone: 'text-[#7e54f1] bg-[#2e60e0]/15',
+    },
+    {
+      label: 'Aktif Hesap',
+      value: stats.active,
+      icon: UserCheck,
+      tone: 'text-emerald-400 bg-emerald-500/10',
+    },
+    {
+      label: 'Askıya Alınan',
+      value: stats.suspended,
+      icon: UserX,
+      tone: 'text-rose-400 bg-rose-500/10',
+    },
+    {
+      label: 'Yönetici Yetkili',
+      value: stats.admins + (rootAdmin ? 1 : 0),
+      icon: ShieldCheck,
+      tone: 'text-amber-400 bg-amber-500/10',
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Stat Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {statCards.map((c) => {
+          const Icon = c.icon;
+          return (
+            <div
+              key={c.label}
+              className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-400">{c.label}</span>
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${c.tone}`}>
+                  <Icon className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="mt-3 font-mono text-2xl font-bold text-white">{c.value}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Primary System Admin Card */}
+      {rootAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7e54f1]/30 bg-[#734ae5]/10 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#734ae5]/25 text-amber-300">
+              <Crown className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-white">{rootAdmin.full_name}</span>
+                <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-500/30">
+                  Ana Yönetici (Sistem)
+                </span>
+              </div>
+              <p className="text-xs text-slate-300">{rootAdmin.email}</p>
+            </div>
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Ortam değişkenlerinden tanımlı korumalı sistem hesabı
+          </span>
+        </div>
+      )}
+
+      {/* Controls */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="E-posta, ad soyad veya askıya alma sebebi ara..."
+              className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#7e54f1] focus:outline-none"
+            />
+          </div>
+
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-[#7e54f1] focus:outline-none"
+          >
+            <option value="">Tüm Yetkiler</option>
+            <option value="admin">Yönetici (Admin)</option>
+            <option value="user">Standart Üye</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-[#7e54f1] focus:outline-none"
+          >
+            <option value="">Tüm Durumlar</option>
+            <option value="active">Aktif</option>
+            <option value="suspended">Askıya Alınan</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          onClick={loadUsers}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-white"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Yenile
+        </button>
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="px-4 py-3.5">Kullanıcı</th>
+                <th className="px-4 py-3.5">Yetki</th>
+                <th className="px-4 py-3.5">Durum</th>
+                <th className="px-4 py-3.5">Lisanslar</th>
+                <th className="px-4 py-3.5">Tarihler</th>
+                <th className="px-4 py-3.5 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {loading && users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                    Kayıtlı hesaplar yükleniyor...
+                  </td>
+                </tr>
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                    Kriterlere uygun kayıtlı hesap bulunamadı.
+                  </td>
+                </tr>
+              ) : (
+                users.map((u) => {
+                  const isBusy = busyId === u.id;
+                  const isSelf = currentAdminUserId === u.id;
+                  const isAdmin = u.role === 'admin';
+
+                  return (
+                    <tr key={u.id} className="transition hover:bg-slate-800/30">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white">
+                            {u.full_name || 'İsimsiz Üye'}
+                          </span>
+                          {isSelf && (
+                            <span className="rounded-md bg-[#2e60e0]/25 px-1.5 py-0.5 text-[10px] font-semibold text-blue-200">
+                              Sen
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] text-slate-400">{u.email}</div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={u.role || 'user'}
+                            disabled={isBusy || isSelf}
+                            onChange={(e) => handleRoleChange(u, e.target.value)}
+                            title={
+                              isSelf
+                                ? 'Kendi yetkinizi değiştiremezsiniz'
+                                : 'Kullanıcı yetkisini değiştir'
+                            }
+                            className={`rounded-lg border bg-slate-950 px-2.5 py-1 text-[11px] font-semibold focus:border-[#7e54f1] focus:outline-none disabled:opacity-50 ${
+                              isAdmin
+                                ? 'border-amber-500/40 text-amber-300'
+                                : 'border-slate-700 text-slate-200'
+                            }`}
+                          >
+                            <option value="user">Standart Üye</option>
+                            <option value="admin">Yönetici (Admin)</option>
+                          </select>
+                          {isAdmin && <Shield className="h-3.5 w-3.5 text-amber-400" />}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        {u.is_suspended ? (
+                          <div>
+                            <span className="inline-flex rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300 ring-1 ring-inset ring-rose-500/30">
+                              Askıya Alındı
+                            </span>
+                            {u.suspended_reason && (
+                              <div
+                                className="mt-1 max-w-[220px] truncate text-[11px] text-rose-300/80"
+                                title={u.suspended_reason}
+                              >
+                                Sebep: {u.suspended_reason}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
+                            Aktif
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1 font-mono text-[11px] text-slate-300">
+                          <KeyRound className="h-3 w-3 text-[#7e54f1]" />
+                          {u.license_count || 0}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-[11px] text-slate-400">
+                        <div>Kayıt: {formatDate(u.created_at)}</div>
+                        <div>Son Giriş: {formatDate(u.last_login_at)}</div>
+                        {u.suspended_at && (
+                          <div className="text-rose-300/80">
+                            Askı: {formatDate(u.suspended_at)}
+                          </div>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          {u.is_suspended ? (
+                            <button
+                              type="button"
+                              disabled={isBusy || isSelf}
+                              onClick={() => handleUnsuspend(u)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-50"
+                              title="Askıyı kaldır ve hesabı aktif et"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Aktif Et
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={isBusy || isSelf}
+                              onClick={() => {
+                                setSuspendTarget(u);
+                                setSuspendReason('');
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500 hover:text-slate-950 disabled:opacity-50"
+                              title={
+                                isSelf
+                                  ? 'Kendi hesabınızı askıya alamazsınız'
+                                  : 'Hesabı askıya al'
+                              }
+                            >
+                              <Ban className="h-3.5 w-3.5" />
+                              Askıya Al
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={isBusy || isSelf}
+                            onClick={() => handleDelete(u)}
+                            className="rounded-lg border border-slate-800 p-1.5 text-slate-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400 disabled:opacity-40"
+                            title={
+                              isSelf ? 'Kendi hesabınızı silemezsiniz' : 'Hesabı Kalıcı Olarak Sil'
+                            }
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Suspend Account Modal */}
+      {suspendTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleConfirmSuspend}
+            className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-slate-900 p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">Hesabı Askıya Al</h3>
+              <button
+                type="button"
+                onClick={() => setSuspendTarget(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-300">
+              <strong className="text-white">{suspendTarget.email}</strong> hesabı askıya alınacak.
+              Kullanıcı siteye giriş yapamayacak ve aktif oturumu sonlandırılacaktır.
+            </p>
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                Askıya Alma Sebebi (isteğe bağlı)
+              </label>
+              <input
+                type="text"
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                placeholder="Örn: Kural ihlali veya şüpheli etkinlik"
+                maxLength={300}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSuspendTarget(null)}
+                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="submit"
+                disabled={busyId === suspendTarget.id}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500 disabled:opacity-60"
+              >
+                <Ban className="h-3.5 w-3.5" />
+                Hesabı Askıya Al
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

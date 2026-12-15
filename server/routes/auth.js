@@ -41,9 +41,44 @@ function getAdminEmail() {
   return normalizeEmail(process.env.ADMIN_EMAIL || '');
 }
 
-router.get('/me', (req, res) => {
-  const user = getOptionalUser(req);
-  res.json({ user });
+router.get('/me', async (req, res, next) => {
+  try {
+    const user = getOptionalUser(req);
+    if (!user) {
+      return res.json({ user: null });
+    }
+
+    if (user.id > 0) {
+      const userRes = await query(
+        `SELECT id, email, full_name, role, is_suspended FROM users WHERE id = $1 LIMIT 1`,
+        [user.id]
+      );
+      if (userRes.rows.length === 0 || userRes.rows[0].is_suspended) {
+        clearUserCookie(res);
+        clearAdminCookie(res);
+        return res.json({ user: null });
+      }
+      const dbUser = userRes.rows[0];
+      const role = dbUser.role || 'user';
+      const isAdmin = role === 'admin';
+      if (!isAdmin) {
+        clearAdminCookie(res);
+      }
+      return res.json({
+        user: {
+          id: dbUser.id,
+          email: dbUser.email,
+          full_name: dbUser.full_name || '',
+          role,
+          isAdmin,
+        },
+      });
+    }
+
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // 1. Adım (Kayıt): E-postaya 6 haneli doğrulama kodu gönder
@@ -156,14 +191,14 @@ router.post('/register', authLimiter, async (req, res, next) => {
     const passwordHash = hashUserPassword(password);
     const inserted = await query(
       `
-      INSERT INTO users (email, password_hash, full_name, is_verified, last_login_at)
-      VALUES ($1, $2, $3, TRUE, NOW())
-      RETURNING id, email, full_name, created_at
+      INSERT INTO users (email, password_hash, full_name, role, is_verified, last_login_at)
+      VALUES ($1, $2, $3, 'user', TRUE, NOW())
+      RETURNING id, email, full_name, role, created_at
       `,
       [email, passwordHash, fullName]
     );
 
-    const user = { ...inserted.rows[0], isAdmin: false };
+    const user = { ...inserted.rows[0], role: inserted.rows[0].role || 'user', isAdmin: false };
     const token = signUserToken(user);
     setUserCookie(res, token);
 
@@ -220,7 +255,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     }
 
     const userRes = await query(
-      `SELECT id, email, password_hash, full_name FROM users WHERE LOWER(email) = $1 LIMIT 1`,
+      `SELECT id, email, password_hash, full_name, role, is_suspended, suspended_reason FROM users WHERE LOWER(email) = $1 LIMIT 1`,
       [email]
     );
 
@@ -233,17 +268,35 @@ router.post('/login', authLimiter, async (req, res, next) => {
       return res.status(401).json({ error: 'E-posta veya şifre hatalı.' });
     }
 
+    if (userRow.is_suspended) {
+      return res.status(403).json({
+        error: userRow.suspended_reason
+          ? `Hesabınız askıya alınmıştır. Sebep: ${userRow.suspended_reason}`
+          : 'Hesabınız askıya alınmıştır. Destek için yönetici ile iletişime geçin.',
+      });
+    }
+
     await query(`UPDATE users SET last_login_at = NOW() WHERE id = $1`, [userRow.id]);
 
+    const role = userRow.role || 'user';
+    const isAdmin = role === 'admin';
     const user = {
       id: userRow.id,
       email: userRow.email,
       full_name: userRow.full_name,
-      isAdmin: false,
+      role,
+      isAdmin,
     };
 
     const token = signUserToken(user);
     setUserCookie(res, token);
+
+    if (isAdmin) {
+      const adminToken = signAdminToken({ userId: userRow.id, email: userRow.email });
+      setAdminCookie(res, adminToken);
+    } else {
+      clearAdminCookie(res);
+    }
 
     res.json({ user });
   } catch (err) {
@@ -303,6 +356,7 @@ router.post('/admin-verify-code', authLimiter, async (req, res, next) => {
       id: 0,
       email: adminEmail,
       full_name: 'BNDEVS Yönetici',
+      role: 'super_admin',
       isAdmin: true,
     };
     const userToken = signUserToken(adminUser);
