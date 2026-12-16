@@ -168,6 +168,30 @@ export async function initDatabase() {
     );
   `);
 
+  // 4b. KVKK uyumlu, kullanıcı onaylı tek seferlik destek erişimi talepleri & denetim kaydı
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS support_access_requests (
+      id SERIAL PRIMARY KEY,
+      target_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      target_email TEXT NOT NULL,
+      requested_by_admin_id INTEGER,
+      requested_by_admin_email TEXT NOT NULL DEFAULT '',
+      reason TEXT NOT NULL DEFAULT '',
+      code_hash TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used BOOLEAN NOT NULL DEFAULT FALSE,
+      used_at TIMESTAMPTZ,
+      session_expires_at TIMESTAMPTZ,
+      ended_at TIMESTAMPTZ,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_support_access_target_user
+    ON support_access_requests (target_user_id, created_at DESC);
+  `);
+
   // 5. İletişim formu mesajları
   await db.query(`
     CREATE TABLE IF NOT EXISTS contact_messages (

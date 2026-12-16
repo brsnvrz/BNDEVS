@@ -24,7 +24,8 @@ export function verifyUserPassword(password, storedHash) {
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
-export function signUserToken(user) {
+export function signUserToken(user, options = {}) {
+  const { expiresIn = '7d', impersonation = null } = options;
   return jwt.sign(
     {
       role: 'user',
@@ -32,20 +33,21 @@ export function signUserToken(user) {
       email: user.email,
       fullName: user.full_name || '',
       userRole: user.role || (user.isAdmin ? 'admin' : 'user'),
-      isAdmin: Boolean(user.isAdmin),
+      isAdmin: impersonation ? false : Boolean(user.isAdmin),
+      ...(impersonation ? { impersonation } : {}),
     },
     getJwtSecret(),
-    { expiresIn: '7d' }
+    { expiresIn }
   );
 }
 
-export function setUserCookie(res, token) {
+export function setUserCookie(res, token, maxAgeMs = 7 * 24 * 60 * 60 * 1000) {
   const isProd = process.env.NODE_ENV === 'production';
   res.cookie(USER_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isProd,
     sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: maxAgeMs,
     path: '/',
   });
 }
@@ -60,12 +62,14 @@ export function getOptionalUser(req) {
   try {
     const decoded = jwt.verify(token, getJwtSecret());
     if (decoded.role !== 'user') return null;
+    const impersonation = decoded.impersonation || null;
     return {
       id: decoded.userId,
       email: decoded.email,
       full_name: decoded.fullName || '',
       role: decoded.userRole || (decoded.isAdmin ? 'admin' : 'user'),
-      isAdmin: Boolean(decoded.isAdmin),
+      isAdmin: impersonation ? false : Boolean(decoded.isAdmin),
+      ...(impersonation ? { impersonation } : {}),
     };
   } catch {
     return null;
@@ -89,14 +93,16 @@ export async function requireUser(req, res, next) {
       );
       if (userRes.rows.length === 0) {
         clearUserCookie(res);
-        clearAdminCookie(res);
+        if (!user.impersonation) {
+          clearAdminCookie(res);
+        }
         return res.status(401).json({
           error: 'Hesabınız bulunamadı. Lütfen tekrar giriş yapın.',
           code: 'AUTH_REQUIRED',
         });
       }
       const dbUser = userRes.rows[0];
-      if (dbUser.is_suspended) {
+      if (dbUser.is_suspended && !user.impersonation) {
         clearUserCookie(res);
         clearAdminCookie(res);
         return res.status(403).json({
@@ -107,7 +113,7 @@ export async function requireUser(req, res, next) {
         });
       }
       user.role = dbUser.role || 'user';
-      user.isAdmin = user.role === 'admin';
+      user.isAdmin = user.impersonation ? false : user.role === 'admin';
       user.full_name = dbUser.full_name || '';
     } catch (err) {
       return next(err);

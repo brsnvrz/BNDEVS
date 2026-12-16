@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import AuthModal from './components/AuthModal.jsx';
+import SupportAccessBanner from './components/SupportAccessBanner.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
@@ -45,6 +46,7 @@ export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
+        <SupportAccessBanner />
         <ScrollToTop />
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>

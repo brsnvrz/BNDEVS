@@ -53,15 +53,17 @@ router.get('/me', async (req, res, next) => {
         `SELECT id, email, full_name, role, is_suspended FROM users WHERE id = $1 LIMIT 1`,
         [user.id]
       );
-      if (userRes.rows.length === 0 || userRes.rows[0].is_suspended) {
+      if (userRes.rows.length === 0 || (userRes.rows[0].is_suspended && !user.impersonation)) {
         clearUserCookie(res);
-        clearAdminCookie(res);
+        if (!user.impersonation) {
+          clearAdminCookie(res);
+        }
         return res.json({ user: null });
       }
       const dbUser = userRes.rows[0];
       const role = dbUser.role || 'user';
-      const isAdmin = role === 'admin';
-      if (!isAdmin) {
+      const isAdmin = user.impersonation ? false : role === 'admin';
+      if (!isAdmin && !user.impersonation) {
         clearAdminCookie(res);
       }
       return res.json({
@@ -71,6 +73,7 @@ router.get('/me', async (req, res, next) => {
           full_name: dbUser.full_name || '',
           role,
           isAdmin,
+          ...(user.impersonation ? { impersonation: user.impersonation } : {}),
         },
       });
     }
@@ -368,7 +371,14 @@ router.post('/admin-verify-code', authLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/logout', (_req, res) => {
+router.post('/logout', async (req, res) => {
+  const currentUser = getOptionalUser(req);
+  if (currentUser?.impersonation?.requestId) {
+    await query(
+      `UPDATE support_access_requests SET ended_at = NOW() WHERE id = $1 AND ended_at IS NULL`,
+      [currentUser.impersonation.requestId]
+    ).catch(() => {});
+  }
   clearUserCookie(res);
   clearAdminCookie(res);
   res.json({ ok: true });

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   RefreshCw,
@@ -14,10 +15,16 @@ import {
   X,
   KeyRound,
   Crown,
+  LifeBuoy,
+  Mail,
+  ArrowRight,
 } from 'lucide-react';
 import { api, formatDate } from '../../api/client.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AccountsTab() {
+  const navigate = useNavigate();
+  const { setUser: setAuthUser, refreshUser } = useAuth();
   const [stats, setStats] = useState({ total: 0, active: 0, suspended: 0, admins: 0 });
   const [users, setUsers] = useState([]);
   const [rootAdmin, setRootAdmin] = useState(null);
@@ -34,6 +41,16 @@ export default function AccountsTab() {
   // Suspend Modal state
   const [suspendTarget, setSuspendTarget] = useState(null);
   const [suspendReason, setSuspendReason] = useState('');
+
+  // Support Access (Impersonation) Modal state
+  const [supportTarget, setSupportTarget] = useState(null);
+  const [supportStep, setSupportStep] = useState('request'); // 'request' | 'verify'
+  const [supportReason, setSupportReason] = useState('');
+  const [supportCode, setSupportCode] = useState('');
+  const [supportInfo, setSupportInfo] = useState('');
+  const [supportDevCode, setSupportDevCode] = useState('');
+  const [supportError, setSupportError] = useState('');
+  const [supportBusy, setSupportBusy] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -130,6 +147,67 @@ export default function AccountsTab() {
       alert(err.message);
     } finally {
       setBusyId(null);
+    }
+  }
+
+  function openSupportModal(user) {
+    setSupportTarget(user);
+    setSupportStep('request');
+    setSupportReason('');
+    setSupportCode('');
+    setSupportInfo('');
+    setSupportDevCode('');
+    setSupportError('');
+  }
+
+  function closeSupportModal() {
+    if (supportBusy) return;
+    setSupportTarget(null);
+  }
+
+  async function handleRequestSupportCode(e) {
+    if (e) e.preventDefault();
+    if (!supportTarget) return;
+    setSupportBusy(true);
+    setSupportError('');
+    try {
+      const data = await api.adminRequestSupportAccess(supportTarget.id, {
+        reason: supportReason.trim(),
+      });
+      setSupportInfo(data.message || `Onay kodu ${supportTarget.email} adresine gönderildi.`);
+      setSupportDevCode(data.devCode || '');
+      setSupportCode('');
+      setSupportStep('verify');
+    } catch (err) {
+      setSupportError(err.message || 'Onay kodu gönderilemedi.');
+    } finally {
+      setSupportBusy(false);
+    }
+  }
+
+  async function handleVerifySupportCode(e) {
+    e.preventDefault();
+    if (!supportTarget) return;
+    const cleanCode = supportCode.replace(/\D/g, '').slice(0, 6);
+    if (cleanCode.length !== 6) {
+      setSupportError('Lütfen 6 haneli tek seferlik onay kodunu eksiksiz girin.');
+      return;
+    }
+    setSupportBusy(true);
+    setSupportError('');
+    try {
+      const data = await api.adminVerifySupportAccess(supportTarget.id, { code: cleanCode });
+      if (data?.user) {
+        setAuthUser(data.user);
+      } else {
+        await refreshUser();
+      }
+      setSupportTarget(null);
+      navigate('/');
+    } catch (err) {
+      setSupportError(err.message || 'Onay kodu doğrulanamadı.');
+    } finally {
+      setSupportBusy(false);
     }
   }
 
@@ -372,6 +450,21 @@ export default function AccountsTab() {
 
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isBusy || isSelf}
+                            onClick={() => openSupportModal(u)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300 transition hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-40"
+                            title={
+                              isSelf
+                                ? 'Kendi hesabınız için destek erişimi açamazsınız'
+                                : 'Kullanıcı e-posta onayıyla tek seferlik destek erişimi başlat'
+                            }
+                          >
+                            <LifeBuoy className="h-3.5 w-3.5" />
+                            Destek Erişimi
+                          </button>
+
                           {u.is_suspended ? (
                             <button
                               type="button"
@@ -424,6 +517,143 @@ export default function AccountsTab() {
           </table>
         </div>
       </div>
+
+      {/* Support Access (KVKK-Compliant One-Time OTP) Modal */}
+      {supportTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-cyan-500/30 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+                  <LifeBuoy className="h-4 w-4" />
+                </div>
+                <h3 className="text-base font-bold text-white">Tek Seferlik Destek Erişimi</h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeSupportModal}
+                disabled={supportBusy}
+                className="text-slate-400 hover:text-white disabled:opacity-50"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-[11px] leading-relaxed text-emerald-200">
+              <strong>KVKK Uyumlu Akış:</strong> Kullanıcının şifresi hiçbir şekilde görüntülenmez.{' '}
+              <span className="font-mono text-white">{supportTarget.email}</span> adresine 6 haneli
+              tek seferlik onay kodu gider; kullanıcı kodu paylaştığında 15 dakikalık geçici destek
+              oturumu açılır.
+            </div>
+
+            {supportError && (
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>{supportError}</span>
+              </div>
+            )}
+
+            {supportStep === 'request' ? (
+              <form onSubmit={handleRequestSupportCode} className="mt-4 space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Destek Sebebi (kullanıcıya giden e-postada görünür, isteğe bağlı)
+                  </label>
+                  <input
+                    type="text"
+                    value={supportReason}
+                    onChange={(e) => setSupportReason(e.target.value)}
+                    placeholder="Örn: Lisans indirme hatası kontrolü"
+                    maxLength={300}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={closeSupportModal}
+                    disabled={supportBusy}
+                    className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={supportBusy}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    {supportBusy ? 'Gönderiliyor...' : 'Onay Kodu Gönder'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifySupportCode} className="mt-4 space-y-4">
+                {supportInfo && (
+                  <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-xs text-cyan-200">
+                    {supportInfo}
+                  </div>
+                )}
+
+                {supportDevCode && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                    <strong>Geliştirici Modu Kodu:</strong>{' '}
+                    <span className="font-mono font-bold tracking-widest text-white">
+                      {supportDevCode}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Kullanıcının Paylaştığı 6 Haneli Tek Seferlik Kod
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoFocus
+                    value={supportCode}
+                    onChange={(e) => setSupportCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    maxLength={6}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] text-cyan-300 placeholder-slate-600 focus:border-cyan-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleRequestSupportCode()}
+                    disabled={supportBusy}
+                    className="text-xs font-medium text-slate-400 underline-offset-4 hover:text-cyan-300 hover:underline disabled:opacity-50"
+                  >
+                    Yeni Kod Gönder
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={closeSupportModal}
+                      disabled={supportBusy}
+                      className="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                    >
+                      İptal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={supportBusy || supportCode.length !== 6}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                    >
+                      {supportBusy ? 'Doğrulanıyor...' : 'Hesaba Geç'}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Suspend Account Modal */}
       {suspendTarget && (

@@ -407,4 +407,18 @@ export const api = {
     request(`/api/admin/users/${id}`, {
       method: 'DELETE',
     }),
+  adminRequestSupportAccess: (id, payload = {}) =>
+    request(`/api/admin/users/${id}/support-access/request`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminVerifySupportAccess: (id, payload) =>
+    request(`/api/admin/users/${id}/support-access/verify`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminExitSupportAccess: () =>
+    request('/api/admin/support-access/exit', {
+      method: 'POST',
+    }),
 };

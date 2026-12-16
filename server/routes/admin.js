@@ -19,6 +19,8 @@ import {
   isValidEmail,
   normalizeEmail,
 } from '../utils/license.js';
+import { isSmtpConfigured, sendSupportAccessCodeEmail } from '../utils/mailer.js';
+import { getOptionalUser, setUserCookie, signUserToken } from '../middleware/userAuth.js';
 
 const router = express.Router();
 
@@ -1582,6 +1584,274 @@ router.delete('/users/:id', async (req, res, next) => {
     ]);
 
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- KVKK UYUMLU TEK SEFERLİK DESTEK ERİŞİMİ (IMPERSONATION) ----------
+
+const SUPPORT_ACCESS_CODE_TTL_MS = 10 * 60 * 1000; // 10 dakika
+const SUPPORT_ACCESS_SESSION_MINUTES = 15; // 15 dakika geçici oturum
+const SUPPORT_ACCESS_SESSION_MS = SUPPORT_ACCESS_SESSION_MINUTES * 60 * 1000;
+const SUPPORT_ACCESS_MAX_ATTEMPTS = 5;
+
+const supportAccessRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Çok fazla destek erişimi kodu talep edildi. Lütfen biraz bekleyin.' },
+});
+
+const supportAccessVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Çok fazla kod doğrulama denemesi yapıldı. Lütfen biraz bekleyin.' },
+});
+
+function hashSupportCode(code) {
+  return crypto.createHash('sha256').update(String(code)).digest('hex');
+}
+
+function timingSafeHexEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+}
+
+// 1. Adım: Hedef kullanıcının e-postasına tek seferlik 6 haneli onay kodu gönder
+router.post('/users/:id/support-access/request', supportAccessRequestLimiter, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (req.admin?.userId && req.admin.userId === id) {
+      return res.status(400).json({ error: 'Kendi hesabınız için destek erişimi talep edemezsiniz.' });
+    }
+
+    const userRes = await query(
+      `SELECT id, email, full_name, role, is_suspended FROM users WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Hesap bulunamadı.' });
+    }
+
+    const targetUser = userRes.rows[0];
+    const reason = String(req.body?.reason || '').trim().slice(0, 300);
+    const adminEmail = req.admin?.email || normalizeEmail(process.env.ADMIN_EMAIL || '') || 'admin';
+    const adminUserId = req.admin?.userId || null;
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const codeHash = hashSupportCode(code);
+    const expiresAt = new Date(Date.now() + SUPPORT_ACCESS_CODE_TTL_MS);
+
+    // Önceki kullanılmamış kodları iptal et
+    await query(
+      `UPDATE support_access_requests SET used = TRUE WHERE target_user_id = $1 AND used = FALSE`,
+      [targetUser.id]
+    );
+
+    const inserted = await query(
+      `
+      INSERT INTO support_access_requests (
+        target_user_id,
+        target_email,
+        requested_by_admin_id,
+        requested_by_admin_email,
+        reason,
+        code_hash,
+        expires_at
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING id, expires_at
+      `,
+      [targetUser.id, targetUser.email, adminUserId, adminEmail, reason, codeHash, expiresAt]
+    );
+
+    const mailResult = await sendSupportAccessCodeEmail(targetUser.email, code, {
+      reason,
+      adminEmail,
+      durationMinutes: SUPPORT_ACCESS_SESSION_MINUTES,
+    });
+
+    res.json({
+      ok: true,
+      request_id: inserted.rows[0].id,
+      email: targetUser.email,
+      expires_at: inserted.rows[0].expires_at,
+      duration_minutes: SUPPORT_ACCESS_SESSION_MINUTES,
+      smtpConfigured: isSmtpConfigured(),
+      message: mailResult.delivered
+        ? `Tek seferlik onay kodu ${targetUser.email} adresine gönderildi. (10 dakika geçerlidir)`
+        : 'SMTP ayarlı olmadığı için onay kodu sunucu terminaline yazdırıldı.',
+      ...(mailResult.devMode && process.env.NODE_ENV !== 'production' ? { devCode: code } : {}),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2. Adım: Kullanıcının paylaştığı tek seferlik kodu doğrula ve geçici destek oturumu başlat
+router.post('/users/:id/support-access/verify', supportAccessVerifyLimiter, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const code = String(req.body?.code || '').trim();
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (!/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: 'Lütfen 6 haneli tek seferlik onay kodunu girin.' });
+    }
+
+    const reqRes = await query(
+      `
+      SELECT id, target_user_id, target_email, code_hash, expires_at, attempts
+      FROM support_access_requests
+      WHERE target_user_id = $1 AND used = FALSE
+      ORDER BY created_at DESC
+      LIMIT 1
+      `,
+      [id]
+    );
+
+    if (reqRes.rows.length === 0) {
+      return res.status(400).json({
+        error: 'Aktif destek erişimi kodu bulunamadı. Lütfen önce kullanıcıya yeni bir onay kodu gönderin.',
+      });
+    }
+
+    const record = reqRes.rows[0];
+    if (new Date(record.expires_at) <= new Date()) {
+      await query(`UPDATE support_access_requests SET used = TRUE WHERE id = $1`, [record.id]);
+      return res.status(400).json({
+        error: 'Onay kodunun süresi dolmuş. Lütfen yeni bir kod gönderin.',
+      });
+    }
+
+    const incomingHash = hashSupportCode(code);
+    if (!timingSafeHexEqual(incomingHash, record.code_hash)) {
+      const nextAttempts = Number(record.attempts || 0) + 1;
+      const exhausted = nextAttempts >= SUPPORT_ACCESS_MAX_ATTEMPTS;
+      await query(
+        `UPDATE support_access_requests SET attempts = $1, used = CASE WHEN $2 THEN TRUE ELSE used END WHERE id = $3`,
+        [nextAttempts, exhausted, record.id]
+      );
+      return res.status(400).json({
+        error: exhausted
+          ? 'Çok fazla hatalı deneme nedeniyle kod iptal edildi. Lütfen yeni bir onay kodu gönderin.'
+          : `Onay kodu hatalı. (Kalan deneme: ${SUPPORT_ACCESS_MAX_ATTEMPTS - nextAttempts})`,
+      });
+    }
+
+    const sessionExpiresAt = new Date(Date.now() + SUPPORT_ACCESS_SESSION_MS);
+
+    // Tek seferlik kullanımı atomik olarak kilitle
+    const consumed = await query(
+      `
+      UPDATE support_access_requests
+      SET used = TRUE, used_at = NOW(), session_expires_at = $1
+      WHERE id = $2 AND used = FALSE
+      RETURNING id
+      `,
+      [sessionExpiresAt, record.id]
+    );
+    if (consumed.rows.length === 0) {
+      return res.status(400).json({
+        error: 'Bu onay kodu zaten kullanılmış. Yeni bir kod talep edin.',
+      });
+    }
+
+    const userRes = await query(
+      `SELECT id, email, full_name, role FROM users WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Hedef hesap bulunamadı.' });
+    }
+
+    const targetUser = userRes.rows[0];
+    const adminEmail = req.admin?.email || normalizeEmail(process.env.ADMIN_EMAIL || '') || 'admin';
+    const impersonation = {
+      requestId: record.id,
+      adminUserId: req.admin?.userId || 0,
+      adminEmail,
+      expiresAt: sessionExpiresAt.toISOString(),
+    };
+
+    const impersonatedUser = {
+      id: targetUser.id,
+      email: targetUser.email,
+      full_name: targetUser.full_name || '',
+      role: targetUser.role || 'user',
+      isAdmin: false,
+      impersonation,
+    };
+
+    const token = signUserToken(impersonatedUser, {
+      expiresIn: `${SUPPORT_ACCESS_SESSION_MINUTES}m`,
+      impersonation,
+    });
+    setUserCookie(res, token, SUPPORT_ACCESS_SESSION_MS);
+
+    res.json({
+      ok: true,
+      user: impersonatedUser,
+      expires_at: sessionExpiresAt.toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 3. Adım: Destek erişimini sonlandır ve yöneticinin kendi oturumuna geri dön
+router.post('/support-access/exit', async (req, res, next) => {
+  try {
+    const currentUser = getOptionalUser(req);
+    if (currentUser?.impersonation?.requestId) {
+      await query(
+        `UPDATE support_access_requests SET ended_at = NOW() WHERE id = $1 AND ended_at IS NULL`,
+        [currentUser.impersonation.requestId]
+      );
+    }
+
+    let restoredUser;
+    if (req.admin?.userId) {
+      const adminRes = await query(
+        `SELECT id, email, full_name, role FROM users WHERE id = $1 LIMIT 1`,
+        [req.admin.userId]
+      );
+      if (adminRes.rows.length > 0) {
+        const row = adminRes.rows[0];
+        restoredUser = {
+          id: row.id,
+          email: row.email,
+          full_name: row.full_name || '',
+          role: row.role || 'admin',
+          isAdmin: row.role === 'admin',
+        };
+      }
+    }
+
+    if (!restoredUser) {
+      const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL || '');
+      restoredUser = {
+        id: 0,
+        email: adminEmail || 'admin@bndevs.com',
+        full_name: 'BNDEVS Yönetici',
+        role: 'super_admin',
+        isAdmin: true,
+      };
+    }
+
+    const token = signUserToken(restoredUser);
+    setUserCookie(res, token);
+
+    res.json({ ok: true, user: restoredUser });
   } catch (err) {
     next(err);
   }
