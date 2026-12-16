@@ -1,25 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BrandLogo from '../BrandLogo.jsx';
 
 export const CURSOR_AGENTS = [
-  { name: 'Barış', color: '#facc15', text: '#080808' },
+  { name: 'Barış', color: '#22d3ee', text: '#080808' },
   { name: 'Layout', color: '#3b82f6', text: '#ffffff' },
-  { name: 'Type', color: '#22c55e', text: '#080808' },
-  { name: 'Grid', color: '#ef4444', text: '#ffffff' },
+  { name: 'Type', color: '#7e54f1', text: '#ffffff' },
+  { name: 'Grid', color: '#38bdf8', text: '#080808' },
   { name: 'UI', color: '#06b6d4', text: '#080808' },
   { name: 'Core', color: '#a855f7', text: '#ffffff' },
-  { name: 'Color', color: '#facc15', text: '#080808' },
-  { name: 'Motion', color: '#f97316', text: '#080808' },
-  { name: 'API', color: '#3b82f6', text: '#ffffff' },
-  { name: 'Cloud', color: '#10b981', text: '#080808' },
-  { name: 'Lisans', color: '#ec4899', text: '#ffffff' },
-  { name: 'Vector', color: '#eab308', text: '#080808' },
-  { name: 'Canvas', color: '#38bdf8', text: '#080808' },
-  { name: 'Build', color: '#4ade80', text: '#080808' },
-  { name: 'Code', color: '#fb7185', text: '#080808' },
-  { name: 'Sync', color: '#60a5fa', text: '#080808' },
-  { name: 'Native', color: '#facc15', text: '#080808' },
-  { name: 'Deploy', color: '#2dd4bf', text: '#080808' },
+  { name: 'Color', color: '#22d3ee', text: '#080808' },
+  { name: 'Motion', color: '#6366f1', text: '#ffffff' },
+  { name: 'API', color: '#2e60e0', text: '#ffffff' },
+  { name: 'Cloud', color: '#2dd4bf', text: '#080808' },
+  { name: 'Lisans', color: '#8b5cf6', text: '#ffffff' },
+  { name: 'Vector', color: '#38bdf8', text: '#080808' },
+  { name: 'Canvas', color: '#22d3ee', text: '#080808' },
+  { name: 'Build', color: '#60a5fa', text: '#080808' },
+  { name: 'Code', color: '#7e54f1', text: '#ffffff' },
+  { name: 'Sync', color: '#3b82f6', text: '#ffffff' },
+  { name: 'Native', color: '#22d3ee', text: '#080808' },
+  { name: 'Deploy', color: '#34d399', text: '#080808' },
 ];
 
 export function CursorArrow({ color = '#ffffff', size = 14 }) {
@@ -43,7 +44,7 @@ export function CursorArrow({ color = '#ffffff', size = 14 }) {
   );
 }
 
-export default function SelfBuildIntro({ open, onComplete, monogram = 'BN' }) {
+export default function SelfBuildIntro({ open, onComplete }) {
   const [phase, setPhase] = useState('orbit'); // orbit -> burst -> done
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function SelfBuildIntro({ open, onComplete, monogram = 'BN' }) {
           <div className="relative flex h-72 w-72 items-center justify-center">
             {CURSOR_AGENTS.map((agent, idx) => {
               const angle = (idx / CURSOR_AGENTS.length) * Math.PI * 2;
-              const radius = idx % 2 === 0 ? 102 : 76;
+              const radius = idx % 2 === 0 ? 106 : 78;
               const startX = Math.cos(angle) * radius;
               const startY = Math.sin(angle) * radius;
               const burstX = Math.cos(angle) * 460;
@@ -113,7 +114,7 @@ export default function SelfBuildIntro({ open, onComplete, monogram = 'BN' }) {
               );
             })}
 
-            {/* Centered BN Monogram Tile */}
+            {/* Centered BNDEVS Logo Tile */}
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={
@@ -122,9 +123,9 @@ export default function SelfBuildIntro({ open, onComplete, monogram = 'BN' }) {
                   : { scale: 1, opacity: 1 }
               }
               transition={{ duration: 0.38 }}
-              className="relative z-10 flex h-14 w-14 items-center justify-center rounded-xl border border-white/20 bg-[#141414] shadow-[0_0_40px_rgba(250,204,21,0.12)]"
+              className="relative z-10 flex h-16 w-20 items-center justify-center rounded-xl border border-[#22d3ee]/40 bg-[#111111] px-2.5 shadow-[0_0_45px_rgba(34,211,238,0.18)]"
             >
-              <span className="font-display text-xl tracking-wider text-white">{monogram}</span>
+              <BrandLogo className="h-9 w-auto drop-shadow-[0_0_12px_rgba(34,211,238,0.45)]" />
               <span className="absolute -bottom-6 whitespace-nowrap font-mono text-[10px] tracking-widest text-zinc-500">
                 18 CURSORS ASSEMBLING...
               </span>

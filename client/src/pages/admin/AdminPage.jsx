@@ -6,9 +6,7 @@ import {
   HardDriveUpload,
   LogOut,
   ExternalLink,
-  ShieldCheck,
   LogIn,
-  Terminal,
   Globe,
   Users,
 } from 'lucide-react';
@@ -22,7 +20,7 @@ import ReferencesTab from './ReferencesTab.jsx';
 import BrandLogo from '../../components/BrandLogo.jsx';
 
 export default function AdminPage() {
-  const [authState, setAuthState] = useState('checking'); // checking | unauthenticated | authenticated
+  const [authState, setAuthState] = useState('checking');
   const [activeTab, setActiveTab] = useState('licenses');
   const { openAuthModal, logout } = useAuth();
   const navigate = useNavigate();
@@ -48,7 +46,7 @@ export default function AdminPage() {
 
   if (authState === 'checking') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
+      <div className="admin-theme flex min-h-screen items-center justify-center font-mono text-xs text-zinc-400">
         Yönetici oturumu kontrol ediliyor...
       </div>
     );
@@ -56,15 +54,15 @@ export default function AdminPage() {
 
   if (authState !== 'authenticated') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 bg-grid-pattern px-4">
-        <div className="w-full max-w-sm rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center shadow-2xl backdrop-blur-xl">
-          <div className="mx-auto flex items-center justify-center">
-            <BrandLogo className="h-12 w-auto drop-shadow-[0_0_16px_rgba(115,74,229,0.45)]" />
+      <div className="admin-theme flex min-h-screen items-center justify-center px-4">
+        <div className="w-full max-w-sm rounded-lg border border-white/15 bg-[#0e0e0e] p-8 text-center shadow-2xl">
+          <div className="mx-auto flex h-16 w-20 items-center justify-center rounded-xl border border-[#22d3ee]/35 bg-[#121212] px-2.5">
+            <BrandLogo className="h-9 w-auto drop-shadow-[0_0_12px_rgba(34,211,238,0.4)]" />
           </div>
-          <h1 className="mt-4 text-lg font-extrabold text-white">
-            BN<span className="text-[#7e54f1]">DEVS</span> Yönetim Paneli
+          <h1 className="font-display mt-5 text-3xl tracking-wide text-white">
+            BN<span className="animate-gradient-text">DEVS</span> ADMIN
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-slate-400">
+          <p className="mt-2 text-xs leading-relaxed text-zinc-400">
             Admin paneline erişmek için normal <strong>Giriş Yap</strong> ekranından yönetici
             e-posta ve şifrenizle giriş yapıp e-postanıza gelen 6 haneli doğrulama kodunu
             onaylayın.
@@ -73,14 +71,14 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleOpenUnifiedLogin}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl theme-btn-primary py-2.5 text-sm font-bold text-white transition"
+            className="theme-btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-xs font-extrabold uppercase tracking-wider transition"
           >
             <LogIn className="h-4 w-4" />
             Giriş Yap Ekranını Aç
           </button>
 
-          <div className="mt-5 border-t border-slate-800 pt-4">
-            <Link to="/" className="text-xs text-slate-400 hover:text-[#7e54f1]">
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <Link to="/" className="font-mono text-xs text-zinc-400 transition hover:text-[#22d3ee]">
               ← Ana Sayfaya Dön
             </Link>
           </div>
@@ -98,17 +96,20 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
+    <div className="admin-theme min-h-screen text-zinc-100">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080808]/92 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <BrandLogo className="h-9 w-auto drop-shadow-[0_0_10px_rgba(115,74,229,0.35)]" />
+            <div className="flex h-9 items-center justify-center rounded-md border border-white/15 bg-[#111111] px-2">
+              <BrandLogo className="h-5 w-auto drop-shadow-[0_0_8px_rgba(34,211,238,0.35)]" />
+            </div>
             <div>
               <span className="text-sm font-extrabold tracking-tight text-white">
-                BN<span className="text-[#7e54f1]">DEVS</span> Admin Paneli
+                BN<span className="animate-gradient-text">DEVS</span>{' '}
+                <span className="font-mono text-xs font-semibold text-zinc-400">ADMIN</span>
               </span>
-              <span className="block text-[11px] text-slate-400">
-                Ürün, Setup & Lisans Kontrol Merkezi
+              <span className="block font-mono text-[10px] text-zinc-500">
+                Ürün, Setup &amp; Lisans Kontrol Merkezi
               </span>
             </div>
           </div>
@@ -116,7 +117,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#111111] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-[#22d3ee] hover:text-[#22d3ee]"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Siteyi Gör</span>
@@ -124,7 +125,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
             >
               <LogOut className="h-3.5 w-3.5" />
               Çıkış
@@ -133,7 +134,7 @@ export default function AdminPage() {
         </div>
 
         {/* Tab Bar */}
-        <div className="border-t border-slate-900 bg-slate-950/60">
+        <div className="border-t border-white/[0.06] bg-[#080808]/80">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -143,10 +144,10 @@ export default function AdminPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 font-mono text-xs font-semibold transition ${
                     active
-                      ? 'border-[#7e54f1] text-[#60a5fa]'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                      ? 'border-[#22d3ee] text-[#22d3ee]'
+                      : 'border-transparent text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <Icon className="h-4 w-4" />

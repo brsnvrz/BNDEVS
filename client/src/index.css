@@ -7,17 +7,20 @@
   --surface: #0e0e0e;
   --surface-2: #141414;
   --border-subtle: rgba(255, 255, 255, 0.11);
-  --accent-yellow: #facc15;
-  --accent-yellow-bright: #e5ff00;
+
+  /* BNDEVS Logo Palette (Cyan -> Royal Blue -> Purple) */
+  --brand-cyan: #22d3ee;
+  --brand-blue: #2e60e0;
+  --brand-purple: #7e54f1;
   --figma-blue: #3b82f6;
 
   /* Backward-compatible CSS vars for secondary pages & admin */
-  --a1: 250, 204, 21;
-  --a2: 59, 130, 246;
-  --a3: 229, 255, 0;
-  --a4: 250, 204, 21;
-  --grad-text: linear-gradient(90deg, #facc15, #fef08a, #facc15);
-  --grad-btn: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  --a1: 34, 211, 238;   /* #22d3ee logo electric cyan */
+  --a2: 126, 84, 241;   /* #7e54f1 logo vivid purple */
+  --a3: 46, 96, 224;    /* #2e60e0 logo royal blue */
+  --a4: 56, 189, 248;   /* #38bdf8 sky cyan */
+  --grad-text: linear-gradient(90deg, #22d3ee, #3b82f6, #7e54f1, #22d3ee);
+  --grad-btn: linear-gradient(135deg, #22d3ee 0%, #2e60e0 55%, #734ae5 100%);
 }
 
 @layer base {
@@ -50,29 +53,24 @@
   }
 }
 
-/* Condensed Display Font (Ravi-style uppercase impact typography) */
+/* Condensed Display Font */
 .font-display {
   font-family: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
   letter-spacing: 0.015em;
   text-transform: uppercase;
 }
 
-/* Hollow Outlined Display Text (like DEVELOPER in the hero) */
+/* Hollow Outlined Display Text */
 .text-stroke-white {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.32);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.30);
   paint-order: stroke fill;
 }
 
 @media (min-width: 768px) {
   .text-stroke-white {
-    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.34);
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.32);
   }
-}
-
-.text-stroke-yellow {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(250, 204, 21, 0.65);
 }
 
 /* Dotted Canvas Grid utility */
@@ -87,29 +85,32 @@
   background-size: 24px 24px;
 }
 
-/* Primary Yellow CTA Button */
+/* Primary BNDEVS Logo Gradient Button */
 .theme-btn-primary {
-  background: #facc15;
-  color: #080808 !important;
-  box-shadow: 0 8px 30px rgba(250, 204, 21, 0.22);
+  background: linear-gradient(135deg, #22d3ee 0%, #2e60e0 55%, #734ae5 100%);
+  color: #ffffff !important;
+  box-shadow: 0 8px 28px rgba(34, 211, 238, 0.22);
 }
 
 .theme-btn-primary:hover {
-  background: #fde047;
-  box-shadow: 0 12px 38px rgba(250, 204, 21, 0.34);
+  filter: brightness(1.1);
+  box-shadow: 0 12px 36px rgba(126, 84, 241, 0.34);
 }
 
-/* Animated Gradient Text fallback */
+/* Brand Logo Gradient Text */
 .animate-gradient-text {
-  color: #facc15;
+  background: linear-gradient(90deg, #22d3ee, #3b82f6, #7e54f1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Figma Selection Bounding Box */
 .figma-wireframe {
   position: relative;
-  outline: 1.5px solid #3b82f6;
+  outline: 1.5px solid #22d3ee;
   outline-offset: 2px;
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(34, 211, 238, 0.05);
 }
 
 .figma-handle {
@@ -117,7 +118,7 @@
   width: 7px;
   height: 7px;
   background: #ffffff;
-  border: 1.5px solid #3b82f6;
+  border: 1.5px solid #22d3ee;
   z-index: 20;
   pointer-events: none;
 }
@@ -142,7 +143,35 @@
 }
 
 .aurora-border-card:hover {
-  border-color: rgba(250, 204, 21, 0.45);
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+/* Admin Panel cohesive matte dark dotted canvas overrides */
+.admin-theme {
+  background-color: #080808;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.admin-theme .bg-slate-900,
+.admin-theme .bg-slate-900\/80,
+.admin-theme .bg-slate-900\/70,
+.admin-theme .bg-slate-900\/60,
+.admin-theme .bg-slate-900\/50 {
+  background-color: #0e0e0e;
+}
+
+.admin-theme .bg-slate-950,
+.admin-theme .bg-slate-950\/90,
+.admin-theme .bg-slate-950\/80,
+.admin-theme .bg-slate-950\/60 {
+  background-color: rgba(8, 8, 8, 0.92);
+}
+
+.admin-theme .border-slate-800,
+.admin-theme .border-slate-800\/80,
+.admin-theme .border-slate-700 {
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Shimmer Sweep */
@@ -156,7 +185,7 @@
   position: absolute;
   inset: 0;
   width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
   transform: translateX(-130%) skewX(-20deg);
   pointer-events: none;
 }

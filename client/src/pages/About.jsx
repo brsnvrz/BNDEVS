@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Cpu, Database, Layers, Lock, RotateCcw } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo.jsx';
 import MultiplayerCursors from '../components/selfbuild/MultiplayerCursors.jsx';
 import { WireframeBlock, TypedText } from '../components/selfbuild/WireframeBlock.jsx';
 
@@ -118,7 +119,7 @@ export default function About() {
             wireDuration={680}
             label="About / Display"
             builder="Type"
-            builderColor="#22c55e"
+            builderColor="#7e54f1"
             buildKey={buildKey}
             scrollTrigger={false}
           >
@@ -133,7 +134,7 @@ export default function About() {
               <div className="-mt-7 sm:-mt-14 lg:-mt-20">
                 <p className="font-mono text-xs text-zinc-400 sm:text-sm">Merhaba, ben</p>
                 <h1 className="font-display text-6xl leading-[0.9] text-white sm:text-8xl lg:text-[102px]">
-                  BARIŞ NEVRUZ<span className="text-[#facc15]">.</span>
+                  BARIŞ NEVRUZ<span className="text-[#22d3ee]">.</span>
                 </h1>
               </div>
             </div>
@@ -147,12 +148,12 @@ export default function About() {
                 wireDuration={740}
                 label="Founder / Bio"
                 builder="Barış"
-                builderColor="#facc15"
+                builderColor="#22d3ee"
                 buildKey={buildKey}
                 scrollTrigger={false}
               >
                 <p className="font-mono text-xs font-semibold text-zinc-300">
-                  <span className="mr-2 inline-block h-2 w-2 rounded-sm bg-[#facc15]" />
+                  <span className="mr-2 inline-block h-2 w-2 rounded-sm bg-[#22d3ee]" />
                   BNDEVS Kurucusu &amp; Full-Stack / Masaüstü Yazılım Geliştiricisi
                 </p>
 
@@ -169,14 +170,14 @@ export default function About() {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     to="/urunler"
-                    className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-[#facc15]"
+                    className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-[#22d3ee]"
                   >
                     Ürünlerimi Gör
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
                     to="/iletisim"
-                    className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-[#111111] px-5 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-[#facc15] hover:text-[#facc15]"
+                    className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-[#111111] px-5 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-[#22d3ee] hover:text-[#22d3ee]"
                   >
                     İletişime Geç
                   </Link>
@@ -184,27 +185,23 @@ export default function About() {
               </WireframeBlock>
             </div>
 
-            {/* Founder Monochrome Circular Portrait / Monogram Card */}
+            {/* Founder Circular Emblem featuring BNDEVS Logo */}
             <div className="flex flex-col items-center justify-center lg:col-span-5">
               <WireframeBlock
                 delay={480}
                 wireDuration={760}
-                label="Founder / Avatar"
+                label="Founder / Logo"
                 builder="Vector"
-                builderColor="#eab308"
+                builderColor="#38bdf8"
                 buildKey={buildKey}
                 scrollTrigger={false}
               >
                 <div className="flex flex-col items-center">
-                  <div className="relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-[#111111] shadow-2xl sm:h-56 sm:w-56">
-                    <div className="flex flex-col items-center justify-center text-center">
-                      <span className="font-display text-6xl tracking-wider text-white sm:text-7xl">
-                        BN<span className="text-[#facc15]">.</span>
-                      </span>
-                      <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
-                        BARIŞ NEVRUZ
-                      </span>
-                    </div>
+                  <div className="relative flex h-48 w-48 flex-col items-center justify-center overflow-hidden rounded-full border-2 border-[#22d3ee]/40 bg-[#0e0e0e] p-8 shadow-[0_0_55px_rgba(34,211,238,0.14)] sm:h-56 sm:w-56">
+                    <BrandLogo className="h-24 w-auto drop-shadow-[0_0_16px_rgba(34,211,238,0.35)]" />
+                    <span className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                      BARIŞ NEVRUZ
+                    </span>
                   </div>
                   <span className="mt-3 rounded border border-white/15 bg-[#0e0e0e] px-3 py-0.5 font-mono text-[10px] text-zinc-300">
                     Built in public • BNDEVS
@@ -220,14 +217,13 @@ export default function About() {
       <section className="border-b border-white/10 py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12">
-            {/* Left Column: Narrative + Yellow Quote Box */}
             <div className="lg:col-span-6">
               <WireframeBlock
                 delay={100}
                 wireDuration={680}
                 label="Story / Narrative"
                 builder="Barış"
-                builderColor="#facc15"
+                builderColor="#22d3ee"
                 buildKey={buildKey}
               >
                 <h2 className="font-display text-4xl tracking-tight text-white sm:text-6xl">
@@ -248,31 +244,29 @@ export default function About() {
                   </p>
                 </div>
 
-                {/* Iconic Yellow-Bordered Quote Box (from video) */}
-                <blockquote className="mt-7 border-l-2 border-[#facc15] bg-white/[0.03] px-5 py-4 text-sm font-medium italic leading-relaxed text-zinc-200">
+                <blockquote className="mt-7 border-l-2 border-[#22d3ee] bg-white/[0.03] px-5 py-4 text-sm font-medium italic leading-relaxed text-zinc-200">
                   &ldquo;Karmaşık bir iş akışını tek tıkla sadeleştiremiyorsam, o yazılımı henüz
                   bitirmemişim demektir.&rdquo;
                 </blockquote>
               </WireframeBlock>
             </div>
 
-            {/* Right Column: Year-by-Year Yellow Numeral Timeline (exact video layout) */}
             <div className="lg:col-span-6">
               <WireframeBlock
                 delay={220}
                 wireDuration={760}
                 label="Story / Timeline"
                 builder="Grid"
-                builderColor="#3b82f6"
+                builderColor="#7e54f1"
                 buildKey={buildKey}
               >
                 <div className="space-y-4">
                   {MILESTONES.map((m) => (
                     <div
                       key={m.year}
-                      className="group grid grid-cols-12 items-center gap-3 rounded-md border border-white/10 bg-[#0d0d0d] px-4 py-3.5 transition hover:border-[#facc15]/60"
+                      className="group grid grid-cols-12 items-center gap-3 rounded-md border border-white/10 bg-[#0d0d0d] px-4 py-3.5 transition hover:border-[#22d3ee]/60"
                     >
-                      <span className="font-display col-span-3 text-2xl tracking-wide text-[#facc15] sm:col-span-2 sm:text-3xl">
+                      <span className="font-display col-span-3 text-2xl tracking-wide text-[#22d3ee] sm:col-span-2 sm:text-3xl">
                         {m.year}
                       </span>
                       <p className="col-span-9 text-xs leading-relaxed text-zinc-300 sm:col-span-10 sm:text-sm">
@@ -295,10 +289,10 @@ export default function About() {
             wireDuration={620}
             label="Tech / Architecture"
             builder="Core"
-            builderColor="#22c55e"
+            builderColor="#3b82f6"
             buildKey={buildKey}
           >
-            <p className="font-mono text-xs uppercase tracking-widest text-[#facc15]">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#22d3ee]">
               Teknik Altyapı
             </p>
             <h2 className="font-display mt-2 text-4xl tracking-tight text-white sm:text-5xl">
@@ -307,7 +301,6 @@ export default function About() {
           </WireframeBlock>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            {/* Tab Selector */}
             <div className="flex flex-col gap-2.5 lg:col-span-5">
               {PILLARS.map((item) => {
                 const Icon = item.icon;
@@ -319,13 +312,13 @@ export default function About() {
                     onClick={() => setActiveTab(item.id)}
                     className={`flex items-center gap-3.5 rounded-md border p-4 text-left transition ${
                       active
-                        ? 'border-[#facc15] bg-[#141414] text-white'
+                        ? 'border-[#22d3ee] bg-[#141414] text-white'
                         : 'border-white/10 bg-[#0c0c0c] text-zinc-400 hover:border-white/25 hover:text-zinc-200'
                     }`}
                   >
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${
-                        active ? 'bg-[#facc15] text-black' : 'bg-white/[0.06] text-[#facc15]'
+                        active ? 'bg-[#22d3ee] text-black' : 'bg-white/[0.06] text-[#22d3ee]'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -339,11 +332,10 @@ export default function About() {
               })}
             </div>
 
-            {/* Active Pillar Panel */}
             <div className="lg:col-span-7">
               <div className="flex h-full flex-col justify-between rounded-md border border-white/15 bg-[#0d0d0d] p-7">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#facc15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                  <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#22d3ee] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
                     <CurrentIcon className="h-3 w-3" />
                     {currentPillar.badge}
                   </span>
@@ -357,7 +349,7 @@ export default function About() {
                   <ul className="mt-6 space-y-3">
                     {currentPillar.bullets.map((b) => (
                       <li key={b} className="flex items-center gap-2.5 text-sm text-zinc-200">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#facc15]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#22d3ee]" />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -367,7 +359,7 @@ export default function About() {
                 <div className="mt-8 border-t border-white/10 pt-5">
                   <Link
                     to="/urunler"
-                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#facc15] hover:underline"
+                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#22d3ee] hover:underline"
                   >
                     Bu altyapıyı kullanan ürünleri incele
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -394,7 +386,7 @@ export default function About() {
             </div>
             <Link
               to="/iletisim"
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#facc15] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-black transition hover:bg-[#fde047]"
+              className="theme-btn-primary inline-flex shrink-0 items-center gap-2 rounded-md px-6 py-3 text-xs font-extrabold uppercase tracking-wider transition"
             >
               İletişime Geç
               <ArrowRight className="h-4 w-4" />
@@ -405,10 +397,10 @@ export default function About() {
             <button
               type="button"
               onClick={replayBuild}
-              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.03] px-3 py-1.5 text-zinc-300 transition hover:border-[#facc15] hover:text-[#facc15]"
+              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.03] px-3 py-1.5 text-zinc-300 transition hover:border-[#22d3ee] hover:text-[#22d3ee]"
             >
               <RotateCcw className="h-3 w-3" />
-              Wireframe animasyonunu tekrar izlemek için <kbd className="font-bold text-[#facc15]">R</kbd> tuşuna bas
+              Wireframe animasyonunu tekrar izlemek için <kbd className="font-bold text-[#22d3ee]">R</kbd> tuşuna bas
             </button>
           </div>
         </div>

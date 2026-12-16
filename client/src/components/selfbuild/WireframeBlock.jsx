@@ -158,7 +158,7 @@ export function TypedText({
     <span className={className}>
       {shown}
       {typing && (
-        <span className="animate-caret ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-[#facc15]" />
+        <span className="animate-caret ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-[#22d3ee]" />
       )}
     </span>
   );
