@@ -3,13 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --bg-base: #050714;
-  --a1: 46, 96, 224;    /* logo royal blue (#2e60e0) */
-  --a2: 115, 74, 229;   /* exact logo purple (#734ae5) */
-  --a3: 35, 173, 238;   /* logo electric blue (#23adee) */
-  --a4: 126, 84, 241;   /* bright logo purple (#7e54f1) */
-  --grad-text: linear-gradient(90deg, #39c0f1, #4f7dee, #7e54f1, #6052e1, #39c0f1);
-  --grad-btn: linear-gradient(135deg, #23adee 0%, #2e60e0 48%, #734ae5 100%);
+  --bg-base: #080808;
+  --surface: #0e0e0e;
+  --surface-2: #141414;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --accent-yellow: #facc15;
+  --accent-yellow-bright: #e5ff00;
+  --figma-blue: #3b82f6;
+
+  /* Backward-compatible CSS vars for secondary pages & admin */
+  --a1: 250, 204, 21;
+  --a2: 59, 130, 246;
+  --a3: 229, 255, 0;
+  --a4: 250, 204, 21;
+  --grad-text: linear-gradient(90deg, #facc15, #fef08a, #facc15);
+  --grad-btn: linear-gradient(135deg, #facc15 0%, #eab308 100%);
 }
 
 @layer base {
@@ -17,21 +25,17 @@
     scroll-behavior: smooth;
     overflow-x: clip;
     background-color: var(--bg-base);
-    transition: background-color 0.5s ease;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-base);
-    background-image:
-      radial-gradient(ellipse 80% 45% at 50% -15%, rgba(var(--a1), 0.14), transparent 65%),
-      radial-gradient(ellipse 55% 40% at 88% 20%, rgba(var(--a2), 0.08), transparent 60%),
-      radial-gradient(ellipse 50% 40% at 12% 75%, rgba(var(--a3), 0.08), transparent 60%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+    background-size: 24px 24px;
     background-attachment: fixed;
-    color: #f8fafc;
+    color: #fafafa;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.5s ease;
   }
 
   button,
@@ -46,145 +50,99 @@
   }
 }
 
-.bg-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(var(--a1), 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(var(--a1), 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
+/* Condensed Display Font (Ravi-style uppercase impact typography) */
+.font-display {
+  font-family: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
 }
 
+/* Hollow Outlined Display Text (like DEVELOPER in the hero) */
+.text-stroke-white {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.32);
+  paint-order: stroke fill;
+}
+
+@media (min-width: 768px) {
+  .text-stroke-white {
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.34);
+  }
+}
+
+.text-stroke-yellow {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(250, 204, 21, 0.65);
+}
+
+/* Dotted Canvas Grid utility */
+.bg-dot-canvas {
+  background-color: #080808;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-grid-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Primary Yellow CTA Button */
 .theme-btn-primary {
-  background: var(--grad-btn);
-  background-size: 200% 200%;
-  animation: gradientShift 5s ease infinite;
-  box-shadow: 0 12px 38px rgba(var(--a1), 0.35);
+  background: #facc15;
+  color: #080808 !important;
+  box-shadow: 0 8px 30px rgba(250, 204, 21, 0.22);
 }
 
 .theme-btn-primary:hover {
-  filter: brightness(1.12);
-  box-shadow: 0 14px 44px rgba(var(--a2), 0.45);
+  background: #fde047;
+  box-shadow: 0 12px 38px rgba(250, 204, 21, 0.34);
 }
 
-/* Animated Gradient Text */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
+/* Animated Gradient Text fallback */
 .animate-gradient-text {
-  background: var(--grad-text);
-  background-size: 320% 320%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 5s ease infinite;
+  color: #facc15;
 }
 
-/* Aurora Floating Orbs */
-@keyframes auroraFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(42px, -34px, 0) scale(1.12); }
-  66% { transform: translate3d(-34px, 26px, 0) scale(0.92); }
+/* Figma Selection Bounding Box */
+.figma-wireframe {
+  position: relative;
+  outline: 1.5px solid #3b82f6;
+  outline-offset: 2px;
+  background: rgba(59, 130, 246, 0.05);
 }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-12px) rotate(2deg); }
+.figma-handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  border: 1.5px solid #3b82f6;
+  z-index: 20;
+  pointer-events: none;
 }
 
-@keyframes floatReverse {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(11px) rotate(-2deg); }
+/* Blinking typing caret */
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
-/* Rotating Conic Border Beam */
-@keyframes spinBorder {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+.animate-caret {
+  animation: caretBlink 0.75s step-end infinite;
 }
 
+/* Compatibility card border for secondary pages */
 .aurora-border-card {
   position: relative;
   overflow: hidden;
-  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: #0e0e0e;
+  transition: border-color 0.25s ease;
 }
 
-.aurora-border-card::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 185%;
-  height: 185%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 210deg,
-    rgba(var(--a1), 0.8) 260deg,
-    rgba(var(--a2), 0.85) 300deg,
-    rgba(var(--a4), 0.75) 330deg,
-    rgba(var(--a3), 0.8) 350deg,
-    transparent 360deg
-  );
-  animation: spinBorder 5.5s linear infinite;
-  opacity: 0.42;
-  transition: opacity 0.35s ease;
-  z-index: -2;
-  pointer-events: none;
-}
-
-.aurora-border-card:hover::before {
-  opacity: 1;
-}
-
-.aurora-border-card::after {
-  content: '';
-  position: absolute;
-  inset: 1.5px;
-  border-radius: inherit;
-  background: linear-gradient(145deg, rgba(10, 16, 36, 0.92), rgba(4, 7, 20, 0.96));
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Marquee Dual Directions */
-@keyframes marqueeScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes marqueeScrollReverse {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 22s linear infinite;
-}
-
-.animate-marquee-reverse {
-  display: flex;
-  width: max-content;
-  animation: marqueeScrollReverse 26s linear infinite;
-}
-
-.animate-marquee:hover,
-.animate-marquee-reverse:hover {
-  animation-play-state: paused;
-}
-
-/* Traveling Beam Pulse */
-@keyframes beamSlide {
-  0% { transform: translateX(-100%); opacity: 0; }
-  30% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translateX(260%); opacity: 0; }
-}
-
-.animate-beam {
-  animation: beamSlide 2.6s ease-in-out infinite;
+.aurora-border-card:hover {
+  border-color: rgba(250, 204, 21, 0.45);
 }
 
 /* Shimmer Sweep */
@@ -198,43 +156,11 @@
   position: absolute;
   inset: 0;
   width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
   transform: translateX(-130%) skewX(-20deg);
   pointer-events: none;
 }
 
 .shimmer-btn:hover::after {
   animation: shimmerSweep 0.75s ease-out;
-}
-
-/* Live Equalizer Bars */
-@keyframes eqPulse {
-  0%, 100% { transform: scaleY(0.25); }
-  50% { transform: scaleY(1); }
-}
-
-.animate-eq {
-  transform-origin: bottom;
-  animation: eqPulse 1.3s ease-in-out infinite;
-}
-
-.animate-aurora { animation: auroraFloat 12s ease-in-out infinite; }
-.animate-aurora-delayed { animation: auroraFloat 16s ease-in-out infinite reverse; }
-.animate-float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
-.animate-float-reverse { animation: floatReverse 5.6s ease-in-out infinite; }
-
-/* 3D Perspective Cyber Horizon Grid */
-@keyframes gridScrollForward {
-  0% { background-position: 0 0; }
-  100% { background-position: 0 46px; }
-}
-
-.cyber-horizon-grid {
-  background-image:
-    linear-gradient(to right, rgba(var(--a1), 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(var(--a2), 0.16) 1px, transparent 1px);
-  background-size: 46px 46px;
-  transform: perspective(480px) rotateX(62deg);
-  transform-origin: center top;
-  animation: gridScrollForward 1.8s linear infinite;
 }

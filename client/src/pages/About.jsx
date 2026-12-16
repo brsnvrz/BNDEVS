@@ -1,261 +1,418 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowRight,
-  Cpu,
-  ShieldCheck,
-  Zap,
-  Layers,
-  Terminal,
-  Sparkles,
-  Lock,
-  Database,
-  CheckCircle2,
-  Rocket,
-} from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext.jsx';
-import {
-  PageTransition,
-  Reveal,
-  TiltSpotlightCard,
-  MagneticWrap,
-  AnimatedCounter,
-} from '../components/fx/MotionPrimitives.jsx';
+import { ArrowRight, CheckCircle2, Cpu, Database, Layers, Lock, RotateCcw } from 'lucide-react';
+import MultiplayerCursors from '../components/selfbuild/MultiplayerCursors.jsx';
+import { WireframeBlock, TypedText } from '../components/selfbuild/WireframeBlock.jsx';
 
-const PILLAR_ICONS = {
-  desktop: Cpu,
-  license: Lock,
-  cloud: Database,
-  ecosystem: Layers,
-};
+const MILESTONES = [
+  {
+    year: '2021',
+    text: 'İlk kod satırları ve masaüstü uygulama geliştirme denemeleri.',
+  },
+  {
+    year: '2022',
+    text: 'Modern web teknolojileri, React, Node.js ve veritabanı mimarileri.',
+  },
+  {
+    year: '2023',
+    text: 'Saha ve mühendislik operasyonlarındaki Excel karmaşasını çözen ilk araçlar.',
+  },
+  {
+    year: '2024',
+    text: '512 byte gömülü otomatik lisanslama ve bulut doğrulama motorunun tasarımı.',
+  },
+  {
+    year: '2025',
+    text: 'BNDEVS markasının doğuşu — Şantiye Uygulaması ve Almir / Hilal vitrinleri.',
+  },
+  {
+    year: '2026',
+    text: 'Çok ürünlü BNDEVS yazılım dağıtım ve lisans platformu yayında.',
+  },
+];
 
-const STAT_META = [
-  { value: 7, suffix: '/24', icon: Lock },
-  { value: 100, suffix: '%', icon: ShieldCheck },
-  { value: 99, suffix: '.9%', icon: Zap },
-  { value: 100, suffix: '%', icon: Terminal },
+const PILLARS = [
+  {
+    id: 'desktop',
+    icon: Cpu,
+    badge: 'Native Performans',
+    title: 'Yerel Masaüstü Gücü',
+    desc: 'Tarayıcı kısıtlamalarına takılmayan, düşük gecikmeli ve büyük şantiye/işletme verilerini anında işleyen yerel masaüstü mimarisi.',
+    bullets: [
+      'İnternet dalgalanmalarında kesintisiz çalışma',
+      'Hızlı PDF & Excel rapor üretimi',
+      'Windows 10 / 11 (64-bit) tam optimizasyon',
+    ],
+  },
+  {
+    id: 'license',
+    icon: Lock,
+    badge: '512B Gömülü Blok',
+    title: 'Akıllı Otomatik Lisanslama',
+    desc: 'İndirme anında her kullanıcıya özel benzersiz lisans üretilir ve .exe kurulum dosyasının sonuna bellek tüketmeden stream edilerek gömülür.',
+    bullets: [
+      'Kurulum sonrası tek adımda otomatik aktivasyon',
+      'SHA-256 güvenli hesap doğrulama',
+      '1 e-posta = 1 deneme kuralı ve kurumsal yönetim',
+    ],
+  },
+  {
+    id: 'cloud',
+    icon: Database,
+    badge: 'Neon PostgreSQL',
+    title: 'Bulut Tabanlı Lisans Yönetimi',
+    desc: 'Tüm lisanslar güvenli bulut veritabanı ile anlık senkronize olur. Plan yükseltme ve anlık iptal (Kill Switch) tek merkezden yönetilir.',
+    bullets: [
+      'Deneme sürümünden Sınırsız pakete anında geçiş',
+      'Merkezi admin panelinden canlı kontrol',
+      'Kesintisiz güncelleme ve destek takibi',
+    ],
+  },
+  {
+    id: 'ecosystem',
+    icon: Layers,
+    badge: 'Modüler Altyapı',
+    title: 'Çok Ürünlü Ekosistem',
+    desc: 'BNDEVS tek bir uygulama değil; Şantiye Uygulaması ile başlayan ve farklı sektörlere uzanan büyüyen bir yazılım stüdyosudur.',
+    bullets: [
+      'Tek BNDEVS üyeliği ile tüm ürünlere erişim',
+      'Standartlaştırılmış modern tasarım dili',
+      'Sürekli büyüyen ürün ve referans kataloğu',
+    ],
+  },
 ];
 
 export default function About() {
-  const { lang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState('desktop');
+  const [buildKey, setBuildKey] = useState(0);
 
-  const pillars = t('about.pillars') || [];
-  const timeline = t('about.timeline') || [];
-  const statLabels = t('about.stats') || [];
-  const currentPillar = pillars.find((p) => p.id === activeTab) || pillars[0];
-  const CurrentIcon = PILLAR_ICONS[currentPillar?.id] || Cpu;
+  const currentPillar = PILLARS.find((p) => p.id === activeTab) || PILLARS[0];
+  const CurrentIcon = currentPillar.icon;
+
+  const replayBuild = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setBuildKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'r' || e.key === 'R') {
+        replayBuild();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [replayBuild]);
 
   return (
-    <PageTransition>
-      <div className="relative overflow-hidden">
-        {/* Hero */}
-        <section className="relative border-b border-slate-800/70 bg-grid-pattern py-20 md:py-28">
-          <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl animate-aurora" />
-          <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#734ae5]/18 blur-3xl animate-aurora-delayed" />
+    <div className="relative overflow-hidden">
+      <MultiplayerCursors active buildKey={buildKey} />
 
-          <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#7e54f1]/40 bg-[#734ae5]/15 px-3.5 py-1.5 text-xs font-semibold text-blue-200">
-                <Sparkles className="h-3.5 w-3.5" />
-                {t('about.badge')}
-              </span>
-            </Reveal>
+      {/* ================= FOUNDER INTRO HERO ================= */}
+      <section className="border-b border-white/10">
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-14">
+          <WireframeBlock
+            delay={80}
+            wireDuration={680}
+            label="About / Display"
+            builder="Type"
+            builderColor="#22c55e"
+            buildKey={buildKey}
+            scrollTrigger={false}
+          >
+            <div className="relative select-none">
+              <div
+                aria-hidden="true"
+                className="font-display text-stroke-white text-[17vw] leading-[0.84] tracking-tight sm:text-[124px] lg:text-[158px]"
+              >
+                DEVELOPER
+              </div>
 
-            <Reveal delay={0.08}>
-              <h1 className="mt-6 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-                {t('about.title1')}{' '}
-                <span className="animate-gradient-text">{t('about.title2')}</span>
-              </h1>
-            </Reveal>
+              <div className="-mt-7 sm:-mt-14 lg:-mt-20">
+                <p className="font-mono text-xs text-zinc-400 sm:text-sm">Merhaba, ben</p>
+                <h1 className="font-display text-6xl leading-[0.9] text-white sm:text-8xl lg:text-[102px]">
+                  BARIŞ NEVRUZ<span className="text-[#facc15]">.</span>
+                </h1>
+              </div>
+            </div>
+          </WireframeBlock>
 
-            <Reveal delay={0.16}>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                <strong>BNDEVS</strong> {t('about.desc')}
-              </p>
-            </Reveal>
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
+            {/* Personal Bio */}
+            <div className="lg:col-span-7">
+              <WireframeBlock
+                delay={280}
+                wireDuration={740}
+                label="Founder / Bio"
+                builder="Barış"
+                builderColor="#facc15"
+                buildKey={buildKey}
+                scrollTrigger={false}
+              >
+                <p className="font-mono text-xs font-semibold text-zinc-300">
+                  <span className="mr-2 inline-block h-2 w-2 rounded-sm bg-[#facc15]" />
+                  BNDEVS Kurucusu &amp; Full-Stack / Masaüstü Yazılım Geliştiricisi
+                </p>
 
-            {/* Animated Metrics */}
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {STAT_META.map((stat, idx) => {
-                const Icon = stat.icon;
-                return (
-                  <Reveal key={idx} delay={0.1 + idx * 0.08}>
-                    <TiltSpotlightCard className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-md">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-slate-400">
-                          {statLabels[idx]}
-                        </span>
-                        <Icon className="h-4 w-4 text-[#7e54f1]" />
-                      </div>
-                      <p className="mt-3 font-mono text-2xl font-extrabold text-white">
-                        <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                      </p>
-                    </TiltSpotlightCard>
-                  </Reveal>
-                );
-              })}
+                <p className="mt-4 min-h-[5.5rem] text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  <TypedText
+                    key={buildKey}
+                    delay={420}
+                    speed={15}
+                    buildKey={buildKey}
+                    text="Gerçek saha ve işletme problemlerini çözen hızlı Windows masaüstü uygulamaları, otomatik 512 byte lisans dağıtım sistemleri ve modern web vitrinleri tasarlayıp geliştiriyorum."
+                  />
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/urunler"
+                    className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-[#facc15]"
+                  >
+                    Ürünlerimi Gör
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    to="/iletisim"
+                    className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-[#111111] px-5 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-[#facc15] hover:text-[#facc15]"
+                  >
+                    İletişime Geç
+                  </Link>
+                </div>
+              </WireframeBlock>
+            </div>
+
+            {/* Founder Monochrome Circular Portrait / Monogram Card */}
+            <div className="flex flex-col items-center justify-center lg:col-span-5">
+              <WireframeBlock
+                delay={480}
+                wireDuration={760}
+                label="Founder / Avatar"
+                builder="Vector"
+                builderColor="#eab308"
+                buildKey={buildKey}
+                scrollTrigger={false}
+              >
+                <div className="flex flex-col items-center">
+                  <div className="relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-[#111111] shadow-2xl sm:h-56 sm:w-56">
+                    <div className="flex flex-col items-center justify-center text-center">
+                      <span className="font-display text-6xl tracking-wider text-white sm:text-7xl">
+                        BN<span className="text-[#facc15]">.</span>
+                      </span>
+                      <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                        BARIŞ NEVRUZ
+                      </span>
+                    </div>
+                  </div>
+                  <span className="mt-3 rounded border border-white/15 bg-[#0e0e0e] px-3 py-0.5 font-mono text-[10px] text-zinc-300">
+                    Built in public • BNDEVS
+                  </span>
+                </div>
+              </WireframeBlock>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Interactive Architecture Tabs */}
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#7e54f1]">
-              {t('about.techEyebrow')}
+      {/* ================= HOW I GOT HERE (STORY + TIMELINE) ================= */}
+      <section className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid gap-12 lg:grid-cols-12">
+            {/* Left Column: Narrative + Yellow Quote Box */}
+            <div className="lg:col-span-6">
+              <WireframeBlock
+                delay={100}
+                wireDuration={680}
+                label="Story / Narrative"
+                builder="Barış"
+                builderColor="#facc15"
+                buildKey={buildKey}
+              >
+                <h2 className="font-display text-4xl tracking-tight text-white sm:text-6xl">
+                  BURAYA NASIL GELDİM
+                </h2>
+
+                <div className="mt-6 space-y-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  <p>
+                    <strong className="text-white">BNDEVS</strong>, gerçek sahada yaşanan somut bir
+                    problemden doğdu: inşaat ve mühendislik operasyonlarındaki dağınık Excel
+                    tablolarını, yavaş raporlamayı ve karmaşık lisans süreçlerini tek bir hızlı
+                    masaüstü yazılımda toplama hedefiyle yola çıktım.
+                  </p>
+                  <p>
+                    Yazılım benim için her zaman önce hız ve netlik demektir. Hem Windows masaüstü
+                    uygulamalarını hem de markalar için mobil öncelikli modern dijital vitrinleri
+                    uçtan uca kendim tasarlayıp geliştiriyorum.
+                  </p>
+                </div>
+
+                {/* Iconic Yellow-Bordered Quote Box (from video) */}
+                <blockquote className="mt-7 border-l-2 border-[#facc15] bg-white/[0.03] px-5 py-4 text-sm font-medium italic leading-relaxed text-zinc-200">
+                  &ldquo;Karmaşık bir iş akışını tek tıkla sadeleştiremiyorsam, o yazılımı henüz
+                  bitirmemişim demektir.&rdquo;
+                </blockquote>
+              </WireframeBlock>
+            </div>
+
+            {/* Right Column: Year-by-Year Yellow Numeral Timeline (exact video layout) */}
+            <div className="lg:col-span-6">
+              <WireframeBlock
+                delay={220}
+                wireDuration={760}
+                label="Story / Timeline"
+                builder="Grid"
+                builderColor="#3b82f6"
+                buildKey={buildKey}
+              >
+                <div className="space-y-4">
+                  {MILESTONES.map((m) => (
+                    <div
+                      key={m.year}
+                      className="group grid grid-cols-12 items-center gap-3 rounded-md border border-white/10 bg-[#0d0d0d] px-4 py-3.5 transition hover:border-[#facc15]/60"
+                    >
+                      <span className="font-display col-span-3 text-2xl tracking-wide text-[#facc15] sm:col-span-2 sm:text-3xl">
+                        {m.year}
+                      </span>
+                      <p className="col-span-9 text-xs leading-relaxed text-zinc-300 sm:col-span-10 sm:text-sm">
+                        {m.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </WireframeBlock>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= ARCHITECTURE PILLARS ================= */}
+      <section className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <WireframeBlock
+            delay={80}
+            wireDuration={620}
+            label="Tech / Architecture"
+            builder="Core"
+            builderColor="#22c55e"
+            buildKey={buildKey}
+          >
+            <p className="font-mono text-xs uppercase tracking-widest text-[#facc15]">
+              Teknik Altyapı
             </p>
-            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-              {t('about.techTitle')}
+            <h2 className="font-display mt-2 text-4xl tracking-tight text-white sm:text-5xl">
+              BNDEVS YAZILIMLARI NASIL ÇALIŞIR?
             </h2>
-          </Reveal>
+          </WireframeBlock>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
-            {/* Selector buttons */}
+            {/* Tab Selector */}
             <div className="flex flex-col gap-2.5 lg:col-span-5">
-              {pillars.map((item) => {
-                const Icon = PILLAR_ICONS[item.id] || Cpu;
+              {PILLARS.map((item) => {
+                const Icon = item.icon;
                 const active = item.id === activeTab;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`relative flex items-center gap-3.5 rounded-2xl border p-4 text-left transition ${
+                    className={`flex items-center gap-3.5 rounded-md border p-4 text-left transition ${
                       active
-                        ? 'border-[#7e54f1]/50 bg-slate-900/90 text-white'
-                        : 'border-slate-800/70 bg-slate-900/40 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-[#facc15] bg-[#141414] text-white'
+                        : 'border-white/10 bg-[#0c0c0c] text-zinc-400 hover:border-white/25 hover:text-zinc-200'
                     }`}
                   >
-                    {active && (
-                      <motion.div
-                        layoutId="about-pillar-glow"
-                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                        className="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-blue-500/5"
-                      />
-                    )}
                     <div
-                      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                        active ? 'theme-btn-primary text-white' : 'bg-slate-800 text-[#7e54f1]'
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${
+                        active ? 'bg-[#facc15] text-black' : 'bg-white/[0.06] text-[#facc15]'
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <div className="relative z-10">
+                    <div>
                       <p className="text-sm font-bold">{item.title}</p>
-                      <p className="text-[11px] text-slate-400">{item.badge}</p>
+                      <p className="font-mono text-[10px] text-zinc-500">{item.badge}</p>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Active detail panel */}
-            {currentPillar && (
-              <div className="lg:col-span-7">
-                <TiltSpotlightCard className="h-full rounded-3xl border border-slate-800 bg-slate-900/80 p-8 backdrop-blur-md">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${lang}-${currentPillar.id}`}
-                      initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
-                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-                      transition={{ duration: 0.28 }}
-                      className="flex h-full flex-col justify-between"
-                    >
-                      <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#734ae5]/15 px-3 py-1 text-xs font-semibold text-[#60a5fa]">
-                          <CurrentIcon className="h-3.5 w-3.5" />
-                          {currentPillar.badge}
-                        </span>
-                        <h3 className="mt-4 text-2xl font-bold text-white">
-                          {currentPillar.title}
-                        </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                          {currentPillar.desc}
-                        </p>
-
-                        <ul className="mt-6 space-y-3">
-                          {currentPillar.bullets.map((b, i) => (
-                            <motion.li
-                              key={i}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.08 }}
-                              className="flex items-center gap-2.5 text-sm text-slate-200"
-                            >
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7e54f1]" />
-                              <span>{b}</span>
-                            </motion.li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-8 border-t border-slate-800 pt-5">
-                        <Link
-                          to="/urunler"
-                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#7e54f1] hover:text-[#60a5fa]"
-                        >
-                          {t('about.inspectUsingArch')}
-                          <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </TiltSpotlightCard>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Timeline */}
-        <section className="border-t border-slate-800/70 bg-slate-900/30 py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#7e54f1]">
-                {t('about.journeyEyebrow')}
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-                {t('about.journeyTitle')}
-              </h2>
-            </Reveal>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {timeline.map((step, idx) => (
-                <Reveal key={step.phase} delay={idx * 0.12}>
-                  <TiltSpotlightCard className="h-full rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2e60e0] to-[#734ae5] font-mono text-sm font-extrabold text-white">
-                      {step.phase}
-                    </span>
-                    <h3 className="mt-4 text-lg font-bold text-white">{step.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400">{step.desc}</p>
-                  </TiltSpotlightCard>
-                </Reveal>
-              ))}
-            </div>
-
-            {/* Bottom CTA */}
-            <Reveal delay={0.15} className="mt-14">
-              <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#734ae5]/35 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/40 p-8 sm:flex-row sm:items-center">
+            {/* Active Pillar Panel */}
+            <div className="lg:col-span-7">
+              <div className="flex h-full flex-col justify-between rounded-md border border-white/15 bg-[#0d0d0d] p-7">
                 <div>
-                  <h3 className="text-xl font-bold text-white">{t('about.ctaTitle')}</h3>
-                  <p className="mt-1 text-sm text-slate-300">{t('about.ctaDesc')}</p>
+                  <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#facc15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                    <CurrentIcon className="h-3 w-3" />
+                    {currentPillar.badge}
+                  </span>
+                  <h3 className="font-display mt-4 text-3xl tracking-wide text-white">
+                    {currentPillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                    {currentPillar.desc}
+                  </p>
+
+                  <ul className="mt-6 space-y-3">
+                    {currentPillar.bullets.map((b) => (
+                      <li key={b} className="flex items-center gap-2.5 text-sm text-zinc-200">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#facc15]" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <MagneticWrap>
+
+                <div className="mt-8 border-t border-white/10 pt-5">
                   <Link
-                    to="/iletisim"
-                    className="shimmer-btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl theme-btn-primary px-6 py-3.5 text-sm font-bold text-white transition"
+                    to="/urunler"
+                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#facc15] hover:underline"
                   >
-                    <Rocket className="h-4 w-4" />
-                    {t('about.ctaBtn')}
+                    Bu altyapıyı kullanan ürünleri incele
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </MagneticWrap>
+                </div>
               </div>
-            </Reveal>
+            </div>
           </div>
-        </section>
-      </div>
-    </PageTransition>
+        </div>
+      </section>
+
+      {/* ================= BOTTOM CTA ================= */}
+      <section className="py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-md border border-white/15 bg-[#0e0e0e] p-8 sm:flex-row sm:items-center">
+            <div>
+              <h3 className="font-display text-3xl tracking-wide text-white">
+                PROJENİZ İÇİN BİRLİKTE ÇALIŞALIM
+              </h3>
+              <p className="mt-1 text-sm text-zinc-400">
+                Kurumsal lisanslama, masaüstü yazılım veya özel dijital vitrin talepleriniz için
+                doğrudan ulaşın.
+              </p>
+            </div>
+            <Link
+              to="/iletisim"
+              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#facc15] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-black transition hover:bg-[#fde047]"
+            >
+              İletişime Geç
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 flex items-center justify-center font-mono text-[11px] text-zinc-500">
+            <button
+              type="button"
+              onClick={replayBuild}
+              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.03] px-3 py-1.5 text-zinc-300 transition hover:border-[#facc15] hover:text-[#facc15]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Wireframe animasyonunu tekrar izlemek için <kbd className="font-bold text-[#facc15]">R</kbd> tuşuna bas
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

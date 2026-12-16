@@ -6,12 +6,6 @@ import { LanguageProvider } from './context/LanguageContext.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import ParticleBackground from './components/fx/ParticleBackground.jsx';
-import CursorSpotlight from './components/fx/CursorSpotlight.jsx';
-import CursorTrail from './components/fx/CursorTrail.jsx';
-import ScrollProgress from './components/fx/ScrollProgress.jsx';
-import IntroSplash from './components/fx/IntroSplash.jsx';
-import ClickBurst from './components/fx/ClickBurst.jsx';
 import FloatingScrollTop from './components/fx/FloatingScrollTop.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
@@ -31,13 +25,7 @@ function ScrollToTop() {
 
 function PublicLayout() {
   return (
-    <div className="relative flex min-h-screen flex-col text-slate-50">
-      <IntroSplash />
-      <ScrollProgress />
-      <ParticleBackground />
-      <CursorSpotlight />
-      <CursorTrail />
-      <ClickBurst />
+    <div className="bg-dot-canvas relative flex min-h-screen flex-col text-zinc-50">
       <div className="relative z-20 flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">
