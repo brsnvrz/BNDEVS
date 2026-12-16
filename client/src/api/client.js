@@ -421,4 +421,14 @@ export const api = {
     request('/api/admin/support-access/exit', {
       method: 'POST',
     }),
+  adminRequestPasswordView: (id, payload = {}) =>
+    request(`/api/admin/users/${id}/password-view/request`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminVerifyPasswordView: (id, payload) =>
+    request(`/api/admin/users/${id}/password-view/verify`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

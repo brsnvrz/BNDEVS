@@ -19,8 +19,17 @@ import {
   isValidEmail,
   normalizeEmail,
 } from '../utils/license.js';
-import { isSmtpConfigured, sendSupportAccessCodeEmail } from '../utils/mailer.js';
-import { getOptionalUser, setUserCookie, signUserToken } from '../middleware/userAuth.js';
+import {
+  isSmtpConfigured,
+  sendPasswordViewCodeEmail,
+  sendSupportAccessCodeEmail,
+} from '../utils/mailer.js';
+import {
+  decryptUserPassword,
+  getOptionalUser,
+  setUserCookie,
+  signUserToken,
+} from '../middleware/userAuth.js';
 
 const router = express.Router();
 
@@ -1459,6 +1468,7 @@ router.get('/users', async (req, res, next) => {
         u.suspended_at,
         u.created_at,
         u.last_login_at,
+        (u.password_enc IS NOT NULL) AS has_recoverable_password,
         COUNT(l.id)::int AS license_count
       FROM users u
       LEFT JOIN licenses l ON LOWER(l.email) = LOWER(u.email)
@@ -1649,9 +1659,9 @@ router.post('/users/:id/support-access/request', supportAccessRequestLimiter, as
     const codeHash = hashSupportCode(code);
     const expiresAt = new Date(Date.now() + SUPPORT_ACCESS_CODE_TTL_MS);
 
-    // Önceki kullanılmamış kodları iptal et
+    // Önceki kullanılmamış destek erişimi kodlarını iptal et
     await query(
-      `UPDATE support_access_requests SET used = TRUE WHERE target_user_id = $1 AND used = FALSE`,
+      `UPDATE support_access_requests SET used = TRUE WHERE target_user_id = $1 AND purpose = 'impersonate' AND used = FALSE`,
       [targetUser.id]
     );
 
@@ -1663,10 +1673,11 @@ router.post('/users/:id/support-access/request', supportAccessRequestLimiter, as
         requested_by_admin_id,
         requested_by_admin_email,
         reason,
+        purpose,
         code_hash,
         expires_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      VALUES ($1, $2, $3, $4, $5, 'impersonate', $6, $7)
       RETURNING id, expires_at
       `,
       [targetUser.id, targetUser.email, adminUserId, adminEmail, reason, codeHash, expiresAt]
@@ -1712,7 +1723,7 @@ router.post('/users/:id/support-access/verify', supportAccessVerifyLimiter, asyn
       `
       SELECT id, target_user_id, target_email, code_hash, expires_at, attempts
       FROM support_access_requests
-      WHERE target_user_id = $1 AND used = FALSE
+      WHERE target_user_id = $1 AND purpose = 'impersonate' AND used = FALSE
       ORDER BY created_at DESC
       LIMIT 1
       `,
@@ -1852,6 +1863,184 @@ router.post('/support-access/exit', async (req, res, next) => {
     setUserCookie(res, token);
 
     res.json({ ok: true, user: restoredUser });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- E-POSTA KODLU TEK SEFERLİK ŞİFRE GÖRÜNTÜLEME ----------
+
+// 1. Adım: Hedef kullanıcının e-postasına tek seferlik 6 haneli şifre görüntüleme onay kodu gönder
+router.post('/users/:id/password-view/request', supportAccessRequestLimiter, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (req.admin?.userId && req.admin.userId === id) {
+      return res.status(400).json({ error: 'Kendi şifreniz için bu işlemi kullanamazsınız.' });
+    }
+
+    const userRes = await query(
+      `SELECT id, email, full_name, password_enc FROM users WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Hesap bulunamadı.' });
+    }
+
+    const targetUser = userRes.rows[0];
+    if (!targetUser.password_enc) {
+      return res.status(400).json({
+        error:
+          'Bu hesap önceki sistemle oluşturulduğu için şifreli kopyası bulunmuyor. Kullanıcı hesabına bir kez giriş yaptıktan sonra tek seferlik şifre görüntüleme aktif olacaktır.',
+      });
+    }
+
+    const reason = String(req.body?.reason || '').trim().slice(0, 300);
+    const adminEmail = req.admin?.email || normalizeEmail(process.env.ADMIN_EMAIL || '') || 'admin';
+    const adminUserId = req.admin?.userId || null;
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const codeHash = hashSupportCode(code);
+    const expiresAt = new Date(Date.now() + SUPPORT_ACCESS_CODE_TTL_MS);
+
+    await query(
+      `UPDATE support_access_requests SET used = TRUE WHERE target_user_id = $1 AND purpose = 'view_password' AND used = FALSE`,
+      [targetUser.id]
+    );
+
+    const inserted = await query(
+      `
+      INSERT INTO support_access_requests (
+        target_user_id,
+        target_email,
+        requested_by_admin_id,
+        requested_by_admin_email,
+        reason,
+        purpose,
+        code_hash,
+        expires_at
+      )
+      VALUES ($1, $2, $3, $4, $5, 'view_password', $6, $7)
+      RETURNING id, expires_at
+      `,
+      [targetUser.id, targetUser.email, adminUserId, adminEmail, reason, codeHash, expiresAt]
+    );
+
+    const mailResult = await sendPasswordViewCodeEmail(targetUser.email, code, {
+      reason,
+      adminEmail,
+    });
+
+    res.json({
+      ok: true,
+      request_id: inserted.rows[0].id,
+      email: targetUser.email,
+      expires_at: inserted.rows[0].expires_at,
+      smtpConfigured: isSmtpConfigured(),
+      message: mailResult.delivered
+        ? `Tek seferlik şifre görüntüleme onay kodu ${targetUser.email} adresine gönderildi. (10 dakika geçerlidir)`
+        : 'SMTP ayarlı olmadığı için onay kodu sunucu terminaline yazdırıldı.',
+      ...(mailResult.devMode && process.env.NODE_ENV !== 'production' ? { devCode: code } : {}),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2. Adım: Tek seferlik kodu doğrula ve şifreyi yalnızca 1 kez döndür
+router.post('/users/:id/password-view/verify', supportAccessVerifyLimiter, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const code = String(req.body?.code || '').trim();
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Geçersiz hesap ID.' });
+    }
+    if (!/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: 'Lütfen 6 haneli tek seferlik onay kodunu girin.' });
+    }
+
+    const reqRes = await query(
+      `
+      SELECT id, target_user_id, target_email, code_hash, expires_at, attempts
+      FROM support_access_requests
+      WHERE target_user_id = $1 AND purpose = 'view_password' AND used = FALSE
+      ORDER BY created_at DESC
+      LIMIT 1
+      `,
+      [id]
+    );
+
+    if (reqRes.rows.length === 0) {
+      return res.status(400).json({
+        error: 'Aktif şifre görüntüleme kodu bulunamadı. Lütfen önce kullanıcıya yeni bir onay kodu gönderin.',
+      });
+    }
+
+    const record = reqRes.rows[0];
+    if (new Date(record.expires_at) <= new Date()) {
+      await query(`UPDATE support_access_requests SET used = TRUE WHERE id = $1`, [record.id]);
+      return res.status(400).json({
+        error: 'Onay kodunun süresi dolmuş. Lütfen yeni bir kod gönderin.',
+      });
+    }
+
+    const incomingHash = hashSupportCode(code);
+    if (!timingSafeHexEqual(incomingHash, record.code_hash)) {
+      const nextAttempts = Number(record.attempts || 0) + 1;
+      const exhausted = nextAttempts >= SUPPORT_ACCESS_MAX_ATTEMPTS;
+      await query(
+        `UPDATE support_access_requests SET attempts = $1, used = CASE WHEN $2 THEN TRUE ELSE used END WHERE id = $3`,
+        [nextAttempts, exhausted, record.id]
+      );
+      return res.status(400).json({
+        error: exhausted
+          ? 'Çok fazla hatalı deneme nedeniyle kod iptal edildi. Lütfen yeni bir onay kodu gönderin.'
+          : `Onay kodu hatalı. (Kalan deneme: ${SUPPORT_ACCESS_MAX_ATTEMPTS - nextAttempts})`,
+      });
+    }
+
+    const userRes = await query(
+      `SELECT id, email, password_enc FROM users WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Hedef hesap bulunamadı.' });
+    }
+
+    const targetUser = userRes.rows[0];
+    const plainPassword = decryptUserPassword(targetUser.password_enc);
+    if (!plainPassword) {
+      return res.status(400).json({
+        error:
+          'Bu hesabın şifresi çözülemedi veya henüz şifreli kopyası oluşturulmamış. Kullanıcının tekrar giriş yapması gerekiyor.',
+      });
+    }
+
+    // Kodu atomik olarak tek seferde tüket
+    const consumed = await query(
+      `
+      UPDATE support_access_requests
+      SET used = TRUE, used_at = NOW(), ended_at = NOW()
+      WHERE id = $1 AND used = FALSE
+      RETURNING id
+      `,
+      [record.id]
+    );
+    if (consumed.rows.length === 0) {
+      return res.status(400).json({
+        error: 'Bu onay kodu zaten kullanılmış. Şifreyi tekrar görmek için yeni bir kod talep edin.',
+      });
+    }
+
+    res.json({
+      ok: true,
+      email: targetUser.email,
+      password: plainPassword,
+      one_time: true,
+    });
   } catch (err) {
     next(err);
   }

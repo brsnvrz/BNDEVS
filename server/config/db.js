@@ -155,6 +155,7 @@ export async function initDatabase() {
   await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN NOT NULL DEFAULT FALSE;`);
   await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_reason TEXT;`);
   await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;`);
+  await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_enc TEXT;`);
 
   // 4. E-posta 6 haneli doğrulama kodları
   await db.query(`
@@ -190,6 +191,10 @@ export async function initDatabase() {
   await db.query(`
     CREATE INDEX IF NOT EXISTS idx_support_access_target_user
     ON support_access_requests (target_user_id, created_at DESC);
+  `);
+  await db.query(`
+    ALTER TABLE support_access_requests
+    ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'impersonate';
   `);
 
   // 5. İletişim formu mesajları

@@ -9,6 +9,42 @@ function getJwtSecret() {
   return process.env.JWT_SECRET || 'bndevs-default-dev-secret-change-in-prod';
 }
 
+function getPasswordEncryptionKey() {
+  const secret =
+    process.env.PASSWORD_ENCRYPTION_KEY ||
+    process.env.JWT_SECRET ||
+    'bndevs-default-dev-secret-change-in-prod';
+  return crypto.createHash('sha256').update(`bndevs-pw-enc:${secret}`).digest();
+}
+
+export function encryptUserPassword(password) {
+  const key = getPasswordEncryptionKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(String(password), 'utf8'), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  return `v1:${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`;
+}
+
+export function decryptUserPassword(payload) {
+  if (!payload || typeof payload !== 'string') return null;
+  const parts = payload.split(':');
+  if (parts.length !== 4 || parts[0] !== 'v1') return null;
+  try {
+    const [, ivHex, tagHex, dataHex] = parts;
+    const key = getPasswordEncryptionKey();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+    decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(dataHex, 'hex')),
+      decipher.final(),
+    ]);
+    return decrypted.toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
 export function hashUserPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');

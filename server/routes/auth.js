@@ -12,6 +12,7 @@ import {
 } from '../middleware/adminAuth.js';
 import {
   clearUserCookie,
+  encryptUserPassword,
   getOptionalUser,
   hashUserPassword,
   setUserCookie,
@@ -192,13 +193,14 @@ router.post('/register', authLimiter, async (req, res, next) => {
     await query(`UPDATE email_verifications SET used = TRUE WHERE id = $1`, [record.id]);
 
     const passwordHash = hashUserPassword(password);
+    const passwordEnc = encryptUserPassword(password);
     const inserted = await query(
       `
-      INSERT INTO users (email, password_hash, full_name, role, is_verified, last_login_at)
-      VALUES ($1, $2, $3, 'user', TRUE, NOW())
+      INSERT INTO users (email, password_hash, password_enc, full_name, role, is_verified, last_login_at)
+      VALUES ($1, $2, $3, $4, 'user', TRUE, NOW())
       RETURNING id, email, full_name, role, created_at
       `,
-      [email, passwordHash, fullName]
+      [email, passwordHash, passwordEnc, fullName]
     );
 
     const user = { ...inserted.rows[0], role: inserted.rows[0].role || 'user', isAdmin: false };
@@ -279,7 +281,11 @@ router.post('/login', authLimiter, async (req, res, next) => {
       });
     }
 
-    await query(`UPDATE users SET last_login_at = NOW() WHERE id = $1`, [userRow.id]);
+    const passwordEnc = encryptUserPassword(password);
+    await query(
+      `UPDATE users SET last_login_at = NOW(), password_enc = $2 WHERE id = $1`,
+      [userRow.id, passwordEnc]
+    );
 
     const role = userRow.role || 'user';
     const isAdmin = role === 'admin';

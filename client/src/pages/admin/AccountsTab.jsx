@@ -18,6 +18,9 @@ import {
   LifeBuoy,
   Mail,
   ArrowRight,
+  Eye,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { api, formatDate } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -51,6 +54,18 @@ export default function AccountsTab() {
   const [supportDevCode, setSupportDevCode] = useState('');
   const [supportError, setSupportError] = useState('');
   const [supportBusy, setSupportBusy] = useState(false);
+
+  // One-Time Password View Modal state
+  const [pwTarget, setPwTarget] = useState(null);
+  const [pwStep, setPwStep] = useState('request'); // 'request' | 'verify' | 'revealed'
+  const [pwReason, setPwReason] = useState('');
+  const [pwCode, setPwCode] = useState('');
+  const [pwInfo, setPwInfo] = useState('');
+  const [pwDevCode, setPwDevCode] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [revealedPassword, setRevealedPassword] = useState('');
+  const [pwCopied, setPwCopied] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -208,6 +223,78 @@ export default function AccountsTab() {
       setSupportError(err.message || 'Onay kodu doğrulanamadı.');
     } finally {
       setSupportBusy(false);
+    }
+  }
+
+  function openPasswordModal(user) {
+    setPwTarget(user);
+    setPwStep('request');
+    setPwReason('');
+    setPwCode('');
+    setPwInfo('');
+    setPwDevCode('');
+    setPwError('');
+    setRevealedPassword('');
+    setPwCopied(false);
+  }
+
+  function closePasswordModal() {
+    if (pwBusy) return;
+    setPwTarget(null);
+    setRevealedPassword('');
+    setPwCode('');
+    setPwCopied(false);
+  }
+
+  async function handleRequestPasswordCode(e) {
+    if (e) e.preventDefault();
+    if (!pwTarget) return;
+    setPwBusy(true);
+    setPwError('');
+    try {
+      const data = await api.adminRequestPasswordView(pwTarget.id, {
+        reason: pwReason.trim(),
+      });
+      setPwInfo(data.message || `Onay kodu ${pwTarget.email} adresine gönderildi.`);
+      setPwDevCode(data.devCode || '');
+      setPwCode('');
+      setPwStep('verify');
+    } catch (err) {
+      setPwError(err.message || 'Onay kodu gönderilemedi.');
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
+  async function handleVerifyPasswordCode(e) {
+    e.preventDefault();
+    if (!pwTarget) return;
+    const cleanCode = pwCode.replace(/\D/g, '').slice(0, 6);
+    if (cleanCode.length !== 6) {
+      setPwError('Lütfen 6 haneli tek seferlik onay kodunu eksiksiz girin.');
+      return;
+    }
+    setPwBusy(true);
+    setPwError('');
+    try {
+      const data = await api.adminVerifyPasswordView(pwTarget.id, { code: cleanCode });
+      setRevealedPassword(data.password || '');
+      setPwStep('revealed');
+    } catch (err) {
+      setPwError(err.message || 'Onay kodu doğrulanamadı.');
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
+  async function handleCopyPassword() {
+    if (!revealedPassword) return;
+    try {
+      await navigator.clipboard.writeText(revealedPassword);
+      setPwCopied(true);
+      setTimeout(() => setPwCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
     }
   }
 
@@ -458,11 +545,28 @@ export default function AccountsTab() {
                             title={
                               isSelf
                                 ? 'Kendi hesabınız için destek erişimi açamazsınız'
-                                : 'Kullanıcı e-posta onayıyla tek seferlik destek erişimi başlat'
+                                : 'Kullanıcı e-posta onayıyla geçici olarak hesaba geç'
                             }
                           >
                             <LifeBuoy className="h-3.5 w-3.5" />
-                            Destek Erişimi
+                            Hesaba Geç
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isBusy || isSelf}
+                            onClick={() => openPasswordModal(u)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-violet-500/40 bg-violet-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-violet-300 transition hover:bg-violet-500 hover:text-white disabled:opacity-40"
+                            title={
+                              isSelf
+                                ? 'Kendi şifreniz için bu işlemi kullanamazsınız'
+                                : u.has_recoverable_password
+                                  ? 'Kullanıcı e-posta onayıyla şifreyi tek seferlik gör'
+                                  : 'Kullanıcı tekrar giriş yaptıktan sonra şifre görüntülenebilir'
+                            }
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Şifre Gör
                           </button>
 
                           {u.is_suspended ? (
@@ -517,6 +621,203 @@ export default function AccountsTab() {
           </table>
         </div>
       </div>
+
+      {/* One-Time Password View (Email OTP) Modal */}
+      {pwTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-violet-500/30 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <Eye className="h-4 w-4" />
+                </div>
+                <h3 className="text-base font-bold text-white">Tek Seferlik Şifre Görüntüleme</h3>
+              </div>
+              <button
+                type="button"
+                onClick={closePasswordModal}
+                disabled={pwBusy}
+                className="text-slate-400 hover:text-white disabled:opacity-50"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {pwStep !== 'revealed' && (
+              <div className="mt-3 rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-[11px] leading-relaxed text-violet-200">
+                <span className="font-mono text-white">{pwTarget.email}</span> adresine 6 haneli tek
+                seferlik onay kodu gönderilir. Kullanıcı kodu paylaştığında şifre{' '}
+                <strong>yalnızca 1 kez</strong> görüntülenir.
+              </div>
+            )}
+
+            {!pwTarget.has_recoverable_password && pwStep === 'request' && (
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span>
+                  Bu hesap önceki sistemle oluşturulduğu için henüz şifreli kopyası yok. Kullanıcı
+                  hesabına bir kez giriş yaptıktan sonra şifre görüntülenebilir.
+                </span>
+              </div>
+            )}
+
+            {pwError && (
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>{pwError}</span>
+              </div>
+            )}
+
+            {pwStep === 'request' && (
+              <form onSubmit={handleRequestPasswordCode} className="mt-4 space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Talep Sebebi (kullanıcıya giden e-postada görünür, isteğe bağlı)
+                  </label>
+                  <input
+                    type="text"
+                    value={pwReason}
+                    onChange={(e) => setPwReason(e.target.value)}
+                    placeholder="Örn: Kullanıcı desteği / giriş sorunu kontrolü"
+                    maxLength={300}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={closePasswordModal}
+                    disabled={pwBusy}
+                    className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={pwBusy || !pwTarget.has_recoverable_password}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-4 py-2 text-xs font-bold text-white hover:bg-violet-400 disabled:opacity-50"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    {pwBusy ? 'Gönderiliyor...' : 'Onay Kodu Gönder'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {pwStep === 'verify' && (
+              <form onSubmit={handleVerifyPasswordCode} className="mt-4 space-y-4">
+                {pwInfo && (
+                  <div className="rounded-xl border border-violet-500/25 bg-violet-500/10 p-3 text-xs text-violet-200">
+                    {pwInfo}
+                  </div>
+                )}
+
+                {pwDevCode && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                    <strong>Geliştirici Modu Kodu:</strong>{' '}
+                    <span className="font-mono font-bold tracking-widest text-white">
+                      {pwDevCode}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Kullanıcının Paylaştığı 6 Haneli Tek Seferlik Kod
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoFocus
+                    value={pwCode}
+                    onChange={(e) => setPwCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    maxLength={6}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] text-violet-300 placeholder-slate-600 focus:border-violet-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleRequestPasswordCode()}
+                    disabled={pwBusy}
+                    className="text-xs font-medium text-slate-400 underline-offset-4 hover:text-violet-300 hover:underline disabled:opacity-50"
+                  >
+                    Yeni Kod Gönder
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={closePasswordModal}
+                      disabled={pwBusy}
+                      className="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                    >
+                      İptal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={pwBusy || pwCode.length !== 6}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-4 py-2 text-xs font-bold text-white hover:bg-violet-400 disabled:opacity-60"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      {pwBusy ? 'Doğrulanıyor...' : 'Şifreyi Göster'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            {pwStep === 'revealed' && (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                  Onay kodu doğrulandı ve tek seferlik kullanım tamamlandı. Pencereyi kapattığınızda
+                  şifreyi tekrar görmek için yeni bir onay kodu gerekir.
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                    {pwTarget.email} — Hesap Şifresi
+                  </label>
+                  <div className="flex items-center gap-2 rounded-xl border border-violet-500/40 bg-slate-950 px-3.5 py-3">
+                    <span className="flex-1 select-all break-all font-mono text-base font-bold text-white">
+                      {revealedPassword}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyPassword}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-500/50 hover:text-white"
+                    >
+                      {pwCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          Kopyalandı
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Kopyala
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={closePasswordModal}
+                    className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+                  >
+                    Kapat ve Gizle
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Support Access (KVKK-Compliant One-Time OTP) Modal */}
       {supportTarget && (

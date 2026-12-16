@@ -148,3 +148,72 @@ export async function sendSupportAccessCodeEmail(
 
   return { delivered: true, devMode: false };
 }
+
+export async function sendPasswordViewCodeEmail(
+  toEmail,
+  code,
+  { reason = '', adminEmail = '' } = {}
+) {
+  if (!isSmtpConfigured()) {
+    console.log('====================================================');
+    console.log(`[BNDEVS TEK SEFERLİK ŞİFRE GÖRÜNTÜLEME ONAY KODU]`);
+    console.log(`Hedef Hesap : ${toEmail}`);
+    console.log(`Yönetici    : ${adminEmail || 'BNDEVS Yönetici'}`);
+    if (reason) console.log(`Sebep       : ${reason}`);
+    console.log(`Onay Kodu   : ${code}`);
+    console.log('(Gerçek e-posta gönderimi için .env dosyasına SMTP ayarlarını ekleyin)');
+    console.log('====================================================');
+    return { delivered: false, devMode: true };
+  }
+
+  const from = process.env.SMTP_FROM || `"BNDEVS" <${process.env.SMTP_USER}>`;
+  const transport = getTransporter();
+  const safeReason = escapeHtml(reason);
+  const safeAdmin = escapeHtml(adminEmail || 'BNDEVS Yönetici');
+
+  const textLines = [
+    `BNDEVS Tek Seferlik Şifre Görüntüleme Onay Kodunuz: ${code}`,
+    '',
+    `Bir BNDEVS yöneticisi (${adminEmail || 'BNDEVS Yönetici'}) hesabınızın şifresini tek seferlik görüntülemek için onay talep etti.`,
+    reason ? `Talep sebebi: ${reason}` : null,
+    '',
+    'Bu talebi onaylıyorsanız aşağıdaki 6 haneli tek seferlik kodu yönetici ile paylaşın.',
+    'Onaylamıyorsanız kodu kimseyle paylaşmayın ve bu e-postayı görmezden gelin; kod 10 dakika içinde geçersiz olacaktır.',
+  ].filter((line) => line !== null);
+
+  await transport.sendMail({
+    from,
+    to: toEmail,
+    subject: `BNDEVS Şifre Görüntüleme Onay Kodu: ${code}`,
+    text: textLines.join('\n'),
+    html: `
+      <div style="font-family:Inter,Arial,sans-serif;background:#020617;color:#f1f5f9;padding:32px;border-radius:16px;max-width:520px;margin:auto;border:1px solid #1e293b;">
+        <h2 style="margin:0 0 8px;color:#ffffff;font-size:20px;">BN<span style="color:#a78bfa;">DEVS</span> Şifre Görüntüleme Onayı</h2>
+        <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+          Bir yönetici (<strong style="color:#ffffff;">${safeAdmin}</strong>) hesabınızın şifresini <strong style="color:#a78bfa;">tek seferlik</strong> olarak görüntülemek için onay talep etti.
+        </p>
+        ${
+          safeReason
+            ? `<div style="margin:0 0 18px;padding:12px 14px;background:#0f172a;border-left:3px solid #a78bfa;border-radius:8px;color:#cbd5e1;font-size:13px;">
+                <strong style="color:#e2e8f0;">Talep Sebebi:</strong> ${safeReason}
+              </div>`
+            : ''
+        }
+        <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">
+          Şifrenizin yalnızca 1 kez görüntülenmesine izin veriyorsanız aşağıdaki 6 haneli kodu yönetici ile paylaşın:
+        </p>
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:18px;text-align:center;letter-spacing:8px;font-size:28px;font-weight:700;color:#a78bfa;font-family:monospace;">
+          ${code}
+        </div>
+        <p style="margin:18px 0 0;color:#94a3b8;font-size:12px;line-height:1.6;">
+          Bu kod yalnızca <strong>1 kez</strong> kullanılabilir ve 10 dakika geçerlidir.
+        </p>
+        <p style="margin:10px 0 0;color:#64748b;font-size:12px;line-height:1.5;">
+          Bu talebi onaylamıyorsanız kodu kimseyle paylaşmayın ve bu e-postayı görmezden gelin.
+        </p>
+      </div>
+    `,
+  });
+
+  return { delivered: true, devMode: false };
+}
